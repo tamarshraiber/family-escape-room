@@ -1,6 +1,6 @@
 # Family Escape Room – Project Notes (read this first in a new session)
 
-Status: plan approved (see `PLAN.md` for the full plan); build starting. Only docs exist so far.
+Status: plan approved (see `PLAN.md` for the full plan); Stage 1 (foundation) in progress.
 
 ## Goal
 An online, cloud-hosted family escape room platform for children and adults, with a **game-selection hub** (more games will be added). Modes eventually: everyone vs. the computer (shared screen, then multiple computers) and everyone vs. everyone. Languages: Hebrew (RTL) + English.
@@ -17,7 +17,10 @@ An online, cloud-hosted family escape room platform for children and adults, wit
 - **Questions:** hand-written bank only (JSON, he + en, tagged by age/level/category). No AI generation.
 - **Summary:** personal page per child (turns, unlocks, badge); team summary.
 - **Media: supplied by the owner** (video clips, images). Nothing is drawn in code. Until clips arrive, the scene player shows placeholder cards; a real file at the story's media path replaces them. Skippable, mute, reduced-motion shows a still. The early `demo/` prototypes were rejected and are git-ignored.
-- **Stack/hosting:** Node + Express + Socket.IO, static front end, Render or Fly.io.
+- **Stack/hosting:** separate apps. `backend/` = Node + Express + Socket.IO + ajv, on **Render**. `frontend/` = static (no framework, no build step), on **Vercel**. They talk over HTTP API + Socket.IO (CORS origins in backend config, backend URL in one frontend config file). Render free tier sleeps when idle: the client shows a "waking the game server" message; always-on instance to be considered at deploy time.
+- **Media:** served from a CDN via a `mediaBaseUrl` config value (which CDN is decided at deploy stage). Stories hold relative paths only. Clips short and compressed (about 720p H.264 MP4).
+- **Many games at once:** every game is a separate session with its own id; no global state. Sessions live in memory (a restart ends running games). One Render instance only for now.
+- **Layout:** `backend/{src,schemas,config,test}`, `frontend/{index.html,js,css}`, `games/<id>/{manifest.json,story.json,locales/,questions/,assets/}`, `locales/{he,en}.json` (UI strings, each declares its name and dir).
 
 ## Build order (Step 1)
 1. Foundation and data contracts (ESM project, schemas, i18n + RTL CSS, config loader).
@@ -35,4 +38,5 @@ Later steps: more puzzle types; multiple computers (room code); everyone vs. eve
 - Hebrew spelling of Plaude.
 - Whether the number of adults changes the game (e.g. split puzzles for 10+ adults): proposal in `PLAN.md`.
 - Real puzzles/levels per ride, child-key pieces, control-room code, clip shopping list: next planning session.
-- `CLAUDE.md` still says `stories/<name>/` and "Round-robin child scheduling"; awaiting the owner's OK to update.
+- Which CDN for media (Vercel static, Cloudflare R2, other): decide at the deploy stage.
+- `PLAN.md` still shows the old `server/` + `public/` layout; superseded by the layout above.

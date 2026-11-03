@@ -8,11 +8,11 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied by the owner; placeholders until then.
 
 ## Current stage
-**Stage 0 done, waiting for the go-ahead to start Stage 1.** No code exists yet. Git: folder is not a repo yet (GitHub link to be confirmed).
+**Stage 1 done, waiting for the go-ahead to start Stage 2 (engine).** Layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: local repo exists, nothing committed from Stage 1 yet; GitHub remote still to be confirmed.
 
 ## Stages
 - [x] **Stage 0 – Planning:** story, flow, pacing, children/turn rules, platform structure (`PLAN.md`, `PROJECT_NOTES.md`, `.gitignore`).
-- [ ] **Stage 1 – Foundation:** Node/ESM project (express, socket.io), folders, JSON schemas (manifest, story, questions, locales, config, piece), config loader with validation, i18n + RTL-safe CSS.
+- [x] **Stage 1 – Foundation:** separate `backend/` (Node ESM; express, socket.io, ajv) and `frontend/` (static), JSON schemas (manifest, story, questions, locale, config, piece), config loader with env overrides and validation, locale and game-pack loaders, CORS from config, i18n + RTL-safe CSS. 27 tests pass; server endpoints checked by hand. The frontend page itself still needs a look in a browser (run backend, serve `frontend/` on port 5173).
 - [ ] **Stage 2 – Engine:** game-agnostic state machine, countdown, hints policy, random-fair child scheduler with fallback/penalty, per-player stats, puzzle registry with 2 generic types (multiple choice, number/word input), `node --test` tests, headless simulated game.
 - [ ] **Stage 3 – Hub and client:** game-selection hub, admin setup screen, shared-screen client, child announcements, countdown/hint UI, placeholder scene player (skip, mute, reduced motion), audio module.
 - [ ] **Stage 4 – Sample content:** 8 placeholder rides + control room finale so 45/60/90 → 4/6/8 rides play end to end; dummy second game proves the hub is data-driven.

@@ -1,0 +1,9 @@
+{
+  "port": 3000,
+  "allowedOrigins": ["http://localhost:5173"],
+  "mediaBaseUrl": "/media",
+  "defaultLanguage": "he",
+  "childLevels": ["easy", "medium", "hard"],
+  "hintPolicies": ["off", "onRequest", "automatic"],
+  "gameLengths": { "45": 4, "60": 6, "90": 8 }
+}

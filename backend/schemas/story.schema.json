@@ -1,0 +1,41 @@
+{
+  "$id": "story",
+  "title": "Story: the ordered scenes of a game. Texts are locale keys; media are relative paths. Puzzles are not part of the story.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intro", "stops", "finale"],
+  "properties": {
+    "intro": { "$ref": "#/definitions/scene" },
+    "stops": {
+      "description": "Played in this fixed order",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "titleKey", "scene"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "titleKey": { "type": "string", "minLength": 1 },
+          "scene": { "$ref": "#/definitions/scene" }
+        }
+      }
+    },
+    "finale": { "$ref": "#/definitions/scene" }
+  },
+  "definitions": {
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["textKey"],
+      "properties": {
+        "textKey": { "type": "string", "minLength": 1 },
+        "media": {
+          "description": "Relative media path. Missing file means a placeholder card is shown.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

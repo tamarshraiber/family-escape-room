@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Escape Room</title>
+    <link rel="stylesheet" href="css/base.css" />
+  </head>
+  <body>
+    <!-- Screens arrive in Stage 3. For now this page only proves the backend link and the i18n/RTL switch. -->
+    <h1 id="title"></h1>
+    <p id="status"></p>
+    <script type="module">
+      import { setLanguage, savedLanguage, t } from './js/i18n.js';
+
+      const status = document.getElementById('status');
+      try {
+        await setLanguage(savedLanguage());
+        document.getElementById('title').textContent = t('app.title');
+      } catch {
+        // Locale strings come from the backend, so when it is unreachable there is nothing to translate with.
+        // The real connection screen (Stage 3) must show connection.waking / connection.failed in both languages.
+        status.textContent = 'Cannot reach the game server.';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "$id": "manifest",
+  "title": "Game manifest: what the hub lists, and where the game's data lives",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "description", "languages"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "$ref": "#/definitions/textByLanguage" },
+    "description": { "$ref": "#/definitions/textByLanguage" },
+    "languages": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "cover": {
+      "description": "Relative media path, resolved against mediaBaseUrl",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "definitions": {
+    "textByLanguage": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  }
+}

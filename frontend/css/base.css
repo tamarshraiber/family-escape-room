@@ -1,0 +1,30 @@
+/* Logical properties only (inline/block, start/end) so the same rules work in Hebrew (RTL) and English (LTR). */
+:root {
+  --space: 1rem;
+  --font: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding-inline: var(--space);
+  padding-block: var(--space);
+  font-family: var(--font);
+  text-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

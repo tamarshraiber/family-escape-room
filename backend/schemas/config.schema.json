@@ -1,0 +1,36 @@
+{
+  "$id": "config",
+  "title": "Backend config: tunable values, kept out of the logic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["port", "allowedOrigins", "mediaBaseUrl", "defaultLanguage", "childLevels", "hintPolicies", "gameLengths"],
+  "properties": {
+    "port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+    "allowedOrigins": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "mediaBaseUrl": { "type": "string" },
+    "defaultLanguage": { "type": "string", "minLength": 1 },
+    "childLevels": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "hintPolicies": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "gameLengths": {
+      "description": "Game length in minutes (key) -> number of rides before the finale",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    }
+  }
+}
