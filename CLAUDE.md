@@ -46,4 +46,5 @@ Read `PROJECT_NOTES.md` first: it holds the goal, story, decisions and step plan
 - Update `PROJECT_NOTES.md` when a decision changes.
 - Read `STEP.md` at the start of a session for the current stage; tick a stage when it is done.
 - **Do nothing without the user's approval.** Propose first, wait for an explicit go-ahead before creating, editing or deleting files, installing packages, or committing/pushing. Questions and planning discussion are not a go-ahead to build.
+- **The user is hands-on and must be able to explain the project.** Build together, one file at a time. For every file you create or change, give a one-to-two sentence plain-language explanation of what it contains and why it exists, and wait for the user to understand/approve before moving to the next file. Avoid jargon; no big batches of files at once.
 - **Git:** commit and push to GitHub only when the user asks. Every commit gets a clear message that explains what changed and why (short summary line, then details if needed). Never push vague messages like "update" or "fix".
