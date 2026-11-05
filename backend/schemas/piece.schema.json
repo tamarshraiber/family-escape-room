@@ -11,5 +11,5 @@
     "value": { "type": "string", "minLength": 1 }
   },
   "if": { "properties": { "type": { "const": "digit" } } },
-  "then": { "properties": { "value": { "pattern": "^[0-9]$" } } }
+  "then": { "properties": { "value": { "type": "string", "pattern": "^[0-9]$" } } }
 }
