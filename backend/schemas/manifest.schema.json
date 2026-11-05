@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "manifest.schema.json",
+  "title": "Game manifest",
+  "description": "The ID card of a game pack (games/<id>/manifest.json). The hub builds its game list from these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titleKey", "descriptionKey", "languages", "defaultLanguage", "lengths"],
+  "properties": {
+    "id": {
+      "description": "Same as the game's folder name.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "titleKey": {
+      "description": "Key of the game title in games/<id>/locales/<lang>.json.",
+      "type": "string",
+      "minLength": 1
+    },
+    "descriptionKey": {
+      "description": "Key of the short hub description in games/<id>/locales/<lang>.json.",
+      "type": "string",
+      "minLength": 1
+    },
+    "thumbnail": {
+      "description": "Relative media path (resolved against mediaBaseUrl), never a full URL.",
+      "type": "string",
+      "pattern": "^(?![a-z]+:|/)"
+    },
+    "languages": {
+      "description": "Language codes this game has content for.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z]{2}$" }
+    },
+    "defaultLanguage": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "lengths": {
+      "description": "The game lengths players can choose from, and how many rides each one plays.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["minutes", "rides"],
+        "properties": {
+          "minutes": { "type": "integer", "minimum": 1 },
+          "rides": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

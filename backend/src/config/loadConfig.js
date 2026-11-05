@@ -1,0 +1,55 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const BACKEND_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const DEFAULT_CONFIG_PATH = resolve(BACKEND_ROOT, 'config/default.json');
+
+// Environment variable -> config key, so hosting (Render) can override settings without code changes.
+const ENV_OVERRIDES = {
+  PORT: { key: 'port', parse: Number },
+  CORS_ORIGINS: { key: 'corsOrigins', parse: (value) => value.split(',').map((item) => item.trim()) },
+  MEDIA_BASE_URL: { key: 'mediaBaseUrl', parse: String },
+  GAMES_DIR: { key: 'gamesDir', parse: String },
+  LOCALES_DIR: { key: 'localesDir', parse: String },
+  DEFAULT_LANGUAGE: { key: 'defaultLanguage', parse: String },
+};
+
+// Folder settings are written relative to backend/, but the server may start from any folder.
+const PATH_KEYS = ['gamesDir', 'localesDir'];
+
+/**
+ * @typedef {object} Config
+ * @property {number} port
+ * @property {string[]} corsOrigins
+ * @property {string} mediaBaseUrl
+ * @property {string} gamesDir
+ * @property {string} localesDir
+ * @property {string} defaultLanguage
+ */
+
+/**
+ * Reads the default config file, applies environment overrides and resolves folder paths.
+ * @param {{ configPath?: string, env?: Record<string, string | undefined> }} [options]
+ * @returns {Config}
+ */
+export function loadConfig({ configPath = DEFAULT_CONFIG_PATH, env = process.env } = {}) {
+  let config;
+  try {
+    config = JSON.parse(readFileSync(configPath, 'utf8'));
+  } catch (error) {
+    throw new Error(`Cannot read config file "${configPath}": ${error.message}`);
+  }
+
+  for (const [name, { key, parse }] of Object.entries(ENV_OVERRIDES)) {
+    if (env[name] !== undefined && env[name] !== '') {
+      config[key] = parse(env[name]);
+    }
+  }
+
+  for (const key of PATH_KEYS) {
+    config[key] = resolve(BACKEND_ROOT, config[key]);
+  }
+
+  return config;
+}
