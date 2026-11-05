@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "locale.schema.json",
+  "title": "Locale",
+  "description": "A language file, used for the UI (locales/<lang>.json) and for game texts (games/<id>/locales/<lang>.json). It declares its own display name and text direction, so adding a language needs no code change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "direction", "strings"],
+  "properties": {
+    "name": {
+      "description": "The language's name written in that language, e.g. \"עברית\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "direction": { "enum": ["ltr", "rtl"] },
+    "strings": {
+      "description": "Text key -> text.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}
