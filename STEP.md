@@ -8,7 +8,7 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied by the owner; placeholders until then.
 
 ## Current stage
-**Code deleted at the user's request (the old Stage 1 code remains in git history, commit a3655f4). Stage 1 is being rebuilt together, one file at a time, with a short plain explanation per file.** Planned layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: local repo exists, nothing committed from Stage 1 yet; GitHub remote still to be confirmed.
+**Code deleted at the user's request (the old Stage 1 code remains in git history, commit a3655f4). Stage 1 is being rebuilt together, one file at a time, with a short plain explanation per file. Backend code is rebuilt; tests, language files and frontend remain (see the checklist below).** Planned layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: local repo exists, nothing committed from Stage 1 yet; GitHub remote still to be confirmed.
 
 ## Stages
 - [x] **Stage 0 – Planning:** story, flow, pacing, children/turn rules, platform structure (`PLAN.md`, `PROJECT_NOTES.md`, `.gitignore`).
@@ -21,6 +21,23 @@ Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied 
 - [ ] **Stage 7 – Summary and polish:** per-child and team summary, RTL/reduced-motion/mute/skip checks, mixed-age playtest.
 - [ ] **Stage 8 – Deploy:** Render or Fly.io, play from a second device.
 - [ ] **Later:** stages for multiple computers (room code), then everyone vs. everyone.
+
+## Stage 1 rebuild – file checklist
+Built together, one file at a time, each explained in plain words.
+- [x] Folders: `backend/{config,schemas,src/{config,games,i18n,validation},test}`, `frontend/{css,js}`, `locales/`
+- [x] `backend/package.json` – project ID card, scripts, dependencies (express, socket.io, ajv)
+- [x] `backend/config/default.json` – settings (port, CORS origins, media URL, folders, default language)
+- [x] `backend/src/config/loadConfig.js` – reads settings, environment overrides, validates against `config` schema
+- [x] `backend/schemas/` – `manifest`, `story`, `questions`, `piece`, `locale`, `config` (rulebooks for the JSON files)
+- [x] `backend/src/validation/validator.js` – loads all schemas, `validate()` / `assertValid()` on top of ajv (checked by hand)
+- [x] `backend/src/validation/loadJson.js` – reads a JSON file and validates it
+- [x] `backend/src/games/loadGamePack.js` – `listGames()` for the hub, `loadGamePack()` for a whole game (not run yet: needs a sample game)
+- [x] `backend/src/i18n/locales.js` – loads UI language files, `listLanguages()`
+- [x] `backend/src/app.js` – HTTP API (`/api/health`, `config`, `languages`, `locales/:language`, `games`), CORS from config (routes checked by hand)
+- [x] `backend/src/server.js` – startup: load and validate, then listen, Socket.IO attached (no events yet)
+- [ ] `backend/test/` – `helpers.js`, `config`, `validator`, `gamePack`, `i18n`, `app` tests
+- [ ] `locales/he.json`, `locales/en.json` – UI texts (the server cannot start without them)
+- [ ] `frontend/` – `config.js`, `js/i18n.js`, `css/base.css`, `index.html`
 
 ## Housekeeping to do
 - [ ] Connect the folder to GitHub (`git init`, remote, first commit).

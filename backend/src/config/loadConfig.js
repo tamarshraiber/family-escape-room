@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertValid } from '../validation/validator.js';
 
 const BACKEND_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const DEFAULT_CONFIG_PATH = resolve(BACKEND_ROOT, 'config/default.json');
@@ -46,6 +47,8 @@ export function loadConfig({ configPath = DEFAULT_CONFIG_PATH, env = process.env
       config[key] = parse(env[name]);
     }
   }
+
+  assertValid('config', config, 'Config');
 
   for (const key of PATH_KEYS) {
     config[key] = resolve(BACKEND_ROOT, config[key]);
