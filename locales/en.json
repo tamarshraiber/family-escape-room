@@ -1,0 +1,13 @@
+{
+  "name": "English",
+  "direction": "ltr",
+  "strings": {
+    "app.title": "Family Escape Room",
+    "hub.title": "Choose a game",
+    "hub.empty": "There are no games yet.",
+    "language.label": "Language",
+    "status.connecting": "Connecting to the server…",
+    "status.connected": "Server connected",
+    "status.error": "Cannot connect to the server"
+  }
+}

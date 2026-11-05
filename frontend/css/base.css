@@ -1,0 +1,81 @@
+/* Logical properties only (inline-start/end), so the same rules work in Hebrew (RTL) and English (LTR). */
+:root {
+  --color-background: #fff8ec;
+  --color-text: #2b2b3a;
+  --color-accent: #e8590c;
+  --color-accent-text: #ffffff;
+  --color-ok: #2b8a3e;
+  --color-error: #c92a2a;
+  --space: 1rem;
+  --radius: 0.75rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  padding: var(--space);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+}
+
+.language-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.language-picker button {
+  padding-block: 0.4rem;
+  padding-inline: 0.9rem;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-picker button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.status {
+  margin-block: var(--space);
+  padding-inline-start: 0.75rem;
+  border-inline-start: 0.25rem solid currentColor;
+}
+
+.status[data-state='ok'] {
+  color: var(--color-ok);
+}
+
+.status[data-state='error'] {
+  color: var(--color-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

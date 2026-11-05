@@ -1,0 +1,13 @@
+{
+  "name": "עברית",
+  "direction": "rtl",
+  "strings": {
+    "app.title": "חדר בריחה משפחתי",
+    "hub.title": "בחרו משחק",
+    "hub.empty": "עדיין אין משחקים.",
+    "language.label": "שפה",
+    "status.connecting": "מתחברים לשרת…",
+    "status.connected": "השרת מחובר",
+    "status.error": "אי אפשר להתחבר לשרת"
+  }
+}

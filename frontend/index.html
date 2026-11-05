@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Escape Room</title>
+    <link rel="stylesheet" href="css/base.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1 data-i18n="app.title"></h1>
+        <div class="language-picker" id="language-picker"></div>
+      </header>
+
+      <p class="status" id="status" data-state="pending"></p>
+
+      <section>
+        <h2 data-i18n="hub.title"></h2>
+        <p data-i18n="hub.empty"></p>
+      </section>
+    </main>
+
+    <script type="module">
+      import { fetchApi, initI18n, setLanguage, t } from './js/i18n.js';
+
+      const statusElement = document.getElementById('status');
+      const pickerElement = document.getElementById('language-picker');
+      let statusKey = 'status.connecting';
+      let statusState = 'pending';
+
+      function showStatus(key, state) {
+        statusKey = key;
+        statusState = state;
+        statusElement.textContent = t(key);
+        statusElement.dataset.state = state;
+      }
+
+      function renderPicker(languages, current) {
+        pickerElement.replaceChildren(
+          ...languages.map(({ code, name }) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = name;
+            button.setAttribute('aria-pressed', String(code === current));
+            button.addEventListener('click', async () => {
+              await setLanguage(code);
+              showStatus(statusKey, statusState);
+              renderPicker(languages, code);
+            });
+            return button;
+          }),
+        );
+      }
+
+      try {
+        const { languages, current } = await initI18n();
+        renderPicker(languages, current);
+        showStatus('status.connecting', 'pending');
+        await fetchApi('/api/health');
+        showStatus('status.connected', 'ok');
+      } catch {
+        showStatus('status.error', 'error');
+      }
+    </script>
+  </body>
+</html>
