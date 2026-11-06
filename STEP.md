@@ -8,7 +8,7 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied by the owner; placeholders until then.
 
 ## Current stage
-**Stage 1 (foundation) is done; Stage 2 (engine) is agreed and scoring decisions are recorded in `PROJECT_NOTES.md`, waiting for the go-ahead to start building.** It was rebuilt together after the first version was deleted at the user's request (old code stays in git history, commit a3655f4). Layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: everything is committed and pushed to GitHub (`tamarshraiber/family-escape-room`). Open points: no `games/` folder with a sample game yet (the real server cannot start without it; planned for Stage 4), and the frontend page has not been viewed in a browser yet.
+**Stage 1 (foundation) is done; Stage 2 (engine) is in progress, built in small approved parts (79 tests pass).** Done so far: puzzle registry with the two generic types, random-fair child scheduler, family scoring. Still to build in Stage 2: per-player stats, countdown and hint policy, the game state machine, and the headless simulated game (see the Stage 2 checklist below). Stage 1 was rebuilt together after the first version was deleted at the user's request (old code stays in git history, commit a3655f4). Layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: everything is committed and pushed to GitHub (`tamarshraiber/family-escape-room`). Open points: no `games/` folder with a sample game yet (the real server cannot start without it; planned for Stage 4), and the frontend page has not been viewed in a browser yet.
 
 ## Stages
 - [x] **Stage 0 – Planning:** story, flow, pacing, children/turn rules, platform structure (`PLAN.md`, `PROJECT_NOTES.md`, `.gitignore`).
@@ -38,6 +38,16 @@ Built together, each file explained in plain words.
 - [x] `backend/test/` – `helpers.js`, `config`, `validator`, `gamePack`, `i18n`, `app` tests
 - [x] `locales/he.json`, `locales/en.json` – UI texts (the server cannot start without them)
 - [x] `frontend/` – `config.js`, `js/i18n.js`, `css/base.css`, `index.html`
+
+## Stage 2 – engine checklist
+Built in small parts, each approved first and explained in plain words.
+- [x] `backend/src/puzzles/` – `registry.js` (one place listing puzzle types), `multipleChoice.js`, `textInput.js`, `publicQuestion.js` (what the browser may see: no answers, no hints); tests in `backend/test/puzzles.test.js`
+- [x] `backend/src/engine/childScheduler.js` – random-fair child turns (config: `turns`); tests in `childScheduler.test.js`
+- [x] `backend/src/engine/scoring.js` – itemized family score (config: `scoring`; questions may set `hintCosts`); tests in `scoring.test.js`
+- [ ] Per-player stats (turns, unlocks) for the summary
+- [ ] Countdown and hint policy (off / on request / automatic, max hints)
+- [ ] Game state machine (lobby, rides in fixed order, control room, finished), one session per game id
+- [ ] Headless simulated game at 45/60/90 min (4/6/8 rides)
 
 ## Housekeeping to do
 - [x] Connect the folder to GitHub (`git init`, remote, first commit).
