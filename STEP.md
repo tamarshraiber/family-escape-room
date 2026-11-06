@@ -16,7 +16,7 @@ Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied 
 - [ ] **Stage 2 – Engine:** game-agnostic state machine, countdown, hints policy, family scoring with a full itemized report (puzzle bonus, time bonus, hint costs by hint number, overrun penalty per minute, may go negative), random-fair child scheduler (no fallback mechanism: an adult guides a stuck child), per-player stats, puzzle registry with 2 generic types (multiple choice, number/word input), `node --test` tests, headless simulated game.
 - [ ] **Stage 3 – Hub and client:** game-selection hub, admin setup screen, shared-screen client, child announcements, countdown/hint UI, placeholder scene player (skip, mute, reduced motion), audio module.
 - [ ] **Stage 4 – Sample content:** 8 placeholder rides + control room finale so 45/60/90 → 4/6/8 rides play end to end; dummy second game proves the hub is data-driven.
-- [ ] **Stage 5 – Puzzle and level design (planning session):** real rides, puzzles per ride, difficulty by child level, child-key pieces, control-room code, clip shopping list; decide timeout behaviour, adults-count rules, Hebrew spelling of Plaude.
+- [ ] **Stage 5 – Puzzle and level design (planning session):** real rides, puzzles per ride, difficulty by child level, child-key pieces, control-room code, clip shopping list; decide adults-count rules, Hebrew spelling of Plaude.
 - [ ] **Stage 6 – Real content:** implement the designed puzzles (new puzzle types as plugins), he/en texts and question banks, drop in the owner's clips.
 - [ ] **Stage 7 – Summary and polish:** per-child and team summary, RTL/reduced-motion/mute/skip checks, mixed-age playtest.
 - [ ] **Stage 8 – Deploy:** Render or Fly.io, play from a second device.

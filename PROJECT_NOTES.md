@@ -41,4 +41,4 @@ Later steps: more puzzle types; multiple computers (room code); everyone vs. eve
 - Whether the number of adults changes the game (e.g. split puzzles for 10+ adults): proposal in `PLAN.md`.
 - Real puzzles/levels per ride, child-key pieces, control-room code, clip shopping list: next planning session.
 - Which CDN for media (Vercel static, Cloudflare R2, other): decide at the deploy stage.
-- `PLAN.md` still shows the old `server/` + `public/` layout; superseded by the layout above.
+- `PLAN.md` was brought up to date with these decisions (layout, scoring, timeout, no fallback).

@@ -12,7 +12,7 @@ The Bear family spends a magical day at an old, magnificent amusement park. Whil
 ## 3. Deadline and pacing
 - A visible **"riders' wait" countdown** (the computer opponent + friendly narrator): nobody should be left stranded on a ride not knowing when they get down. Not a sunset.
 - **Fixed ride order** (no free choice). Admin picks game length; it sets the number of rides (data table, tunable): **45 min = 4, 60 min = 6, 90 min = 8**, then the control-room finale. Each ride = 2-3 puzzles plus child-key moments. Every prefix of the ride order must work as a complete story.
-- **On timeout (proposal, to confirm):** staff safely bring the remaining riders down, the control room opens with the clues collected so far, Plaude is found, summary says "finished after time". Nobody is ever stuck.
+- **On timeout (decided):** the game does not stop. Staff safely bring the remaining riders down and the finale still plays. Going over time costs points per started minute of overrun (see section 5a). Nobody is ever stuck.
 
 ## 4. Game flow (shared screen)
 1. **Hub** – card per game (cover, name, text, "coming soon"), language switch.
@@ -20,32 +20,35 @@ The Bear family spends a magical day at an old, magnificent amusement park. Whil
 3. **Intro clip** (skippable) – family at the park, blackout, Plaude gone, the old "rides run on puzzles" legend.
 4. **Each ride, in order:** arrival clip → 2-3 puzzles (the group discusses aloud, anyone at the screen answers) → child-key moments → ride restarts, riders climb down (clip) → clue card toward Plaude and the control room.
 5. **Control room finale** – clues and pieces open it, power returns, the mystery is explained, Plaude is found, the park lights up.
-6. **Summary** – personal page per child (turns, unlocks, badge); team page (time, hints, rides restarted).
+6. **Summary** – personal page per child (turns, unlocks, badge, no score); team page with the family score and its full itemized report (time, hints, rides restarted).
 
 ## 5. Children and fairness
 - **Turn system is children only, randomized.** Adults are never in the order. The pick is random, weighted toward children with the fewest turns, and never the same child twice in a row (when there is more than one), so nobody can predict their turn.
 - **Child-key puzzle:** a group puzzle has a missing piece; the screen says "<Name>, the team needs you!" with a question matched to that child's age/level. It returns a uniform **piece** (digit/colour/word/symbol), so group puzzles never depend on age or level.
-- A child is never a blocker: hint ladder per policy → "ask the family" → fallback reveal with a small time penalty.
+- A child is never a blocker: hints per policy, and if a child is stuck an adult guides them. There is no fallback mechanism and no extra penalty.
 - Questions: hand-written he/en bank tagged by age/level/category (no AI generation). Per-player stats feed the summary.
+- Turn weights: weight = `baseWeight` + `fairnessBoost` × (turns of the busiest child − this child's turns), from config `turns`.
+
+## 5a. Scoring (decided)
+One score for the whole family, no per-child score, and it may go below zero. Itemized lines: +puzzle bonus per solved puzzle (full bonus even after hints), +time bonus per full block of seconds left, −hint cost by hint number (a puzzle may override; the last cost repeats), −overrun penalty per started minute over. Wrong answers cost nothing. Starting values: +100, +1 per 10 s, −10/−25/−50, −20 per minute. All amounts live in `backend/config/default.json` under `scoring`, and the summary shows every line.
 
 ## 6. Group size (proposal, unconfirmed)
 Adults count may drive config rules: few adults → more child-key slots, more generous hints; 10+ adults → group puzzles split into 2–4 parts so more people take part. Decide in the puzzle session.
 
 ## 7. Platform structure
 ```
-games/<game-id>/  manifest.json · story.json · questions/{he,en}.json · assets/ (owner's clips/images/audio)
-server/           index.js · engine.js (game-agnostic state machine) · scheduler.js · config.js
-                  puzzles/ (registry + one validator per type)
-public/           index.html (hub) · styles.css (logical properties) · js/{app,sceneplayer,audio,i18n}.js
-                  js/puzzles/ (renderers) · locales/{he,en}.json
-tests/            engine, validators, scheduler, simulated full game
+games/<game-id>/  manifest.json · story.json · locales/ · questions/{he,en}.json · assets/ (owner's clips/images/audio)
+backend/          (Node, Render) config/default.json · schemas/ · src/{config,validation,games,i18n,puzzles,engine}/ · test/
+                  src/puzzles/ (registry + one validator per type) · src/engine/ (scheduler, scoring, state machine)
+frontend/         (static, Vercel) index.html · css/ (logical properties) · js/{i18n,...}.js · config.js (backend URL)
+locales/          he.json · en.json (UI texts, each declares its name and direction)
 ```
-Adding a game = adding a folder (no engine change); adding a puzzle type = validator + renderer + one registry entry. Socket.IO room per session so later modes are layers over the same events. Dependencies: `express`, `socket.io` only. Media is supplied by the owner (the `demo/` prototypes are discarded and git-ignored). Scene player: skippable, mute, reduced-motion (still image instead of clip), captions from locale files.
+Adding a game = adding a folder (no engine change); adding a puzzle type = validator + renderer + one registry entry. Socket.IO room per session so later modes are layers over the same events. Dependencies: `express`, `socket.io`, `ajv` (backend only). Media is supplied by the owner (the `demo/` prototypes are discarded and git-ignored). Scene player: skippable, mute, reduced-motion (still image instead of clip), captions from locale files.
 
 ## 8. Order of work (build first, design puzzles after)
-1. Update `PLAN.md` and `PROJECT_NOTES.md`; ask before editing `CLAUDE.md` (still says `stories/<name>/` and round-robin).
-2. **Foundation:** Node/ESM project, folders, JSON schemas (manifest, story, questions, locales, config, piece), i18n + RTL CSS, config loader.
-3. **Engine:** state machine (lobby, setup, intro, ride, puzzle, clue, finale, ending, summary), countdown, hints policy, random-fair child scheduler with fallback/penalty, stats, puzzle registry with two generic types (multiple choice, number/word input), tests, headless simulated game.
+1. Planning documents (done). The detailed stage list and progress live in `STEP.md`.
+2. **Foundation (done):** Node/ESM project, folders, JSON schemas (manifest, story, questions, locales, config, piece), i18n + RTL CSS, config loader.
+3. **Engine (in progress):** state machine (lobby, setup, intro, ride, puzzle, clue, finale, ending, summary), countdown, hints policy, family scoring, random-fair child scheduler (no fallback), stats, puzzle registry with two generic types (multiple choice, number/word input), tests, headless simulated game. Done so far: registry, scheduler, scoring.
 4. **Hub, setup and shared-screen client** with a **placeholder scene player**: until the clips arrive, each scene shows a placeholder card (title, caption, "clip goes here"); a real file dropped at the story's media path replaces it with no code change.
 5. **Sample content:** 8 placeholder rides, 2 generic puzzles and 1 child-key question each, so 45/60/90 → 4/6/8 rides and the finale can be played end to end.
 6. Pause for the owner's review after each step.
@@ -55,4 +58,4 @@ Adding a game = adding a folder (no engine change); adding a puzzle type = valid
 `node --test` passes; full game at 45/60/90 min shows 4/6/8 rides, countdown, children-only random turns, placeholders for missing clips, he/en RTL, summary; a dummy second game appears on the hub with no code change; play from a second device after deploy.
 
 ## 10. Open items
-Timeout behaviour; Hebrew spelling of Plaude; adults-count rules; ride themes and puzzles.
+Hebrew spelling of Plaude; adults-count rules; ride themes and puzzles; final scoring numbers and turn weights (tune after playtests).
