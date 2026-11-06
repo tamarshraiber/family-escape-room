@@ -1,6 +1,8 @@
 {
   "port": 3000,
-  "corsOrigins": ["http://localhost:5173"],
+  "corsOrigins": [
+    "http://localhost:5173"
+  ],
   "mediaBaseUrl": "/media",
   "gamesDir": "../games",
   "localesDir": "../locales",
@@ -8,5 +10,18 @@
   "turns": {
     "baseWeight": 1,
     "fairnessBoost": 1
+  },
+  "scoring": {
+    "puzzleBonus": 100,
+    "timeBonus": {
+      "points": 1,
+      "perSeconds": 10
+    },
+    "hintCosts": [
+      10,
+      25,
+      50
+    ],
+    "overrunPenaltyPerMinute": 20
   }
 }

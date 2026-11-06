@@ -28,6 +28,7 @@ const PATH_KEYS = ['gamesDir', 'localesDir'];
  * @property {string} localesDir
  * @property {string} defaultLanguage
  * @property {{ baseWeight: number, fairnessBoost: number }} turns
+ * @property {import("../engine/scoring.js").ScoringSettings} scoring
  */
 
 /**

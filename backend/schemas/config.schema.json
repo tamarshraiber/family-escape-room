@@ -5,7 +5,7 @@
   "description": "The settings in backend/config/default.json (after environment overrides).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage", "turns"],
+  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage", "turns", "scoring"],
   "properties": {
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "corsOrigins": {
@@ -30,6 +30,32 @@
       "properties": {
         "baseWeight": { "description": "Chance share every child always has. Must be above 0 so nobody is excluded.", "type": "number", "exclusiveMinimum": 0 },
         "fairnessBoost": { "description": "Extra chance share per turn a child is behind the busiest child. 0 = pure random.", "type": "number", "minimum": 0 }
+      }
+    },
+    "scoring": {
+      "description": "Family score amounts, all in points. Costs and penalties are written as positive numbers and subtracted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["puzzleBonus", "timeBonus", "hintCosts", "overrunPenaltyPerMinute"],
+      "properties": {
+        "puzzleBonus": { "description": "Points for every solved puzzle.", "type": "number", "minimum": 0 },
+        "timeBonus": {
+          "description": "Points per full block of seconds left when the game ends in time.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["points", "perSeconds"],
+          "properties": {
+            "points": { "type": "number", "minimum": 0 },
+            "perSeconds": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "hintCosts": {
+          "description": "Default cost of the 1st, 2nd, 3rd... hint of a puzzle. If a puzzle has more hints, the last cost is reused.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "overrunPenaltyPerMinute": { "description": "Points lost for every started minute over the time limit.", "type": "number", "minimum": 0 }
       }
     }
   }

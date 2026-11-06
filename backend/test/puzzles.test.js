@@ -91,3 +91,12 @@ test('the sample questions match the question schema', () => {
   const result = validate('questions',{ questions: [choiceQuestion, inputQuestion] });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
 });
+
+test('a question may set its own hint costs, and they stay off the public view', () => {
+  const question = { ...inputQuestion, hintCosts: [5, 15] };
+  const result = validate('questions', { questions: [question] });
+  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  assert.ok(!JSON.stringify(puzzleRegistry.toPublic(question)).includes('hintCosts'));
+  const bad = validate('questions', { questions: [{ ...inputQuestion, hintCosts: [-1] }] });
+  assert.equal(bad.valid, false);
+});
