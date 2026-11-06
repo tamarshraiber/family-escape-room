@@ -5,7 +5,7 @@
   "description": "The settings in backend/config/default.json (after environment overrides).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage"],
+  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage", "turns"],
   "properties": {
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "corsOrigins": {
@@ -21,6 +21,16 @@
     },
     "gamesDir": { "type": "string", "minLength": 1 },
     "localesDir": { "type": "string", "minLength": 1 },
-    "defaultLanguage": { "type": "string", "pattern": "^[a-z]{2}$" }
+    "defaultLanguage": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "turns": {
+      "description": "How child turns are drawn: weight = baseWeight + fairnessBoost * (turns the busiest child has had - turns this child has had).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseWeight", "fairnessBoost"],
+      "properties": {
+        "baseWeight": { "description": "Chance share every child always has. Must be above 0 so nobody is excluded.", "type": "number", "exclusiveMinimum": 0 },
+        "fairnessBoost": { "description": "Extra chance share per turn a child is behind the busiest child. 0 = pure random.", "type": "number", "minimum": 0 }
+      }
+    }
   }
 }

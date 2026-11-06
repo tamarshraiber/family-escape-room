@@ -4,5 +4,9 @@
   "mediaBaseUrl": "/media",
   "gamesDir": "../games",
   "localesDir": "../locales",
-  "defaultLanguage": "he"
+  "defaultLanguage": "he",
+  "turns": {
+    "baseWeight": 1,
+    "fairnessBoost": 1
+  }
 }

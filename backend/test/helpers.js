@@ -12,6 +12,7 @@ export const sample = {
     gamesDir: '../games',
     localesDir: '../locales',
     defaultLanguage: 'he',
+    turns: { baseWeight: 1, fairnessBoost: 1 },
   },
   manifest: {
     id: 'test-game',
