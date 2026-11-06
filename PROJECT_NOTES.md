@@ -10,12 +10,13 @@ An online, cloud-hosted family escape room platform for children and adults, wit
 - **Platform:** home page = hub listing games from `games/*/manifest.json`. A game = data pack `games/<game-id>/` (manifest, story, questions, assets). Adding a game needs no engine change. (Replaces the earlier `stories/` layout.)
 - **Game #1: "The Bear Family at the Amusement Park".** Lights go out at an old amusement park, rides stall, little **Plaude** vanishes. Players go through the rides in a **fixed order**, solving puzzles so riders can get off, collecting clues to find Plaude; a secret control room runs the rides (finale). Backstory: the rides once ran by solving puzzles; Plaude seems to have accidentally re-enabled that mode. Warm, nothing scary. (Replaces the earlier "retrace the trip / Pip / sunset / favorite doll" story.)
 - **Computer opponent:** a visible "riders' wait" countdown + a friendly narrator. Its purpose: nobody should be stranded on a ride not knowing when they get down.
-- **Game length (admin):** 45 min = 4 rides, 60 = 6, 90 = 8 (data table, tunable), then the control-room finale. Timeout behaviour proposed (staff bring riders down safely, finale still plays, summary says "finished after time"), to confirm.
-- **Children:** a group puzzle may have a missing piece (digit/colour/word/symbol). A "child key puzzle" supplies it: "<Name>, the team needs you!", question matched to that child's age and level (set by admin). Uniform piece so group puzzles don't depend on age/level. A child is never a blocker (hints, family help, fallback with small time penalty).
+- **Game length (admin):** 45 min = 4 rides, 60 = 6, 90 = 8 (data table, tunable), then the control-room finale. Timeout: the game does not stop; staff bring riders down safely and the finale still plays. Going over time costs points in proportion to the overrun (see Scoring).
+- **Scoring (decided):** one score for the whole family, no per-child score. Every solved puzzle gives a bonus; remaining time gives a bonus; each hint costs points, and the cost depends on which hint it is (default per hint number in config, a puzzle may override it in its question file). Going over time costs points per minute of overrun (the longer the overrun, the bigger the deduction), so an overrun of minutes costs little and an hour costs a lot. The score may go below zero. The final report lists every line: puzzle bonuses, time bonus, each hint with its cost, and the overrun (minutes over and points deducted). All amounts live in config, never in code. Proposed starting values, to tune: puzzle +100, time bonus +1 per 10 s left, hints -10 / -25 / -50, overrun -20 per minute.
+- **Children:** a group puzzle may have a missing piece (digit/colour/word/symbol). A "child key puzzle" supplies it: "<Name>, the team needs you!", question matched to that child's age and level (set by admin). Uniform piece so group puzzles don't depend on age/level. A child is never a blocker: if a child is stuck, an adult guides them, and no separate fallback mechanism or penalty exists (decided).
 - **Turn system: children only, randomized.** Adults are never in the order. Weighted toward children with the fewest turns, never the same child twice in a row (if more than one), unpredictable. (Replaces "round-robin".)
 - **Admin setup:** children (name, age, level easy/medium/hard auto-suggested), number of adults (names optional), hints policy (off / on request / automatic, max tokens), game length, language.
 - **Questions:** hand-written bank only (JSON, he + en, tagged by age/level/category). No AI generation.
-- **Summary:** personal page per child (turns, unlocks, badge); team summary.
+- **Summary:** personal page per child (turns, unlocks, badge, no score); team summary with the family score and its full breakdown (see Scoring).
 - **Media: supplied by the owner** (video clips, images). Nothing is drawn in code. Until clips arrive, the scene player shows placeholder cards; a real file at the story's media path replaces them. Skippable, mute, reduced-motion shows a still. The early `demo/` prototypes were rejected and are git-ignored.
 - **Stack/hosting:** separate apps. `backend/` = Node + Express + Socket.IO + ajv, on **Render**. `frontend/` = static (no framework, no build step), on **Vercel**. They talk over HTTP API + Socket.IO (CORS origins in backend config, backend URL in one frontend config file). Render free tier sleeps when idle: the client shows a "waking the game server" message; always-on instance to be considered at deploy time.
 - **Media:** served from a CDN via a `mediaBaseUrl` config value (which CDN is decided at deploy stage). Stories hold relative paths only. Clips short and compressed (about 720p H.264 MP4).
@@ -24,7 +25,7 @@ An online, cloud-hosted family escape room platform for children and adults, wit
 
 ## Build order (Step 1)
 1. Foundation and data contracts (ESM project, schemas, i18n + RTL CSS, config loader).
-2. Engine and puzzle plugins (state machine, countdown, hints, random-fair scheduler, stats, tests, simulated game); generic puzzle types first (multiple choice, number/word input).
+2. Engine and puzzle plugins (state machine, countdown, hints, scoring, random-fair scheduler, stats, tests, simulated game); generic puzzle types first (multiple choice, number/word input).
 3. Hub, setup and shared-screen client with placeholder scene player.
 4. Sample content: 8 placeholder rides, so 4/6/8 rides play end to end.
 5. Later: real puzzles/levels (planning session), summary, polish, deploy.
@@ -34,7 +35,7 @@ Later steps: more puzzle types; multiple computers (room code); everyone vs. eve
 `node --test` passes; full game at 45/60/90 min (4/6/8 rides), countdown, children-only random turns, placeholders, he/en RTL, summary; dummy second game appears on the hub with no code change; play from a second device after deploy.
 
 ## Open items
-- Timeout behaviour (proposal above).
+- Final scoring numbers (puzzle bonus, time bonus rate, hint costs, overrun rate per minute): starting values are in Scoring, tune after playtests.
 - Hebrew spelling of Plaude.
 - Whether the number of adults changes the game (e.g. split puzzles for 10+ adults): proposal in `PLAN.md`.
 - Real puzzles/levels per ride, child-key pieces, control-room code, clip shopping list: next planning session.

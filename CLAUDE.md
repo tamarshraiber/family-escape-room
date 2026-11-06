@@ -26,7 +26,8 @@ Read `PROJECT_NOTES.md` first: it holds the goal, story, decisions and step plan
 
 ## UX and accessibility
 - Everything cinematic is skippable. Provide mute and reduced-motion support.
-- Nothing scary. A child is never a blocker (hints, family help, fallback with a small time penalty).
+- Nothing scary. A child is never a blocker (hints, and an adult guides a stuck child; there is no fallback mechanism).
+- One score for the whole family, with every amount in config and a fully itemized report (puzzle bonuses, time bonus, hint costs, per-minute overrun penalty). The score may go below zero.
 - Child turns are children only and randomized (weighted to fewest turns, never the same child twice in a row), so nobody can predict their turn. Per-player stats feed the summary.
 
 ## Extensibility checklist

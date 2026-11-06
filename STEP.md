@@ -8,12 +8,12 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied by the owner; placeholders until then.
 
 ## Current stage
-**Code deleted at the user's request (the old Stage 1 code remains in git history, commit a3655f4). Stage 1 is being rebuilt together, with a short plain explanation per file. Backend code is rebuilt; tests, language files and frontend remain (see the checklist below).** Planned layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: local repo exists, nothing committed from Stage 1 yet; GitHub remote still to be confirmed.
+**Stage 1 (foundation) is done; Stage 2 (engine) is agreed and scoring decisions are recorded in `PROJECT_NOTES.md`, waiting for the go-ahead to start building.** It was rebuilt together after the first version was deleted at the user's request (old code stays in git history, commit a3655f4). Layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: everything is committed and pushed to GitHub (`tamarshraiber/family-escape-room`). Open points: no `games/` folder with a sample game yet (the real server cannot start without it; planned for Stage 4), and the frontend page has not been viewed in a browser yet.
 
 ## Stages
 - [x] **Stage 0 – Planning:** story, flow, pacing, children/turn rules, platform structure (`PLAN.md`, `PROJECT_NOTES.md`, `.gitignore`).
-- [ ] **Stage 1 – Foundation (being rebuilt together; previous version deleted):** separate `backend/` (Node ESM; express, socket.io, ajv) and `frontend/` (static), JSON schemas (manifest, story, questions, locale, config, piece), config loader with env overrides and validation, locale and game-pack loaders, CORS from config, i18n + RTL-safe CSS. 27 tests pass; server endpoints checked by hand. The frontend page itself still needs a look in a browser (run backend, serve `frontend/` on port 5173).
-- [ ] **Stage 2 – Engine:** game-agnostic state machine, countdown, hints policy, random-fair child scheduler with fallback/penalty, per-player stats, puzzle registry with 2 generic types (multiple choice, number/word input), `node --test` tests, headless simulated game.
+- [x] **Stage 1 – Foundation (rebuilt together):** separate `backend/` (Node ESM; express, socket.io, ajv) and `frontend/` (static), JSON schemas (manifest, story, questions, locale, config, piece), config loader with env overrides and validation, locale and game-pack loaders, CORS from config, i18n + RTL-safe CSS. 47 tests pass (`npm test` in `backend/`). The frontend page still needs a look in a browser (needs a sample game so the server can start; serve `frontend/` on port 5173).
+- [ ] **Stage 2 – Engine:** game-agnostic state machine, countdown, hints policy, family scoring with a full itemized report (puzzle bonus, time bonus, hint costs by hint number, overrun penalty per minute, may go negative), random-fair child scheduler (no fallback mechanism: an adult guides a stuck child), per-player stats, puzzle registry with 2 generic types (multiple choice, number/word input), `node --test` tests, headless simulated game.
 - [ ] **Stage 3 – Hub and client:** game-selection hub, admin setup screen, shared-screen client, child announcements, countdown/hint UI, placeholder scene player (skip, mute, reduced motion), audio module.
 - [ ] **Stage 4 – Sample content:** 8 placeholder rides + control room finale so 45/60/90 → 4/6/8 rides play end to end; dummy second game proves the hub is data-driven.
 - [ ] **Stage 5 – Puzzle and level design (planning session):** real rides, puzzles per ride, difficulty by child level, child-key pieces, control-room code, clip shopping list; decide timeout behaviour, adults-count rules, Hebrew spelling of Plaude.
@@ -35,10 +35,10 @@ Built together, each file explained in plain words.
 - [x] `backend/src/i18n/locales.js` – loads UI language files, `listLanguages()`
 - [x] `backend/src/app.js` – HTTP API (`/api/health`, `config`, `languages`, `locales/:language`, `games`), CORS from config (routes checked by hand)
 - [x] `backend/src/server.js` – startup: load and validate, then listen, Socket.IO attached (no events yet)
-- [ ] `backend/test/` – `helpers.js`, `config`, `validator`, `gamePack`, `i18n`, `app` tests
-- [ ] `locales/he.json`, `locales/en.json` – UI texts (the server cannot start without them)
-- [ ] `frontend/` – `config.js`, `js/i18n.js`, `css/base.css`, `index.html`
+- [x] `backend/test/` – `helpers.js`, `config`, `validator`, `gamePack`, `i18n`, `app` tests
+- [x] `locales/he.json`, `locales/en.json` – UI texts (the server cannot start without them)
+- [x] `frontend/` – `config.js`, `js/i18n.js`, `css/base.css`, `index.html`
 
 ## Housekeeping to do
-- [ ] Connect the folder to GitHub (`git init`, remote, first commit).
+- [x] Connect the folder to GitHub (`git init`, remote, first commit).
 - [x] Update `CLAUDE.md` (`games/<id>/`, randomized children-only turns).
