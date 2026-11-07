@@ -16,7 +16,7 @@ The Bear family spends a magical day at an old, magnificent amusement park. Whil
 
 ## 4. Game flow (shared screen)
 1. **Hub** – card per game (cover, name, text, "coming soon"), language switch.
-2. **Setup (admin)** – children (name, age, level easy/medium/hard auto-suggested), number of adults (names optional), hints policy (off / on request / automatic + max tokens), game length (45/60/90), language.
+2. **Setup (admin)** – number of adults (at least one; names optional), number of children (may be zero) with name, age and level (easy/medium/hard) entered by the admin for each child, no defaults, hints policy (off / on request / automatic + max tokens), game length (45/60/90), language.
 3. **Intro clip** (skippable) – family at the park, blackout, Plaude gone, the old "rides run on puzzles" legend.
 4. **Each ride, in order:** arrival clip → 2-3 puzzles (the group discusses aloud, anyone at the screen answers) → child-key moments → ride restarts, riders climb down (clip) → clue card toward Plaude and the control room.
 5. **Control room finale** – clues and pieces open it, power returns, the mystery is explained, Plaude is found, the park lights up.

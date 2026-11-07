@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Escape Room</title>
+    <link rel="stylesheet" href="css/base.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="play-bar">
+        <div>
+          <p class="clock" id="clock" role="timer"></p>
+          <p class="stop-info" id="stop-info"></p>
+        </div>
+        <div class="play-tools">
+          <span id="hint-counter"></span>
+          <button type="button" class="secondary" id="mute-button"></button>
+          <div class="language-picker" id="language-picker"></div>
+        </div>
+      </header>
+
+      <p class="status" id="connection"></p>
+
+      <section id="stage"></section>
+    </main>
+
+    <script type="module" src="js/play.js"></script>
+  </body>
+</html>

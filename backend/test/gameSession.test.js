@@ -69,6 +69,14 @@ test('walks through every phase in order and finishes', () => {
   assert.equal(session.getPublicState().phase, PHASES.FINISHED);
 });
 
+test('the state tells the screen the hint policy and keeps the intro and ending out of any stop', () => {
+  const { session } = makeSession();
+  assert.deepEqual(session.getPublicState().hintPolicy, { mode: 'on-request', maxHints: 5 });
+  session.start();
+  assert.equal(session.getPublicState().stopId, undefined);
+  assert.equal(typeof session.getPublicState().secondsRemaining, 'number');
+});
+
 test('a stop with no puzzles goes straight from arrival to departure', () => {
   const { session } = makeSession();
   assert.equal(session.getPublicState().phase, PHASES.LOBBY);
@@ -227,14 +235,18 @@ test('a broken plan is rejected at creation', () => {
     () => createGameSession({ ...base, stops: [{ id: 'a', puzzles: [{ question: { id: 'x', type: 'nope' } }] }] }),
     /Unknown puzzle type/,
   );
-  assert.throws(
-    () => createGameSession({
-      ...base,
-      players: [{ id: 'dana', role: 'adult' }],
-      stops: [{ id: 'a', puzzles: [{ question: choice('x'), childTurn: true }] }],
-    }),
-    /no children/,
-  );
+});
+
+test('child-turn puzzles are played as group puzzles when nobody is a child', () => {
+  const { session } = makeSession({ players: [{ id: 'dana', role: 'adult' }] });
+  session.start();
+  session.advance();
+  session.advance();
+  session.submitAnswer('dana', 'a'); // q1
+  assert.equal(session.getPublicState().puzzle.id, 'q2'); // a child-turn puzzle in the plan
+  assert.equal(session.getPublicState().childId, undefined);
+  session.submitAnswer('dana', 'a');
+  assert.equal(session.getPublicState().phase, 'departure');
 });
 
 test('the session manager keeps games separate, each under its own id', () => {

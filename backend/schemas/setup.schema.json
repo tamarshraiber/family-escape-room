@@ -10,8 +10,9 @@
     "gameId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "language": { "type": "string", "pattern": "^[a-z]{2}$" },
     "minutes": { "description": "One of the lengths in the game's manifest.", "type": "integer", "minimum": 1 },
-    "adults": { "description": "How many adults play.", "type": "integer", "minimum": 0 },
+    "adults": { "description": "How many adults play. There is always at least one.", "type": "integer", "minimum": 1 },
     "children": {
+      "description": "May be empty: a game can be played by adults only.",
       "type": "array",
       "items": {
         "type": "object",

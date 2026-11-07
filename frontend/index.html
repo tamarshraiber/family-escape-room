@@ -17,51 +17,10 @@
 
       <section>
         <h2 data-i18n="hub.title"></h2>
-        <p data-i18n="hub.empty"></p>
+        <div class="card-grid" id="hub"></div>
       </section>
     </main>
 
-    <script type="module">
-      import { fetchApi, initI18n, setLanguage, t } from './js/i18n.js';
-
-      const statusElement = document.getElementById('status');
-      const pickerElement = document.getElementById('language-picker');
-      let statusKey = 'status.connecting';
-      let statusState = 'pending';
-
-      function showStatus(key, state) {
-        statusKey = key;
-        statusState = state;
-        statusElement.textContent = t(key);
-        statusElement.dataset.state = state;
-      }
-
-      function renderPicker(languages, current) {
-        pickerElement.replaceChildren(
-          ...languages.map(({ code, name }) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = name;
-            button.setAttribute('aria-pressed', String(code === current));
-            button.addEventListener('click', async () => {
-              await setLanguage(code);
-              showStatus(statusKey, statusState);
-              renderPicker(languages, code);
-            });
-            return button;
-          }),
-        );
-      }
-
-      try {
-        const { languages, current } = await initI18n();
-        renderPicker(languages, current);
-        showStatus('status.connecting', 'pending');
-        await fetchApi('/api/health');
-        showStatus('status.connected', 'ok');
-      } catch {
-        showStatus('status.error', 'error');
-      }
-    </script>
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>

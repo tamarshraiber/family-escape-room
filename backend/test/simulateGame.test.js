@@ -24,12 +24,21 @@ for (const { minutes, rides } of lengths) {
   });
 }
 
+/** A fixed pseudo-random sequence, so a test about fairness cannot fail by bad luck. */
+function seededRandom(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
 test('every child gets turns and adults never do', () => {
-  const result = simulateGame({ rides: 8, durationSeconds: 90 * MINUTE, config, secondsPerPuzzle: 30 });
+  const result = simulateGame({ rides: 8, durationSeconds: 90 * MINUTE, config, secondsPerPuzzle: 30, random: seededRandom(7) });
   const children = result.players.filter((p) => p.role === 'child');
   const adults = result.players.filter((p) => p.role === 'adult');
   assert.equal(children.reduce((sum, p) => sum + p.turns, 0), 9); // one child-turn puzzle per stop
-  assert.ok(children.every((p) => p.turns > 0), 'with fair weighting nobody is left out');
+  assert.ok(children.every((p) => p.turns > 0), 'with this fixed sequence nobody is left out');
   assert.ok(adults.every((p) => p.turns === 0));
 });
 

@@ -73,6 +73,140 @@ body {
   color: var(--color-error);
 }
 
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: var(--space);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.card h3,
+.card p {
+  margin: 0;
+}
+
+.card-cover {
+  inline-size: 100%;
+  block-size: 10rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.card-soon {
+  color: var(--color-text);
+  opacity: 0.7;
+}
+
+.button {
+  align-self: flex-start;
+  margin-block-start: auto;
+  padding-block: 0.5rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:focus-visible,
+.language-picker button:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+fieldset {
+  margin-block: var(--space);
+  padding: var(--space);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+legend {
+  padding-inline: 0.5rem;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-end: 0.75rem;
+}
+
+.field input,
+.field select {
+  padding: 0.5rem;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.child-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  margin-block-end: 0.75rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px dashed var(--color-text);
+}
+
+button.button,
+button.secondary {
+  padding-block: 0.5rem;
+  padding-inline: 1.25rem;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.button {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.form-error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.back-link {
+  display: inline-block;
+  margin-block: var(--space);
+  color: var(--color-accent);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

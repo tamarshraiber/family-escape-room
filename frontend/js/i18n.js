@@ -1,25 +1,18 @@
-import { BACKEND_URL } from '../config.js';
+import { fetchApi } from './api.js';
 
 const LANGUAGE_STORAGE_KEY = 'language';
 const TEXT_ATTRIBUTE = 'data-i18n';
 
 let strings = {};
 
-/**
- * @param {string} path e.g. "/api/languages"
- * @returns {Promise<any>}
- */
-export async function fetchApi(path) {
-  const response = await fetch(`${BACKEND_URL}${path}`);
-  if (!response.ok) {
-    throw new Error(`${path} answered ${response.status}`);
-  }
-  return response.json();
-}
-
 /** Looks up a UI text; shows the key itself if it is missing, so gaps are easy to spot. */
 export function t(key) {
   return strings[key] ?? key;
+}
+
+/** Like t(), and fills in {placeholders}: format('play.childCall', { name: 'Noa' }). */
+export function format(key, values) {
+  return t(key).replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
 }
 
 /** Puts the current texts into every element marked with data-i18n. */

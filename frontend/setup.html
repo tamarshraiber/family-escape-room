@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Escape Room</title>
+    <link rel="stylesheet" href="css/base.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1 id="game-title"></h1>
+        <div class="language-picker" id="language-picker"></div>
+      </header>
+
+      <a class="back-link" href="index.html" data-i18n="setup.back"></a>
+
+      <form id="setup-form" novalidate></form>
+      <p class="form-error" id="setup-error" role="alert"></p>
+    </main>
+
+    <script type="module" src="js/setup.js"></script>
+  </body>
+</html>

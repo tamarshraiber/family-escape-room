@@ -31,13 +31,41 @@ export class SetupError extends Error {}
  * @param {() => number} [options.now]
  */
 export function createSessionService({ packs, config, manager = createSessionManager(), random, now }) {
-  /** @type {Map<string, PublicPlayer[]>} */
-  const playersBySession = new Map();
+  /** What the service remembers about each game besides the engine's own state.
+   * @type {Map<string, { players: PublicPlayer[], pack: import('../games/loadGamePack.js').GamePack, language: string }>} */
+  const metaBySession = new Map();
 
-  /** The state a screen may see, plus who is playing. @param {string} id */
+  /**
+   * The story text for the current moment, in the game's language, so the screen
+   * never needs the story files. Media stays a relative path (it lives behind mediaBaseUrl).
+   * @param {{ pack: any, language: string }} meta
+   * @param {any} state
+   */
+  function storyFor({ pack, language }, state) {
+    const strings = pack.locales[language].strings;
+    const text = (key) => strings[key] ?? key;
+    const story = pack.story;
+    const stop = [...story.rides, story.controlRoom].find((candidate) => candidate.id === state.stopId);
+    const extra = {};
+    if (stop) extra.stopTitle = text(stop.titleKey);
+
+    /** @type {{ textKey: string, media?: any } | undefined} */
+    let scene;
+    if (state.phase === PHASES.INTRO) scene = story.intro;
+    else if (state.phase === PHASES.ENDING) scene = story.ending;
+    else if (state.phase === PHASES.ARRIVAL) scene = stop.arrival;
+    else if (state.phase === PHASES.DEPARTURE) scene = stop.departure;
+    if (scene) extra.scene = { text: text(scene.textKey), ...(scene.media ? { media: scene.media } : {}) };
+    return extra;
+  }
+
+  /** The state a screen may see, plus who is playing and the story text. @param {string} id */
   function stateOf(id) {
     const session = manager.get(id);
-    return session ? { ...session.getPublicState(), players: playersBySession.get(id) } : undefined;
+    if (!session) return undefined;
+    const meta = metaBySession.get(id);
+    const state = session.getPublicState();
+    return { ...state, ...storyFor(meta, state), players: meta.players };
   }
 
   /** @param {any} setup */
@@ -74,7 +102,7 @@ export function createSessionService({ packs, config, manager = createSessionMan
     } catch (error) {
       throw new SetupError(error.message);
     }
-    playersBySession.set(session.id, players);
+    metaBySession.set(session.id, { players, pack, language: setup.language });
     return { sessionId: session.id, players, state: stateOf(session.id) };
   }
 

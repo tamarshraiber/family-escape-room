@@ -38,8 +38,28 @@ describe('session service', () => {
     bad({ minutes: 7 }, /7-minute/);
     bad({ children: [{ name: '', age: 8, level: 'easy' }] }, /Invalid setup/);
     bad({ hintPolicy: { mode: 'sometimes', maxHints: 1 } }, /Invalid setup/);
-    // The sample plan has a child-turn puzzle, so a game without children cannot be played.
-    bad({ children: [] }, /no children/);
+    bad({ adults: 0 }, /Invalid setup/); // at least one adult
+  });
+
+  it('allows a game with no children at all', async () => {
+    const service = await makeSampleService();
+    const { players, state } = service.create({ ...sampleSetup, children: [] });
+    assert.deepEqual(players.map((p) => p.role), ['adult', 'adult']);
+    assert.equal(state.phase, 'lobby');
+  });
+
+  it('adds the story text, in the game language, to the state of each moment', async () => {
+    const service = await makeSampleService();
+    const { sessionId } = service.create(sampleSetup);
+    const session = service.get(sessionId);
+    assert.equal(service.stateOf(sessionId).scene, undefined); // lobby
+    session.start();
+    assert.equal(service.stateOf(sessionId).scene.text, 'story.intro'); // the sample locale has no such text: the key shows
+    session.advance();
+    const arrival = service.stateOf(sessionId);
+    assert.equal(arrival.stopId, 'ride-one');
+    assert.deepEqual(arrival.scene.media, { type: 'video', path: 'clips/one.mp4' });
+    assert.equal(arrival.stopTitle, 'ride.one');
   });
 
   it('tick() reports only games in progress, and the countdown moves with the clock', async () => {

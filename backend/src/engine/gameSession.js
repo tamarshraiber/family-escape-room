@@ -31,7 +31,7 @@ export const PHASES = Object.freeze({
 /**
  * @typedef {object} PlanPuzzle
  * @property {any} question     A question from the bank (with its answers: server only).
- * @property {boolean} [childTurn] If true, a child is drawn for this puzzle ("<Name>, the team needs you!").
+ * @property {boolean} [childTurn] If true, a child is drawn for this puzzle ("<Name>, the team needs you!"). With no children in the game it is played as a normal group puzzle.
  */
 
 /**
@@ -63,7 +63,7 @@ export function createGameSession({
   random = Math.random,
   now = Date.now,
 }) {
-  validatePlan(stops, players, registry);
+  validatePlan(stops, registry);
 
   const childIds = players.filter((p) => p.role === 'child').map((p) => p.id);
   const playerIds = new Set(players.map((p) => p.id));
@@ -108,7 +108,8 @@ export function createGameSession({
     const { question, childTurn } = currentPuzzle();
     shownHints = [];
     currentChildId = null;
-    if (childTurn) {
+    // A game may have no children at all; then the puzzle is simply a group puzzle.
+    if (childTurn && scheduler) {
       currentChildId = scheduler.next();
       stats.recordTurn(currentChildId, question.id);
     }
@@ -213,12 +214,13 @@ export function createGameSession({
 
     /** Everything a browser may see. No answers, no unrevealed hints. */
     getPublicState() {
-      const state = { sessionId: id, phase, hintsUsed: hints.hintsUsedInGame() };
-      if (phase !== PHASES.LOBBY && phase !== PHASES.FINISHED) {
+      const state = { sessionId: id, phase, hintsUsed: hints.hintsUsedInGame(), hintPolicy: { ...hintChoice } };
+      if (phase !== PHASES.LOBBY && phase !== PHASES.FINISHED) state.secondsRemaining = countdown.secondsRemaining();
+      // The intro and the ending belong to no stop.
+      if ([PHASES.ARRIVAL, PHASES.PUZZLE, PHASES.DEPARTURE].includes(phase)) {
         state.stopId = currentStop().id;
         state.stopNumber = stopIndex + 1;
         state.stopCount = stops.length;
-        state.secondsRemaining = countdown.secondsRemaining();
       }
       if (phase === PHASES.PUZZLE) {
         const { question } = currentPuzzle();
@@ -244,19 +246,14 @@ export function createGameSession({
 }
 
 /** Rejects a broken plan at creation time, so it fails early and with a clear message. */
-function validatePlan(stops, players, registry) {
+function validatePlan(stops, registry) {
   if (!Array.isArray(stops) || stops.length === 0) throw new Error('A game needs at least one stop');
   const puzzleIds = new Set();
-  let needsChildren = false;
   for (const stop of stops) {
-    for (const { question, childTurn } of stop.puzzles) {
+    for (const { question } of stop.puzzles) {
       if (!registry.has(question.type)) throw new Error(`Unknown puzzle type "${question.type}" in puzzle "${question.id}"`);
       if (puzzleIds.has(question.id)) throw new Error(`Puzzle id "${question.id}" is used twice in one game`);
       puzzleIds.add(question.id);
-      if (childTurn) needsChildren = true;
     }
-  }
-  if (needsChildren && !players.some((p) => p.role === 'child')) {
-    throw new Error('The plan has child-turn puzzles but there are no children in the game');
   }
 }
