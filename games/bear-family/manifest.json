@@ -1,0 +1,11 @@
+{
+  "id": "bear-family",
+  "titleKey": "game.title",
+  "descriptionKey": "game.description",
+  "languages": ["he", "en"],
+  "defaultLanguage": "he",
+  "lengths": [
+    { "minutes": 45, "rides": 1 },
+    { "minutes": 60, "rides": 2 }
+  ]
+}

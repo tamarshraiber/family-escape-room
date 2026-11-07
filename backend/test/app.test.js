@@ -1,7 +1,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
-import { clone, sample } from './helpers.js';
+import { clone, makeSampleService, sample, sampleSetup } from './helpers.js';
 
 const ALLOWED_ORIGIN = 'http://localhost:5173';
 
@@ -13,7 +13,8 @@ describe('HTTP API', () => {
   let baseUrl;
 
   before(async () => {
-    server = createApp({ config, locales, games }).listen(0);
+    const sessionService = await makeSampleService();
+    server = createApp({ config, locales, games, sessionService }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     baseUrl = `http://localhost:${server.address().port}/api`;
   });
@@ -50,6 +51,39 @@ describe('HTTP API', () => {
   it('lists the games for the hub', async () => {
     const body = await (await get('/games')).json();
     assert.deepEqual(body.map((game) => game.id), ['test-game']);
+  });
+
+  describe('sessions', () => {
+    const post = (body, raw = false) => fetch(`${baseUrl}/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: raw ? body : JSON.stringify(body),
+    });
+
+    it('creates a game and returns its state without any answers', async () => {
+      const response = await post(sampleSetup);
+      assert.equal(response.status, 201);
+      const body = await response.json();
+      assert.equal(body.state.phase, 'lobby');
+      assert.deepEqual(body.players.map((p) => p.id), ['child-1', 'child-2', 'adult-1', 'adult-2']);
+      assert.ok(!JSON.stringify(body).includes('correctOptionId'));
+    });
+
+    it('reads the state of a created game and returns 404 for an unknown one', async () => {
+      const { sessionId } = await (await post(sampleSetup)).json();
+      assert.equal((await (await get(`/sessions/${sessionId}`)).json()).sessionId, sessionId);
+      assert.equal((await get('/sessions/nope')).status, 404);
+    });
+
+    it('rejects a bad setup with 400 and a readable message', async () => {
+      const response = await post({ ...sampleSetup, minutes: 7 });
+      assert.equal(response.status, 400);
+      assert.match((await response.json()).error, /7-minute/);
+    });
+
+    it('rejects a body that is not JSON with 400', async () => {
+      assert.equal((await post('{not json', true)).status, 400);
+    });
   });
 
   it('returns a JSON 404 for unknown routes', async () => {

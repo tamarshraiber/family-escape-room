@@ -1,0 +1,7 @@
+{
+  "stops": [
+    { "id": "ride-1", "puzzles": [{ "questionId": "animal-sound" }, { "questionId": "add-numbers", "childTurn": true }] },
+    { "id": "ride-2", "puzzles": [{ "questionId": "count-wheels" }, { "questionId": "colour-of-sky", "childTurn": true }] },
+    { "id": "control-room", "puzzles": [{ "questionId": "secret-word" }] }
+  ]
+}

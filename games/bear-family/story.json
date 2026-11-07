@@ -1,0 +1,24 @@
+{
+  "intro": { "textKey": "story.intro" },
+  "rides": [
+    {
+      "id": "ride-1",
+      "titleKey": "ride.1.title",
+      "arrival": { "textKey": "ride.1.arrival" },
+      "departure": { "textKey": "ride.1.departure" }
+    },
+    {
+      "id": "ride-2",
+      "titleKey": "ride.2.title",
+      "arrival": { "textKey": "ride.2.arrival" },
+      "departure": { "textKey": "ride.2.departure" }
+    }
+  ],
+  "controlRoom": {
+    "id": "control-room",
+    "titleKey": "room.title",
+    "arrival": { "textKey": "room.arrival" },
+    "departure": { "textKey": "room.departure" }
+  },
+  "ending": { "textKey": "story.ending" }
+}

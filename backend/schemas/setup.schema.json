@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "setup.schema.json",
+  "title": "Game setup",
+  "description": "What the admin sends to start a new game session (POST /api/sessions).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gameId", "language", "minutes", "adults", "children", "hintPolicy"],
+  "properties": {
+    "gameId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "language": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "minutes": { "description": "One of the lengths in the game's manifest.", "type": "integer", "minimum": 1 },
+    "adults": { "description": "How many adults play.", "type": "integer", "minimum": 0 },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "age", "level"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 50 },
+          "age": { "type": "integer", "minimum": 1 },
+          "level": { "enum": ["easy", "medium", "hard"] }
+        }
+      }
+    },
+    "hintPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "maxHints"],
+      "properties": {
+        "mode": { "enum": ["off", "on-request", "automatic"] },
+        "maxHints": { "description": "Most hints the whole game may use.", "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
   "description": "The settings in backend/config/default.json (after environment overrides).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage", "turns", "hints", "scoring"],
+  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage", "turns", "hints", "tickSeconds", "scoring"],
   "properties": {
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "corsOrigins": {
@@ -32,6 +32,7 @@
         "fairnessBoost": { "description": "Extra chance share per turn a child is behind the busiest child. 0 = pure random.", "type": "number", "minimum": 0 }
       }
     },
+    "tickSeconds": { "description": "How often the server checks automatic hints and sends the live state (countdown) to the screens.", "type": "integer", "minimum": 1 },
     "hints": {
       "description": "Timing of automatic hints. Whether hints are off, on request or automatic, and how many are allowed, is chosen per game in the admin setup.",
       "type": "object",

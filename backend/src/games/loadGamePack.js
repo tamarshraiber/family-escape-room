@@ -1,10 +1,11 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadJson } from '../validation/loadJson.js';
 
 // The fixed layout of a game pack, in one place.
 const MANIFEST_FILE = 'manifest.json';
 const STORY_FILE = 'story.json';
+const PLAN_FILE = 'plan.json';
 const LOCALES_FOLDER = 'locales';
 const QUESTIONS_FOLDER = 'questions';
 
@@ -14,7 +15,37 @@ const QUESTIONS_FOLDER = 'questions';
  * @property {any} story
  * @property {Record<string, any>} locales   language -> game texts
  * @property {Record<string, any>} questions language -> question bank (server only)
+ * @property {any | null} plan      Which questions each stop plays (temporary, optional); null if the game has none yet
  */
+
+/**
+ * The plan must cover exactly the stops of the story, and every question it names must exist
+ * in every language, so a typo fails at startup and not in the middle of a game.
+ * @param {string} gameId
+ * @param {any} plan
+ * @param {any} story
+ * @param {Record<string, any>} questions
+ */
+function checkPlan(gameId, plan, story, questions) {
+  const storyStopIds = [...story.rides.map((ride) => ride.id), story.controlRoom.id];
+  const planStopIds = plan.stops.map((stop) => stop.id);
+  if (planStopIds.length !== storyStopIds.length || !storyStopIds.every((id) => planStopIds.includes(id))) {
+    throw new Error(`Game "${gameId}": plan.json must list exactly the stops of story.json (${storyStopIds.join(', ')})`);
+  }
+  if (new Set(planStopIds).size !== planStopIds.length) {
+    throw new Error(`Game "${gameId}": plan.json lists a stop twice`);
+  }
+  for (const [language, bank] of Object.entries(questions)) {
+    const known = new Set(bank.questions.map((question) => question.id));
+    for (const stop of plan.stops) {
+      for (const { questionId } of stop.puzzles) {
+        if (!known.has(questionId)) {
+          throw new Error(`Game "${gameId}": plan.json uses question "${questionId}" which is missing in language "${language}"`);
+        }
+      }
+    }
+  }
+}
 
 /**
  * Loads one game's manifest and checks it is consistent with its folder.
@@ -72,5 +103,11 @@ export function loadGamePack(gamesDir, gameId) {
     questions[language] = loadJson(join(gameDir, QUESTIONS_FOLDER, `${language}.json`), 'questions');
   }
 
-  return { manifest, story, locales, questions };
+  let plan = null;
+  if (existsSync(join(gameDir, PLAN_FILE))) {
+    plan = loadJson(join(gameDir, PLAN_FILE), 'plan');
+    checkPlan(gameId, plan, story, questions);
+  }
+
+  return { manifest, story, locales, questions, plan };
 }

@@ -1,0 +1,19 @@
+{
+  "name": "English",
+  "direction": "ltr",
+  "strings": {
+    "game.title": "The Bear Family at the Amusement Park",
+    "game.description": "The lights went out and the rides stopped. Solve the puzzles together to bring everyone down safely and find the little bear cub.",
+    "story.intro": "Placeholder: the lights go out at the amusement park and the rides stall. Someone small is missing!",
+    "ride.1.title": "First ride",
+    "ride.1.arrival": "Placeholder: the first ride is stuck. Riders are waiting to get off.",
+    "ride.1.departure": "Placeholder: the first ride starts moving and the riders climb down safely.",
+    "ride.2.title": "Second ride",
+    "ride.2.arrival": "Placeholder: the second ride is stuck too.",
+    "ride.2.departure": "Placeholder: the second ride is running again.",
+    "room.title": "The control room",
+    "room.arrival": "Placeholder: a secret door opens onto the control room.",
+    "room.departure": "Placeholder: the control room hums back to life.",
+    "story.ending": "Placeholder: the lights come back on and the family is together again."
+  }
+}

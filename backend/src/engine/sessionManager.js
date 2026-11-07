@@ -29,6 +29,8 @@ export function createSessionManager({ createId = randomUUID } = {}) {
 
     remove: (id) => sessions.delete(id),
 
+    ids: () => [...sessions.keys()],
+
     count: () => sessions.size,
   };
 }

@@ -48,8 +48,15 @@ Adding a game = adding a folder (no engine change); adding a puzzle type = valid
 ## 8. Order of work (build first, design puzzles after)
 1. Planning documents (done). The detailed stage list and progress live in `STEP.md`.
 2. **Foundation (done):** Node/ESM project, folders, JSON schemas (manifest, story, questions, locales, config, piece), i18n + RTL CSS, config loader.
-3. **Engine (in progress):** state machine (lobby, setup, intro, ride, puzzle, clue, finale, ending, summary), countdown, hints policy, family scoring, random-fair child scheduler (no fallback), stats, puzzle registry with two generic types (multiple choice, number/word input), tests, headless simulated game. Done so far: registry, scheduler, scoring.
-4. **Hub, setup and shared-screen client** with a **placeholder scene player**: until the clips arrive, each scene shows a placeholder card (title, caption, "clip goes here"); a real file dropped at the story's media path replaces it with no code change.
+3. **Engine (done):** state machine (lobby, intro, stops with arrival / puzzles / departure, ending, finished; one session per game id), countdown, hint policy (off / on request / automatic, game-wide limit), family scoring, random-fair child scheduler (no fallback), per-player stats, puzzle registry with two generic types (multiple choice, number/word input), tests, headless simulated game. The per-stop puzzle list reaches the engine as a plan (not decided yet).
+4. **Hub, setup and shared-screen client** (Stage 3), built in six approved parts:
+   1. **Server layer for the engine:** HTTP routes to create a session and read its public state; Socket.IO events for intents (start, advance, answer, hint) and for pushing state to the screen; a server-side tick for automatic hints; a tested plan builder that turns a game pack into the engine's plan; all input validated at the boundary.
+   2. **Tiny sample game** (`games/`, 1-2 placeholder rides) only so there is something to run; the full sample content is step 5.
+   3. **Frontend hub:** a card per game from the manifests, language switch.
+   4. **Admin setup screen:** children (name, age, level), number of adults, hint policy, game length, language.
+   5. **Shared-screen client:** live state, countdown, the "<Name>, the team needs you!" announcement, puzzle renderers (client registry), hints UI.
+   6. **Placeholder scene player and audio:** until the clips arrive each scene shows a placeholder card (title, caption, "clip goes here"); a real file at the story's media path replaces it with no code change. Skip, mute, reduced motion.
+   Temporary decision: until the puzzle session, the plan builder takes each stop's puzzles from an optional `plan` file in the game pack (question ids per stop, with a `childTurn` flag), with its own schema. The puzzle session may replace or reshape it.
 5. **Sample content:** 8 placeholder rides, 2 generic puzzles and 1 child-key question each, so 45/60/90 → 4/6/8 rides and the finale can be played end to end.
 6. Pause for the owner's review after each step.
 7. **Later planning session:** real puzzles and levels per ride, child-key pieces, control-room code, clip shopping list; then summary/polish and deploy (Render or Fly.io).

@@ -13,6 +13,7 @@ export const sample = {
     localesDir: '../locales',
     defaultLanguage: 'he',
     turns: { baseWeight: 1, fairnessBoost: 1 },
+    tickSeconds: 1,
     hints: { autoFirstAfterSeconds: 90, autoRepeatSeconds: 60 },
     scoring: { puzzleBonus: 100, timeBonus: { points: 1, perSeconds: 10 }, hintCosts: [10, 25, 50], overrunPenaltyPerMinute: 20 },
   },
@@ -54,9 +55,35 @@ export const sample = {
       },
     ],
   },
+  plan: {
+    stops: [
+      { id: 'ride-one', puzzles: [{ questionId: 'q-choice' }] },
+      { id: 'control-room', puzzles: [{ questionId: 'q-input', childTurn: true }] },
+    ],
+  },
   locale: (name, direction, strings = {}) => ({ name, direction, strings }),
   piece: { type: 'digit', value: '7' },
 };
+
+/** A valid setup request for the sample game, to copy and break. */
+export const sampleSetup = {
+  gameId: 'test-game',
+  language: 'en',
+  minutes: 45,
+  adults: 2,
+  children: [{ name: 'Noa', age: 8, level: 'easy' }, { name: 'Omer', age: 10, level: 'medium' }],
+  hintPolicy: { mode: 'on-request', maxHints: 3 },
+};
+
+/** Loads the sample game from a temp folder and builds a session service around it. */
+export async function makeSampleService(overrides = {}) {
+  const { loadGamePack } = await import('../src/games/loadGamePack.js');
+  const { createSessionService } = await import('../src/sessions/sessionService.js');
+  const gamesDir = makeTempDir();
+  writeSampleGame(gamesDir);
+  const packs = { 'test-game': loadGamePack(gamesDir, 'test-game') };
+  return createSessionService({ packs, config: sample.config, ...overrides });
+}
 
 /** Deep copy, so a test can break a sample without affecting other tests. */
 export function clone(value) {
@@ -80,10 +107,11 @@ export function writeJson(filePath, data) {
  * Writes a complete, valid game pack (he + en) under gamesDir/<id>.
  * @returns {string} the game's folder
  */
-export function writeSampleGame(gamesDir, id = sample.manifest.id) {
+export function writeSampleGame(gamesDir, id = sample.manifest.id, { withPlan = true } = {}) {
   const gameDir = join(gamesDir, id);
   writeJson(join(gameDir, 'manifest.json'), { ...clone(sample.manifest), id });
   writeJson(join(gameDir, 'story.json'), sample.story);
+  if (withPlan) writeJson(join(gameDir, 'plan.json'), sample.plan);
   for (const [language, direction] of [['he', 'rtl'], ['en', 'ltr']]) {
     writeJson(
       join(gameDir, 'locales', `${language}.json`),

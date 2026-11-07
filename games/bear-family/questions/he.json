@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "id": "animal-sound",
+      "type": "multiple-choice",
+      "prompt": "איזו חיה אומרת \"מו\"?",
+      "options": [
+        { "id": "cow", "text": "פרה" },
+        { "id": "dog", "text": "כלב" },
+        { "id": "cat", "text": "חתול" }
+      ],
+      "correctOptionId": "cow",
+      "hints": ["חשבו על חווה.", "היא נותנת לנו חלב."]
+    },
+    {
+      "id": "add-numbers",
+      "type": "input",
+      "prompt": "כמה זה 3 + 4?",
+      "acceptedAnswers": ["7", "שבע", "שבעה"],
+      "hints": ["אפשר לספור על האצבעות."]
+    },
+    {
+      "id": "count-wheels",
+      "type": "input",
+      "prompt": "לאופניים יש 2 גלגלים. כמה גלגלים יש ל-3 אופניים?",
+      "acceptedAnswers": ["6", "שש", "שישה"],
+      "hints": ["חברו 2 + 2 + 2."]
+    },
+    {
+      "id": "colour-of-sky",
+      "type": "multiple-choice",
+      "prompt": "באיזה צבע השמיים ביום שמשי?",
+      "options": [
+        { "id": "blue", "text": "כחול" },
+        { "id": "green", "text": "ירוק" },
+        { "id": "red", "text": "אדום" }
+      ],
+      "correctOptionId": "blue"
+    },
+    {
+      "id": "secret-word",
+      "type": "input",
+      "prompt": "כתבו את המילה \"דוב\" כדי לפתוח את חדר הבקרה.",
+      "acceptedAnswers": ["דוב"],
+      "hints": ["זו החיה שבשם המשחק."]
+    }
+  ]
+}

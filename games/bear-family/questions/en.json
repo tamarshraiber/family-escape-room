@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "id": "animal-sound",
+      "type": "multiple-choice",
+      "prompt": "Which animal says \"moo\"?",
+      "options": [
+        { "id": "cow", "text": "A cow" },
+        { "id": "dog", "text": "A dog" },
+        { "id": "cat", "text": "A cat" }
+      ],
+      "correctOptionId": "cow",
+      "hints": ["Think of a farm.", "It gives us milk."]
+    },
+    {
+      "id": "add-numbers",
+      "type": "input",
+      "prompt": "What is 3 + 4?",
+      "acceptedAnswers": ["7", "seven"],
+      "hints": ["Count on your fingers."]
+    },
+    {
+      "id": "count-wheels",
+      "type": "input",
+      "prompt": "A bicycle has 2 wheels. How many wheels do 3 bicycles have?",
+      "acceptedAnswers": ["6", "six"],
+      "hints": ["Add 2 + 2 + 2."]
+    },
+    {
+      "id": "colour-of-sky",
+      "type": "multiple-choice",
+      "prompt": "What colour is the sky on a sunny day?",
+      "options": [
+        { "id": "blue", "text": "Blue" },
+        { "id": "green", "text": "Green" },
+        { "id": "red", "text": "Red" }
+      ],
+      "correctOptionId": "blue"
+    },
+    {
+      "id": "secret-word",
+      "type": "input",
+      "prompt": "Type the word \"bear\" to open the control room.",
+      "acceptedAnswers": ["bear"],
+      "hints": ["It is the animal in the title of this game."]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 Game length 45/60/90 min = 4/6/8 rides. Media (video clips, images) is supplied by the owner; placeholders until then.
 
 ## Current stage
-**Stages 1 (foundation) and 2 (engine) are done (124 tests pass); next is Stage 3 (hub and client).** The engine has the puzzle registry with the two generic types, random-fair child scheduler, family scoring, per-player stats, countdown, hint policy, game state machine with session manager, and a headless simulated game at 45/60/90 min. Not yet connected: the engine has no socket events or HTTP routes, so nothing creates a session from the running server (to be built with Stage 3). Stage 1 was rebuilt together after the first version was deleted at the user's request (old code stays in git history, commit a3655f4). Layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: everything is committed and pushed to GitHub (`tamarshraiber/family-escape-room`). Open points: no `games/` folder with a sample game yet (the real server cannot start without it; planned for Stage 4), and the frontend page has not been viewed in a browser yet.
+**Stages 1 (foundation) and 2 (engine) are done (124 tests pass); Stage 3 (hub and client) is in progress: parts 1 (server layer) and 2 (sample game) are done, 152 tests pass.** The engine has the puzzle registry with the two generic types, random-fair child scheduler, family scoring, per-player stats, countdown, hint policy, game state machine with session manager, and a headless simulated game at 45/60/90 min. The server now creates sessions over HTTP and runs them over Socket.IO (tested with fakes only, not yet with a real socket client). Stage 1 was rebuilt together after the first version was deleted at the user's request (old code stays in git history, commit a3655f4). Layout: separate `backend/` (Render) and `frontend/` (Vercel), `ajv` for validation, media behind `mediaBaseUrl`, session-based games. Git: everything is committed and pushed to GitHub (`tamarshraiber/family-escape-room`). Open points: the frontend page has not been viewed in a browser yet.
 
 ## Stages
 - [x] **Stage 0 – Planning:** story, flow, pacing, children/turn rules, platform structure (`PLAN.md`, `PROJECT_NOTES.md`, `.gitignore`).
@@ -48,6 +48,15 @@ Built in small parts, each approved first and explained in plain words.
 - [x] `backend/src/engine/countdown.js` (riders' wait; goes negative instead of stopping) and `hintPolicy.js` (off / on request / automatic, game-wide max; config: `hints`); tests in `countdown.test.js`, `hintPolicy.test.js`
 - [x] `backend/src/engine/gameSession.js` (state machine: lobby, intro, rides in fixed order with arrival / puzzles / departure, control room, ending, finished) and `sessionManager.js` (one session per game id); tests in `gameSession.test.js`. The per-stop puzzle list is handed in as a plan (not decided yet, Stage 5).
 - [x] `backend/src/engine/simulateGame.js` – headless simulated game with placeholder puzzles and a fake clock at 45/60/90 min (4/6/8 rides); tests in `simulateGame.test.js`
+
+## Stage 3 – hub and client checklist
+Built in small parts, each approved first and explained in plain words. Details in `PLAN.md` section 8.
+- [x] 1. Server layer for the engine: `POST /api/sessions` and `GET /api/sessions/:id`, Socket.IO intents (`src/sockets/`) with state pushes and a tick (config `tickSeconds`), `src/sessions/sessionService.js`, plan builder `src/games/buildPlan.js` and `plan.json` schema, input schemas (`setup`, `join-intent`, `answer-intent`); 146 tests pass. Not yet tried with a real socket client or a real game folder
+- [x] 2. Tiny sample game `games/bear-family/` (2 placeholder rides + control room, he + en, `plan.json`; lengths 45 min = 1 ride, 60 min = 2 rides for now, Stage 4 grows it to 4/6/8); `backend/test/realGames.test.js` checks every shipped game; 152 tests pass; the real server starts and creates a game over HTTP
+- [ ] 3. Frontend hub (card per game, language switch)
+- [ ] 4. Admin setup screen
+- [ ] 5. Shared-screen client (state, countdown, child announcement, puzzle renderers, hints UI)
+- [ ] 6. Placeholder scene player and audio (skip, mute, reduced motion)
 
 ## Housekeeping to do
 - [x] Connect the folder to GitHub (`git init`, remote, first commit).
