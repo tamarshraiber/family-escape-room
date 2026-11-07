@@ -13,6 +13,7 @@ export const sample = {
     localesDir: '../locales',
     defaultLanguage: 'he',
     turns: { baseWeight: 1, fairnessBoost: 1 },
+    hints: { autoFirstAfterSeconds: 90, autoRepeatSeconds: 60 },
     scoring: { puzzleBonus: 100, timeBonus: { points: 1, perSeconds: 10 }, hintCosts: [10, 25, 50], overrunPenaltyPerMinute: 20 },
   },
   manifest: {

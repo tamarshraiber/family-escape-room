@@ -11,6 +11,10 @@
     "baseWeight": 1,
     "fairnessBoost": 1
   },
+  "hints": {
+    "autoFirstAfterSeconds": 90,
+    "autoRepeatSeconds": 60
+  },
   "scoring": {
     "puzzleBonus": 100,
     "timeBonus": {
