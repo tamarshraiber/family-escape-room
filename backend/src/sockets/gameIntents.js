@@ -44,7 +44,7 @@ export function createGameIntents(service) {
     answer(sessionId, payload) {
       const { valid, errors } = validate('answer-intent', payload);
       if (!valid) return fail(ERRORS.INVALID, errors.join('; '));
-      return run(sessionId, (session) => session.submitAnswer(payload.playerId, payload.answer));
+      return run(sessionId, (session) => session.submitAnswer(payload.answer));
     },
 
     hint: (sessionId) => run(sessionId, (session) => session.requestHint()),

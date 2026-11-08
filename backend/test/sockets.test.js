@@ -72,8 +72,8 @@ describe('socket wiring', () => {
     assert.equal(puzzle.state.phase, 'puzzle');
     assert.ok(!JSON.stringify(puzzle).includes('correctOptionId'));
 
-    assert.equal(socket.call(EVENTS.ANSWER, { playerId: 'adult-1', answer: 'b' }).correct, false);
-    assert.equal(socket.call(EVENTS.ANSWER, { playerId: 'adult-1', answer: 'a' }).correct, true);
+    assert.equal(socket.call(EVENTS.ANSWER, { answer: 'b' }).correct, false);
+    assert.equal(socket.call(EVENTS.ANSWER, { answer: 'a' }).correct, true);
     assert.equal(socket.call(EVENTS.HINT).ok, true);
 
     const pushes = io.sent.filter((message) => message.event === EVENTS.STATE);
@@ -86,7 +86,7 @@ describe('socket wiring', () => {
     const socket = io.connect();
     socket.call(EVENTS.JOIN, { sessionId });
     const before = io.sent.length;
-    assert.equal(socket.call(EVENTS.ANSWER, { playerId: 'adult-1' }).error, 'invalid-request');
+    assert.equal(socket.call(EVENTS.ANSWER, {}).error, 'invalid-request');
     assert.equal(io.sent.length, before);
   });
 

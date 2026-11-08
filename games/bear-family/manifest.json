@@ -6,6 +6,7 @@
   "defaultLanguage": "he",
   "lengths": [
     { "minutes": 45, "rides": 1 },
-    { "minutes": 60, "rides": 2 }
+    { "minutes": 60, "rides": 2 },
+    { "minutes": 90, "rides": 2 }
   ]
 }

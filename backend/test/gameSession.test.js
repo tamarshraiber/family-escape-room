@@ -46,13 +46,13 @@ function playThrough(session) {
   session.start();
   session.advance(); // intro
   session.advance(); // ride-one arrival
-  session.submitAnswer('dana', 'a'); // q1
-  session.submitAnswer('noa', 'a'); // q2
+  session.submitAnswer('a'); // q1
+  session.submitAnswer('a'); // q2
   session.advance(); // ride-one departure
   session.advance(); // ride-two arrival (no puzzles)
   session.advance(); // ride-two departure
   session.advance(); // control-room arrival
-  session.submitAnswer('dana', 'a'); // q3
+  session.submitAnswer('a'); // q3
   session.advance(); // control-room departure
   session.advance(); // ending
 }
@@ -83,8 +83,8 @@ test('a stop with no puzzles goes straight from arrival to departure', () => {
   session.start();
   session.advance();
   session.advance();
-  session.submitAnswer('dana', 'a');
-  session.submitAnswer('dana', 'a');
+  session.submitAnswer('a');
+  session.submitAnswer('a');
   session.advance();
   session.advance();
   assert.equal(session.getPublicState().phase, PHASES.DEPARTURE);
@@ -94,7 +94,7 @@ test('a stop with no puzzles goes straight from arrival to departure', () => {
 test('actions in the wrong phase are errors', () => {
   const { session } = makeSession();
   assert.throws(() => session.advance(), /Cannot advance/);
-  assert.throws(() => session.submitAnswer('dana', 'a'), /Cannot answer/);
+  assert.throws(() => session.submitAnswer('a'), /Cannot answer/);
   session.start();
   assert.throws(() => session.start(), /Cannot start/);
   session.advance();
@@ -108,22 +108,14 @@ test('a wrong answer stays on the puzzle and costs nothing', () => {
   session.start();
   session.advance();
   session.advance();
-  assert.deepEqual(session.submitAnswer('noa', 'b'), { correct: false });
+  assert.deepEqual(session.submitAnswer('b'), { correct: false });
   assert.equal(session.getPublicState().puzzle.id, 'q1');
-  session.submitAnswer('dana', 'a');
-  session.submitAnswer('noa', 'a');
+  session.submitAnswer('a');
+  session.submitAnswer('a');
   playThroughFromQ3(session);
   const { lines, totals } = session.getSummary().report;
   assert.equal(totals['puzzle-bonus'], 300);
   assert.equal(lines.length, 4); // three bonuses and the time bonus: the wrong answer added no line
-});
-
-test('unknown players cannot answer', () => {
-  const { session } = makeSession();
-  session.start();
-  session.advance();
-  session.advance();
-  assert.throws(() => session.submitAnswer('ghost', 'a'), /Unknown player/);
 });
 
 test('the public state never contains answers or unrevealed hints', () => {
@@ -145,7 +137,7 @@ test('a hint is revealed, shown in the state and charged to the score', () => {
   assert.equal(session.requestHint().granted, true);
   assert.deepEqual(session.getPublicState().hints, [{ hintNumber: 1, text: 'h1' }]);
   assert.equal(session.getPublicState().hintsUsed, 1);
-  session.submitAnswer('dana', 'a');
+  session.submitAnswer('a');
   assert.deepEqual(session.getPublicState().hints, []); // new puzzle, fresh hints
   playThroughFromQ2(session);
   const report = session.getSummary().report;
@@ -153,9 +145,9 @@ test('a hint is revealed, shown in the state and charged to the score', () => {
 });
 
 function playThroughFromQ2(session) {
-  session.submitAnswer('noa', 'a');
+  session.submitAnswer('a');
   session.advance(); session.advance(); session.advance(); session.advance();
-  session.submitAnswer('dana', 'a');
+  session.submitAnswer('a');
   session.advance(); session.advance();
 }
 
@@ -176,9 +168,9 @@ test('a child-turn puzzle draws a child, records the turn and names them in the 
   session.advance();
   session.advance();
   assert.equal(session.getPublicState().childId, undefined); // q1 is a group puzzle
-  session.submitAnswer('dana', 'a');
+  session.submitAnswer('a');
   assert.equal(session.getPublicState().childId, 'noa'); // random() = 0 picks the first child
-  session.submitAnswer('noa', 'a');
+  session.submitAnswer('a');
   playThroughFromQ3(session);
   const noa = session.getSummary().players.find((p) => p.id === 'noa');
   assert.equal(noa.turns, 1);
@@ -188,7 +180,7 @@ test('a child-turn puzzle draws a child, records the turn and names them in the 
 
 function playThroughFromQ3(session) {
   session.advance(); session.advance(); session.advance(); session.advance();
-  session.submitAnswer('dana', 'a');
+  session.submitAnswer('a');
   session.advance(); session.advance();
 }
 
@@ -208,8 +200,8 @@ test('running over time costs points per started minute and the game still finis
   advanceSeconds(600 + 90); // 90 s over = 2 started minutes
   session.advance();
   session.advance();
-  session.submitAnswer('dana', 'a');
-  session.submitAnswer('noa', 'a');
+  session.submitAnswer('a');
+  session.submitAnswer('a');
   playThroughFromQ3(session);
   const report = session.getSummary().report;
   assert.equal(report.totals['overrun-penalty'], -40);
@@ -242,10 +234,10 @@ test('child-turn puzzles are played as group puzzles when nobody is a child', ()
   session.start();
   session.advance();
   session.advance();
-  session.submitAnswer('dana', 'a'); // q1
+  session.submitAnswer('a'); // q1
   assert.equal(session.getPublicState().puzzle.id, 'q2'); // a child-turn puzzle in the plan
   assert.equal(session.getPublicState().childId, undefined);
-  session.submitAnswer('dana', 'a');
+  session.submitAnswer('a');
   assert.equal(session.getPublicState().phase, 'departure');
 });
 

@@ -32,8 +32,6 @@ let mediaBaseUrl = '';
 /** What the main area currently shows; it is redrawn only when this changes. */
 let viewKey = '';
 let stopScene = () => {};
-/** Who the next answer is credited to. */
-let answererId = '';
 /** The parts of the puzzle view that change while the puzzle stays on screen. */
 let hintsElement = null;
 let drawnHintCount = 0;
@@ -122,30 +120,15 @@ function drawPuzzle() {
   }
   intro.push(element('p', 'puzzle-meta', format('play.puzzle', { n: state.puzzleNumber, total: state.puzzleCount })));
 
-  // The child whose turn it is answers by default; a group puzzle keeps the last choice.
-  if (state.childId) answererId = state.childId;
-  else if (!state.players.some((player) => player.id === answererId)) answererId = state.players[0].id;
-
   const answerArea = element('div', 'answer-area');
   async function submit(answer) {
     feedback.textContent = '';
-    const result = await send(socket, EVENTS.ANSWER, { playerId: answererId, answer });
+    const result = await send(socket, EVENTS.ANSWER, { answer });
     if (!result.ok) feedback.textContent = t('play.error.generic');
     else if (!result.correct) feedback.textContent = t('play.answer.wrong');
   }
   const known = renderPuzzle(answerArea, state.puzzle, submit);
   if (!known) answerArea.textContent = t('play.error.unknownPuzzle');
-
-  const select = document.createElement('select');
-  for (const player of state.players) {
-    const option = element('option', '', nameOf(player.id));
-    option.value = player.id;
-    option.selected = player.id === answererId;
-    select.append(option);
-  }
-  select.addEventListener('change', () => { answererId = select.value; });
-  const who = element('label', 'field');
-  who.append(element('span', '', t('play.answerer')), select);
 
   hintsElement = element('div', 'hints');
   hintsElement.setAttribute('aria-live', 'polite');
@@ -166,7 +149,6 @@ function drawPuzzle() {
     ...intro,
     element('h2', 'prompt', state.puzzle.prompt),
     answerArea,
-    who,
     feedback,
     hintsElement,
     ...extras,

@@ -82,7 +82,6 @@ export function simulateGame({
     now: () => time,
   });
 
-  const adultId = players[0].id;
   const phasesSeen = [];
   session.subscribe((event) => event.type === 'phase' && phasesSeen.push(event.phase));
 
@@ -93,12 +92,10 @@ export function simulateGame({
       session.advance();
       continue;
     }
-    // A child's turn is answered by that child; group puzzles by an adult.
-    const answerer = state.childId ?? adultId;
-    for (let i = 0; i < wrongAnswersPerPuzzle; i += 1) session.submitAnswer(answerer, 'wrong');
+    for (let i = 0; i < wrongAnswersPerPuzzle; i += 1) session.submitAnswer('wrong');
     for (let i = 0; i < hintsPerPuzzle; i += 1) session.requestHint();
     advanceSeconds(secondsPerPuzzle);
-    session.submitAnswer(answerer, 'right');
+    session.submitAnswer('right');
   }
 
   return { phasesSeen, stopIds, ...session.getSummary() };

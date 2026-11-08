@@ -52,17 +52,23 @@ export function renderSummary(container, summary, nameOf) {
   playersTitle.textContent = t('summary.players');
   const players = document.createElement('ul');
   players.className = 'report';
-  for (const player of summary.players) {
+  for (const player of summary.players.filter((candidate) => candidate.role === 'child')) {
     const item = document.createElement('li');
     const name = document.createElement('span');
     name.textContent = nameOf(player.id);
     const facts = document.createElement('span');
-    const parts = [format('summary.unlocks', { n: player.unlockedPuzzleIds.length })];
-    if (player.role === 'child') parts.unshift(format('summary.turns', { n: player.turns }));
-    facts.textContent = parts.join(' · ');
+    facts.textContent = [
+      format('summary.turns', { n: player.turns }),
+      format('summary.unlocks', { n: player.unlockedPuzzleIds.length }),
+    ].join(' · ');
     item.append(name, facts);
     players.append(item);
   }
+  // Adults appear together as one line: they have no individual stats.
+  const adultCount = summary.players.filter((candidate) => candidate.role === 'adult').length;
+  const adults = document.createElement('li');
+  adults.textContent = format('play.adultsCount', { n: adultCount });
+  players.append(adults);
 
   const back = document.createElement('a');
   back.className = 'button';

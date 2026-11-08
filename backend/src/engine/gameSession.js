@@ -66,7 +66,6 @@ export function createGameSession({
   validatePlan(stops, registry);
 
   const childIds = players.filter((p) => p.role === 'child').map((p) => p.id);
-  const playerIds = new Set(players.map((p) => p.id));
   const countdown = createCountdown({ durationSeconds, now });
   const hints = createHintPolicy({ policy: hintChoice, settings: config.hints, now });
   const score = createScoreKeeper(config.scoring);
@@ -182,19 +181,20 @@ export function createGameSession({
     },
 
     /**
-     * A player answers the current puzzle. A wrong answer costs nothing.
+     * The team answers the current puzzle. A wrong answer costs nothing.
+     * Nobody is named: the unlock is credited to the child whose turn it is, and a
+     * group puzzle belongs to the whole team (adults have no individual stats).
      * @returns {{ correct: boolean }}
      */
-    submitAnswer(playerId, answer) {
+    submitAnswer(answer) {
       requirePhase(PHASES.PUZZLE, 'answer');
-      if (!playerIds.has(playerId)) throw new Error(`Unknown player "${playerId}"`);
       const { question } = currentPuzzle();
       const correct = registry.check(question, answer);
-      emit({ type: 'answer', playerId, puzzleId: question.id, correct });
+      emit({ type: 'answer', puzzleId: question.id, correct });
       if (!correct) return { correct };
 
       score.recordPuzzleSolved(question.id);
-      stats.recordUnlock(playerId, question.id);
+      if (currentChildId) stats.recordUnlock(currentChildId, question.id);
       puzzleIndex += 1;
       if (puzzleIndex < currentStop().puzzles.length) beginPuzzle();
       else enter(PHASES.DEPARTURE);

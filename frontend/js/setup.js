@@ -177,6 +177,11 @@ function showError(message, detail) {
 formElement.addEventListener('submit', async (event) => {
   event.preventDefault();
   errorElement.textContent = '';
+  // Say exactly why a fractional age is refused, instead of the general "incomplete" message.
+  if (form.children.some((child) => child.age !== '' && !Number.isInteger(Number(child.age)))) {
+    showError(t('setup.error.ageWhole'));
+    return;
+  }
   const request = buildRequest();
   if (!request) {
     showError(t('setup.error.incomplete'));
