@@ -1,6 +1,6 @@
 # Family Escape Room – Project Notes (read this first in a new session)
 
-Status: plan approved (see `PLAN.md` for the full plan); Stage 1 (foundation) done; Stage 2 (engine) in progress (see `STEP.md`).
+Status: plan approved (see `PLAN.md`); Stages 1-2 done, Stage 3 nearly done, deploy started (Render created, Vercel pending). Current state in `STEP.md`.
 
 ## Goal
 An online, cloud-hosted family escape room platform for children and adults, with a **game-selection hub** (more games will be added). Modes eventually: everyone vs. the computer (shared screen, then multiple computers) and everyone vs. everyone. Languages: Hebrew (RTL) + English.
@@ -19,7 +19,11 @@ An online, cloud-hosted family escape room platform for children and adults, wit
 - **Hint policy (decided):** admin picks off / on request / automatic and a max number of hints for the whole game. Automatic: first hint after `autoFirstAfterSeconds` on a puzzle, then one every `autoRepeatSeconds` (config `hints`, 90 / 60 to start); in automatic mode the family cannot also ask. Each hint is charged by the scoring rules.
 - **Stage 3 plan-file (temporary, decided):** until the puzzle session, the engine's plan is built from an optional `plan` file in each game pack (question ids per stop, with a `childTurn` flag), validated by its own schema. Stage 5 may replace or reshape it.
 - **Questions:** hand-written bank only (JSON, he + en, tagged by age/level/category). No AI generation.
-- **Summary:** personal page per child (turns, unlocks, badge, no score); team summary with the family score and its full breakdown (see Scoring).
+- **Summary:** personal summary for children only (turns and puzzles unlocked on their turns, no score); adults appear together as one line, with no individual stats; team summary with the family score and its full breakdown (see Scoring). **The team answers as a whole (decided):** there is no "who is answering" field; a child's turn credits that child, and a group puzzle belongs to the team. Whether to drop the per-child summary too is left for later.
+- **Game lengths (decided):** 45 / 60 / 90 minutes (4 / 6 / 8 rides). The 90-minute option exists in the sample game but plays only 2 placeholder rides until the real rides are designed. Stage 4 (sample rides) is skipped; the puzzles are designed first (Stage 5).
+- **Child age (decided):** whole numbers only; a fractional age is refused with a clear message (the admin rounds it).
+- **Hosting (decided):** backend on Render (free tier sleeps when idle), frontend on Vercel Hobby (personal, non-commercial use). Videos and images are not stored in Vercel or GitHub; they go to an external store behind `mediaBaseUrl` (decided at deploy time). The owner's network uses NetFree, which blocks unclassified sites, so the hosting sites must be unblocked before testing the cloud version.
+- **Sound (open):** there is no narration, effects or music yet; only the owner's clips carry sound. Whether to add any is undecided.
 - **Media: supplied by the owner** (video clips, images). Nothing is drawn in code. Until clips arrive, the scene player shows placeholder cards; a real file at the story's media path replaces them. Skippable, mute, reduced-motion shows a still. The early `demo/` prototypes were rejected and are git-ignored.
 - **Stack/hosting:** separate apps. `backend/` = Node + Express + Socket.IO + ajv, on **Render**. `frontend/` = static (no framework, no build step), on **Vercel**. They talk over HTTP API + Socket.IO (CORS origins in backend config, backend URL in one frontend config file). Render free tier sleeps when idle: the client shows a "waking the game server" message; always-on instance to be considered at deploy time.
 - **Media:** served from a CDN via a `mediaBaseUrl` config value (which CDN is decided at deploy stage). Stories hold relative paths only. Clips short and compressed (about 720p H.264 MP4).
