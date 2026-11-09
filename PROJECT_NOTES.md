@@ -1,6 +1,6 @@
 # Family Escape Room – Project Notes (read this first in a new session)
 
-Status: plan approved (see `PLAN.md`); Stages 1-2 done, Stage 3 nearly done, deploy started (Render created, Vercel pending). Current state in `STEP.md`.
+Status: plan approved (see `PLAN.md`); Stages 1-2 done, Stage 3 nearly done, deploy uploaded (Render and Vercel created; `CORS_ORIGINS` on Render and NetFree opening still to confirm, then test). Current state in `STEP.md`.
 
 ## Goal
 An online, cloud-hosted family escape room platform for children and adults, with a **game-selection hub** (more games will be added). Modes eventually: everyone vs. the computer (shared screen, then multiple computers) and everyone vs. everyone. Languages: Hebrew (RTL) + English.
