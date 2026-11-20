@@ -11,12 +11,12 @@ The Bear family spends a magical day at an old, magnificent amusement park. Whil
 
 ## 3. Deadline and pacing
 - A visible **"riders' wait" countdown** (the computer opponent + friendly narrator): nobody should be left stranded on a ride not knowing when they get down. Not a sunset.
-- **Fixed ride order** (no free choice). Admin picks game length; it sets the number of rides (data table, tunable): **45 min = 4, 60 min = 6, 90 min = 8**, then the control-room finale. Each ride = 2-3 puzzles plus child-key moments. Every prefix of the ride order must work as a complete story.
+- **Fixed ride order** (no free choice). Admin picks game length; it sets the number of rides (data table, tunable): **45 min = 4, 60 min = 6** (at most 6 rides in the whole game; the 90-minute / 8-ride option is dropped), then the control-room finale. Each ride = 2-3 puzzles plus child-key moments. Every prefix of the ride order must work as a complete story.
 - **On timeout (decided):** the game does not stop. Staff safely bring the remaining riders down and the finale still plays. Going over time costs points per started minute of overrun (see section 5a). Nobody is ever stuck.
 
 ## 4. Game flow (shared screen)
 1. **Hub** – card per game (cover, name, text, "coming soon"), language switch.
-2. **Setup (admin)** – number of adults (at least one; names optional), number of children (may be zero) with name, age and level (easy/medium/hard) entered by the admin for each child, no defaults, hints policy (off / on request / automatic + max tokens), game length (45/60/90), language.
+2. **Setup (admin)** – number of adults (at least one; names optional), number of children (may be zero) with name, age and level (easy/medium/hard) entered by the admin for each child, no defaults, hints policy (off / on request / automatic + max tokens), game length (45/60), language.
 3. **Intro clip** (skippable) – family at the park, blackout, Plaude gone, the old "rides run on puzzles" legend.
 4. **Each ride, in order:** arrival clip → 2-3 puzzles (the group discusses aloud, anyone at the screen answers) → child-key moments → ride restarts, riders climb down (clip) → clue card toward Plaude and the control room.
 5. **Control room finale** – clues and pieces open it, power returns, the mystery is explained, Plaude is found, the park lights up.
@@ -57,12 +57,12 @@ Adding a game = adding a folder (no engine change); adding a puzzle type = valid
    5. **Shared-screen client:** live state, countdown, the "<Name>, the team needs you!" announcement, puzzle renderers (client registry), hints UI.
    6. **Placeholder scene player and audio:** until the clips arrive each scene shows a placeholder card (title, caption, "clip goes here"); a real file at the story's media path replaces it with no code change. Skip, mute, reduced motion.
    Temporary decision: until the puzzle session, the plan builder takes each stop's puzzles from an optional `plan` file in the game pack (question ids per stop, with a `childTurn` flag), with its own schema. The puzzle session may replace or reshape it.
-5. **Sample content:** 8 placeholder rides, 2 generic puzzles and 1 child-key question each, so 45/60/90 → 4/6/8 rides and the finale can be played end to end.
+5. **Sample content:** 6 placeholder rides, 2 generic puzzles and 1 child-key question each, so 45/60 → 4/6 rides and the finale can be played end to end.
 6. Pause for the owner's review after each step.
 7. **Later planning session:** real puzzles and levels per ride, child-key pieces, control-room code, clip shopping list; then summary/polish and deploy (Render or Fly.io).
 
 ## 9. Verification
-`node --test` passes; full game at 45/60/90 min shows 4/6/8 rides, countdown, children-only random turns, placeholders for missing clips, he/en RTL, summary; a dummy second game appears on the hub with no code change; play from a second device after deploy.
+`node --test` passes; full game at 45/60 min shows 4/6 rides, countdown, children-only random turns, placeholders for missing clips, he/en RTL, summary; a dummy second game appears on the hub with no code change; play from a second device after deploy.
 
 ## 10. Open items
 Hebrew spelling of Plaude; adults-count rules; ride themes and puzzles; final scoring numbers and turn weights (tune after playtests).
