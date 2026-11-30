@@ -58,7 +58,8 @@ describe('session service', () => {
     session.advance();
     const arrival = service.stateOf(sessionId);
     assert.equal(arrival.stopId, 'ride-one');
-    assert.deepEqual(arrival.scene.media, { type: 'video', path: 'clips/one.mp4' });
+    assert.deepEqual(arrival.scene.media, [{ type: 'video', path: 'clips/one.mp4' }]);
+    assert.deepEqual(arrival.backdrop, { type: 'video', path: 'clips/one.mp4' });
     assert.equal(arrival.stopTitle, 'ride.one');
   });
 

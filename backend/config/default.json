@@ -4,12 +4,17 @@
     "http://localhost:5173"
   ],
   "mediaBaseUrl": "/media",
+  "mediaDir": "../images/media",
   "gamesDir": "../games",
   "localesDir": "../locales",
   "defaultLanguage": "he",
   "turns": {
     "baseWeight": 1,
     "fairnessBoost": 1
+  },
+  "childKeys": {
+    "ageBands": [4, 6, 8],
+    "levelShift": { "easy": -1, "medium": 0, "hard": 1 }
   },
   "tickSeconds": 1,
   "hints": {

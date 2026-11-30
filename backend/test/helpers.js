@@ -9,6 +9,8 @@ export const sample = {
     port: 3000,
     corsOrigins: ['http://localhost:5173'],
     mediaBaseUrl: '/media',
+    mediaDir: '../images/media',
+    childKeys: { ageBands: [4, 6, 8], levelShift: { easy: -1, medium: 0, hard: 1 } },
     gamesDir: '../games',
     localesDir: '../locales',
     defaultLanguage: 'he',

@@ -30,17 +30,30 @@
           "minLength": 1
         },
         "media": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["type", "path"],
-          "properties": {
-            "type": { "enum": ["video", "image"] },
-            "path": {
-              "description": "Relative media path (resolved against mediaBaseUrl), never a full URL.",
-              "type": "string",
-              "pattern": "^(?![a-z]+:|/)"
-            }
-          }
+          "description": "One clip or image, or several played one after the other. A ride's departure clip is also shown, frozen on its first frame, during the arrival and the puzzles (unless the arrival has its own media).",
+          "anyOf": [
+            { "$ref": "#/definitions/media" },
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/media" } }
+          ]
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "path"],
+      "properties": {
+        "type": { "enum": ["video", "image"] },
+        "path": {
+          "description": "Relative media path (resolved against mediaBaseUrl), never a full URL.",
+          "type": "string",
+          "pattern": "^(?![a-z]+:|/)"
+        },
+        "stillBrightness": {
+          "description": "Brightens a dark first frame while it is frozen behind a puzzle (1 = unchanged).",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3
         }
       }
     },

@@ -25,7 +25,25 @@
               "required": ["questionId"],
               "properties": {
                 "questionId": { "description": "A question id from the question banks.", "type": "string", "minLength": 1 },
-                "childTurn": { "description": "If true, a child is drawn for this puzzle.", "type": "boolean" }
+                "childTurn": { "description": "If true, a child is drawn for this puzzle.", "type": "boolean" },
+                "keys": {
+                  "description": "Locked pieces of this puzzle, opened in this order, each by one child's question. With no children they open by themselves.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["pieceId", "questionIds"],
+                    "properties": {
+                      "pieceId": { "description": "A key of the puzzle's `pieces`.", "type": "string", "minLength": 1 },
+                      "questionIds": {
+                        "description": "The same piece asked for each age group, youngest first (see config childKeys).",
+                        "type": "array",
+                        "minItems": 1,
+                        "items": { "type": "string", "minLength": 1 }
+                      }
+                    }
+                  }
+                }
               }
             }
           }

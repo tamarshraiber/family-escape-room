@@ -1,17 +1,47 @@
 {
-  "intro": { "textKey": "story.intro" },
+  "intro": {
+    "textKey": "story.intro",
+    "media": [
+      { "type": "video", "path": "bear-family/intro-park.mp4" },
+      { "type": "video", "path": "bear-family/intro-blackout.mp4" }
+    ]
+  },
   "rides": [
     {
-      "id": "ride-1",
-      "titleKey": "ride.1.title",
-      "arrival": { "textKey": "ride.1.arrival" },
-      "departure": { "textKey": "ride.1.departure" }
+      "id": "carousel",
+      "titleKey": "ride.carousel.title",
+      "arrival": { "textKey": "ride.carousel.arrival" },
+      "departure": {
+        "textKey": "ride.carousel.departure",
+        "media": { "type": "video", "path": "bear-family/carousel.mp4", "stillBrightness": 2.2 }
+      }
     },
     {
-      "id": "ride-2",
-      "titleKey": "ride.2.title",
-      "arrival": { "textKey": "ride.2.arrival" },
-      "departure": { "textKey": "ride.2.departure" }
+      "id": "bumper-cars",
+      "titleKey": "ride.cars.title",
+      "arrival": { "textKey": "ride.cars.arrival" },
+      "departure": {
+        "textKey": "ride.cars.departure",
+        "media": { "type": "video", "path": "bear-family/bumper-cars.mp4", "stillBrightness": 1.35 }
+      }
+    },
+    {
+      "id": "roller-coaster",
+      "titleKey": "ride.coaster.title",
+      "arrival": { "textKey": "ride.coaster.arrival" },
+      "departure": {
+        "textKey": "ride.coaster.departure",
+        "media": { "type": "video", "path": "bear-family/roller-coaster.mp4" }
+      }
+    },
+    {
+      "id": "ferris-wheel",
+      "titleKey": "ride.wheel.title",
+      "arrival": { "textKey": "ride.wheel.arrival" },
+      "departure": {
+        "textKey": "ride.wheel.departure",
+        "media": { "type": "video", "path": "bear-family/ferris-wheel.mp4" }
+      }
     }
   ],
   "controlRoom": {
@@ -20,5 +50,8 @@
     "arrival": { "textKey": "room.arrival" },
     "departure": { "textKey": "room.departure" }
   },
-  "ending": { "textKey": "story.ending" }
+  "ending": {
+    "textKey": "story.ending",
+    "media": { "type": "video", "path": "bear-family/ending.mp4" }
+  }
 }

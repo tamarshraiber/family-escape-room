@@ -1,88 +1,86 @@
 /**
- * Plays one cinematic moment (intro, arrival, departure, ending). The owner's
- * clips and images are not here yet, so a scene without media, or whose file
- * cannot be loaded, shows a placeholder card with the story text; dropping a
- * real file at the story's media path replaces it with no code change.
- * Everything is skippable, obeys the mute switch, and with reduced motion a
- * clip does not start by itself.
+ * One cinematic moment (intro, arrival, departure, ending): the caption and
+ * buttons over the backdrop. Everything is skippable, obeys the mute switch,
+ * and with reduced motion a clip does not start by itself. A scene without
+ * media (or whose file cannot be loaded) shows its text over the night sky.
  */
 
-import { BACKEND_URL } from '../config.js';
-import { isMuted, onMuteChange } from './audio.js';
+import { button, element, ownDirection } from './dom.js';
 import { t } from './i18n.js';
-import { mediaUrl } from './media.js';
+import { richText } from './richText.js';
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * How each moment behaves.
+ * - arrival: the ride stands still; one button starts the puzzles.
+ * - intro: the story is told while the clips play; skipping leaves the scene.
+ * - departure / ending: the clip plays alone; skipping jumps to its end, where the text appears.
+ */
+const STYLES = {
+  arrival: { still: true, button: 'play.begin' },
+  intro: { skipLeaves: true },
+  departure: { revealAtEnd: true, cardClass: 'reward' },
+  ending: { revealAtEnd: true },
+};
 
 /**
  * @param {HTMLElement} container
- * @param {{ text: string, media?: { type: 'video' | 'image', path: string } }} scene
- * @param {{ mediaBaseUrl: string, onDone: () => void }} options
- * @returns {() => void} cleanup: call it before drawing something else
+ * @param {ReturnType<import('./backdrop.js').createBackdrop>} backdrop
+ * @param {object} options
+ * @param {keyof typeof STYLES} options.phase
+ * @param {{ text: string, media: any[] }} options.scene
+ * @param {any} [options.still]   What the backdrop shows behind an arrival.
+ * @param {() => void} options.onDone
  */
-export function playScene(container, scene, { mediaBaseUrl, onDone }) {
-  const frame = document.createElement('div');
-  frame.className = 'scene-frame';
-  const caption = document.createElement('p');
-  caption.className = 'scene-caption';
-  caption.textContent = scene.text;
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'button';
+export function playScene(container, backdrop, { phase, scene, still, onDone }) {
+  const style = STYLES[phase];
+  const caption = ownDirection(element('p', 'scene-text', richText(scene.text)));
+  const extra = element('div', 'scene-extra');
+  const action = button('primary');
+  const box = element('div', 'panel scene-card', [caption, element('div', 'board-actions', [extra, action])]);
+  if (style.cardClass) box.classList.add(style.cardClass);
+  container.replaceChildren(box);
 
   let finished = false;
-  let stopWatchingMute = () => {};
+  let playing = !style.still;
+  let controls = null;
 
-  function showPlaceholder() {
-    stopWatchingMute();
-    const card = document.createElement('div');
-    card.className = 'scene-placeholder';
-    card.textContent = t('scene.placeholder');
-    frame.replaceChildren(card);
-    button.textContent = t('play.continue');
-  }
-
-  function showMedia(media) {
-    const source = mediaUrl(BACKEND_URL, mediaBaseUrl, media.path);
-    if (media.type === 'image') {
-      const image = document.createElement('img');
-      image.alt = '';
-      image.addEventListener('error', showPlaceholder);
-      image.src = source;
-      frame.replaceChildren(image);
-      button.textContent = t('play.continue');
-      return;
-    }
-    const video = document.createElement('video');
-    video.playsInline = true;
-    video.muted = isMuted();
-    stopWatchingMute = onMuteChange((muted) => { video.muted = muted; });
-    video.addEventListener('error', showPlaceholder);
-    video.addEventListener('ended', () => { button.textContent = t('play.continue'); });
-    video.src = source;
-    frame.replaceChildren(video);
-    button.textContent = t('scene.skip');
-    if (reducedMotion()) {
-      video.controls = true; // no autoplay: the viewer starts it if they want
-    } else {
-      video.play().catch(() => { video.controls = true; });
-    }
-  }
-
-  button.addEventListener('click', () => {
+  function leave() {
     if (finished) return;
     finished = true;
-    button.disabled = true;
+    action.disabled = true;
     onDone();
+  }
+
+  function showEnd() {
+    playing = false;
+    extra.replaceChildren();
+    box.classList.remove('hidden-text');
+    action.textContent = t(style.button ?? 'play.continue');
+    action.focus({ preventScroll: true });
+  }
+
+  action.addEventListener('click', () => {
+    if (playing && !style.skipLeaves) controls.skipToEnd();
+    else leave();
   });
 
-  if (scene.media) showMedia(scene.media);
-  else showPlaceholder();
-
-  container.replaceChildren(frame, caption, button);
-  button.focus();
-  return () => {
-    stopWatchingMute();
-    frame.querySelector('video')?.pause();
-  };
+  if (style.still) {
+    backdrop.showStill(still);
+    showEnd();
+    return;
+  }
+  action.textContent = t('scene.skip');
+  if (style.revealAtEnd && scene.media.length > 0) box.classList.add('hidden-text');
+  action.focus({ preventScroll: true });
+  controls = backdrop.play(scene.media, {
+    onEnd: showEnd,
+    onBlocked(start) {
+      box.classList.remove('hidden-text');
+      extra.replaceChildren(button('quiet', `▶ ${t('scene.play')}`, () => {
+        extra.replaceChildren();
+        if (style.revealAtEnd) box.classList.add('hidden-text');
+        start();
+      }));
+    },
+  });
 }

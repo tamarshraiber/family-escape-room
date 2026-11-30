@@ -4,26 +4,33 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Family Escape Room</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/play.css" />
+    <link rel="stylesheet" href="css/puzzles.css" />
   </head>
-  <body>
-    <main class="page">
-      <header class="play-bar">
-        <div>
-          <p class="clock" id="clock" role="timer"></p>
-          <p class="stop-info" id="stop-info"></p>
-        </div>
-        <div class="play-tools">
-          <span id="hint-counter"></span>
-          <button type="button" class="secondary" id="mute-button"></button>
-          <div class="language-picker" id="language-picker"></div>
-        </div>
-      </header>
+  <body class="play">
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
 
-      <p class="status" id="connection"></p>
+    <header class="hud">
+      <div class="hud-group">
+        <p class="pill clock" id="clock" role="timer" hidden></p>
+        <div class="pill stop" hidden>
+          <span id="stop-info"></span>
+          <ol class="progress" id="progress" aria-hidden="true"></ol>
+        </div>
+      </div>
+      <div class="hud-group">
+        <span class="pill" id="hint-counter" hidden></span>
+        <button type="button" class="pill icon" id="mute-button"></button>
+        <button type="button" class="pill icon" id="fullscreen-button">⛶</button>
+        <div class="pill language-picker" id="language-picker"></div>
+      </div>
+    </header>
 
-      <section id="stage"></section>
-    </main>
+    <p class="connection" id="connection" role="status"></p>
+
+    <main id="stage"></main>
 
     <script type="module" src="js/play.js"></script>
   </body>

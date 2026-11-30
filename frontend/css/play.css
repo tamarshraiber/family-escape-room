@@ -1,0 +1,418 @@
+/* The play screen: the ride fills the screen and everything else floats over it.
+   Logical properties only, so Hebrew (RTL) and English (LTR) share the rules. */
+
+html:has(body.play) {
+  font-size: clamp(14px, min(1.15vw, 2vh), 24px);
+}
+
+body.play {
+  --night: #120f33;
+  --glass: rgb(20 16 52 / 82%);
+  --glass-soft: rgb(255 255 255 / 9%);
+  --edge: rgb(255 214 120 / 55%);
+  --gold: #ffd166;
+  --coral: #ff7a45;
+  --cream: #fff7e6;
+  block-size: 100dvh;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--cream);
+  /* Fonts with real bold Hebrew letters; the default falls back to a serif for them. */
+  font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+  scrollbar-color: rgb(255 209 102 / 45%) transparent;
+}
+
+/* Heavier than bold has no Hebrew letters in the font above. */
+.play strong {
+  font-weight: 700;
+}
+
+.play [hidden] {
+  display: none !important;
+}
+
+/* ---- the picture behind everything --------------------------------------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 18%, rgb(255 209 102 / 28%), transparent 22%),
+    radial-gradient(circle at 78% 30%, rgb(142 78 198 / 45%), transparent 35%),
+    radial-gradient(circle at 50% 110%, rgb(255 122 69 / 35%), transparent 45%),
+    linear-gradient(#191449, #0b0922);
+}
+
+/* Tiny lights in the sky, seen when there is no clip. */
+.backdrop[data-empty='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--gold) 1.5px, transparent 2px);
+  background-size: 9rem 7rem;
+  opacity: 0.45;
+}
+
+.backdrop video,
+.backdrop img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: brightness(var(--brightness, 1));
+  opacity: 0;
+  transition: opacity 0.6s, filter 1.4s;
+}
+
+.backdrop .visible {
+  opacity: 1;
+}
+
+/* ---- top bar -------------------------------------------------------------- */
+
+.hud {
+  position: fixed;
+  z-index: 3;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+}
+
+.hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.play .pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.4rem;
+  margin: 0;
+  padding-block: 0.3rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.play button.pill {
+  cursor: pointer;
+}
+
+.play .clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.15rem;
+}
+
+.play .clock[data-over='true'] {
+  background: #a8201a;
+}
+
+.progress {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 25%);
+}
+
+.progress li.done {
+  background: var(--gold);
+}
+
+.progress li.now {
+  background: var(--coral);
+  box-shadow: 0 0 0.6rem 0.15rem var(--coral);
+}
+
+.play .language-picker button {
+  padding-block: 0.1rem;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.play .language-picker button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.connection {
+  position: fixed;
+  z-index: 4;
+  inset-block-end: 0.5rem;
+  inset-inline-start: 0.9rem;
+  margin: 0;
+  color: var(--cream);
+  text-shadow: 0 0 6px #000;
+}
+
+/* ---- panels --------------------------------------------------------------- */
+
+#stage {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.panel {
+  position: absolute;
+  pointer-events: auto;
+  border: 1px solid var(--edge);
+  border-radius: 1.4rem;
+  background: var(--glass);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 45%);
+  backdrop-filter: blur(12px);
+  animation: arrive 0.45s ease-out;
+}
+
+.scene-text strong {
+  color: var(--gold);
+  font-size: 1.25em;
+}
+
+.lobby,
+.summary {
+  inset-block-start: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  inline-size: min(36rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 8rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 209 102 / 45%) transparent;
+  padding: 1.5rem 2rem;
+  text-align: center;
+}
+
+.lobby h1,
+.summary h2 {
+  margin-block: 0 1rem;
+  color: var(--gold);
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-block-end: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.players li {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--glass-soft);
+  font-weight: 600;
+}
+
+.players li.child {
+  border: 2px solid var(--gold);
+}
+
+.scene-card {
+  inset-block-end: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  inline-size: min(52rem, calc(100vw - 2rem));
+  padding: 1rem 1.5rem;
+  text-align: center;
+}
+
+.scene-text {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* While the clip plays alone, only the skip button stays. */
+.scene-card.hidden-text {
+  inline-size: auto;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.scene-card.hidden-text .scene-text {
+  display: none;
+}
+
+.scene-card.reward:not(.hidden-text) {
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 2.5rem rgb(255 209 102 / 55%);
+}
+
+/* ---- buttons --------------------------------------------------------------- */
+
+.play button.primary,
+.play button.quiet,
+.play .summary .button {
+  display: inline-block;
+  padding-block: 0.55rem;
+  padding-inline: 1.6rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.play button.primary,
+.play .summary .button {
+  background: linear-gradient(#ffb347, var(--coral));
+  color: #2a1205;
+  box-shadow: 0 0.3rem 1rem rgb(255 122 69 / 45%);
+}
+
+.play button.primary.big {
+  padding-block: 0.8rem;
+  font-size: 1.4rem;
+}
+
+.play button.quiet {
+  border-color: var(--gold);
+  background: transparent;
+  color: var(--gold);
+}
+
+.play button.primary:hover:enabled,
+.play button.quiet:hover:enabled {
+  transform: translateY(-2px);
+}
+
+.play button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.play button:focus-visible,
+.play input:focus-visible,
+.play summary:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.scene-extra:empty {
+  display: none;
+}
+
+/* ---- summary ---------------------------------------------------------------- */
+
+.summary-score {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.report {
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.report li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.05rem;
+  border-block-end: 1px solid var(--glass-soft);
+}
+
+/* ---- celebrations ---------------------------------------------------------- */
+
+.burst {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.burst span {
+  position: absolute;
+  inset-block-start: 50%;
+  left: 50%;
+  font-size: 2rem;
+  animation: fly 1.3s ease-out forwards;
+}
+
+@keyframes fly {
+  from { translate: 0 0; opacity: 1; scale: 0.4; }
+  to { translate: var(--x) var(--y); opacity: 0; scale: 1.4; }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
+
+/* ---- tall screens (a phone held upright) ----------------------------------- */
+
+@media (orientation: portrait) {
+  .backdrop video,
+  .backdrop img {
+    block-size: 48%;
+    inset-block-start: 3rem;
+  }
+}
+
+/* ---- narrow screens: a slimmer top bar ------------------------------------- */
+
+@media (max-width: 700px) {
+  .hud {
+    gap: 0.25rem;
+    padding: 0.3rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .hud-group {
+    gap: 0.25rem;
+  }
+
+  .play .hud .pill {
+    min-block-size: 1.9rem;
+    padding-block: 0.1rem;
+    padding-inline: 0.55rem;
+  }
+
+  .play .clock {
+    font-size: 0.9rem;
+  }
+}

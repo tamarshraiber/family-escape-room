@@ -213,15 +213,3 @@ button:focus-visible {
     transition: none !important;
   }
 }
-
-/* Simple placeholder look; final design comes at the end. */
-.child-call {
-  margin-block: var(--space);
-  padding: var(--space);
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  font-size: 1.75rem;
-  font-weight: bold;
-  text-align: center;
-}

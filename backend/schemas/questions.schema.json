@@ -14,16 +14,65 @@
     }
   },
   "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "colour": { "description": "A CSS hex colour used to paint a lamp, lever or option.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "thing": {
+      "description": "Something drawn on screen: an option or an item. Clues can point at it with [id].",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string", "minLength": 1 },
+        "colour": { "$ref": "#/definitions/colour" }
+      }
+    },
     "question": {
       "type": "object",
       "required": ["id", "type", "prompt"],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "id": { "$ref": "#/definitions/id" },
         "type": {
           "description": "Puzzle type, matching an entry in the puzzle registry.",
-          "enum": ["multiple-choice", "input"]
+          "enum": ["multiple-choice", "input", "order", "dials"]
         },
+        "title": { "type": "string", "minLength": 1 },
+        "tag": { "description": "Short label of the kind of puzzle (logic, code...).", "type": "string", "minLength": 1 },
         "prompt": { "type": "string", "minLength": 1 },
+        "clues": {
+          "description": "Clue lines. {id} shows a locked piece, [id] shows an item, **text** is bold.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "display": {
+          "description": "How the screen draws the puzzle. Visual settings only, never answers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "theme": { "enum": ["horses", "levers", "track", "lamps", "lanterns", "lock", "ring"] },
+            "pointer": { "description": "Ring theme: the option id the dial points at.", "type": "string" },
+            "cipher": { "description": "Coded text shown as large letter tiles.", "type": "string", "minLength": 1 },
+            "alphabet": { "description": "Letters shown as a helper strip.", "type": "string", "minLength": 1 },
+            "letters": { "description": "Number of empty letter boxes the typed answer fills.", "type": "integer", "minimum": 1 },
+            "showJournal": { "description": "Open the journey log together with this puzzle.", "type": "boolean" }
+          }
+        },
+        "pieces": {
+          "description": "Locked parts of this puzzle: key = the id used as {id} in the texts. Each is opened by a child's question (see plan.json).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "piece"],
+            "properties": {
+              "label": { "description": "What the lock shows while closed.", "type": "string", "minLength": 1 },
+              "piece": { "$ref": "piece.schema.json" }
+            }
+          }
+        },
+        "journal": { "description": "Line added to the journey log once this puzzle is solved.", "type": "string", "minLength": 1 },
         "level": {
           "description": "Optional difficulty level, so a child can get a question that fits them.",
           "type": "integer",
@@ -48,20 +97,8 @@
             "additionalProperties": false,
             "required": ["options", "correctOptionId"],
             "properties": {
-              "id": {}, "type": {}, "prompt": {}, "level": {}, "hints": {}, "hintCosts": {},
-              "options": {
-                "type": "array",
-                "minItems": 2,
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["id", "text"],
-                  "properties": {
-                    "id": { "type": "string", "minLength": 1 },
-                    "text": { "type": "string", "minLength": 1 }
-                  }
-                }
-              },
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/thing" } },
               "correctOptionId": { "type": "string", "minLength": 1 }
             }
           }
@@ -72,13 +109,54 @@
             "additionalProperties": false,
             "required": ["acceptedAnswers"],
             "properties": {
-              "id": {}, "type": {}, "prompt": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
               "acceptedAnswers": {
                 "description": "Every spelling that counts as correct (numbers are written as text too).",
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1 }
               }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "order" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["items", "correctOrder"],
+            "properties": {
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/thing" } },
+              "correctOrder": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "dials" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["dials", "correctValues"],
+            "properties": {
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "dials": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "min", "max"],
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "text": { "type": "string", "minLength": 1 },
+                    "icon": { "type": "string", "minLength": 1 },
+                    "colour": { "$ref": "#/definitions/colour" },
+                    "min": { "type": "integer", "minimum": 0 },
+                    "max": { "type": "integer", "minimum": 0 },
+                    "fixed": { "description": "Text shown instead of a number the team sets (may contain {pieceId}).", "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "correctValues": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }
             }
           }
         }

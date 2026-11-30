@@ -1,48 +1,1645 @@
 {
   "questions": [
     {
-      "id": "animal-sound",
-      "type": "multiple-choice",
-      "prompt": "איזו חיה אומרת \"מו\"?",
-      "options": [
-        { "id": "cow", "text": "פרה" },
-        { "id": "dog", "text": "כלב" },
-        { "id": "cat", "text": "חתול" }
+      "id": "carousel-seats",
+      "type": "order",
+      "tag": "היגיון",
+      "title": "מי יושב על איזה סוס?",
+      "prompt": "חמישה גורים יושבים על חמישה סוסים. הושיבו כל גור על הסוס הנכון.",
+      "display": {
+        "theme": "horses"
+      },
+      "items": [
+        {
+          "id": "dvashi",
+          "text": "דבשי",
+          "icon": "🐻",
+          "colour": "#f59e0b"
+        },
+        {
+          "id": "egozi",
+          "text": "אגוזי",
+          "icon": "🐻",
+          "colour": "#a1683a"
+        },
+        {
+          "id": "tuti",
+          "text": "תותי",
+          "icon": "🐻",
+          "colour": "#e5484d"
+        },
+        {
+          "id": "shoko",
+          "text": "שוקו",
+          "icon": "🐻",
+          "colour": "#6f4327"
+        },
+        {
+          "id": "shkedi",
+          "text": "שקדי",
+          "icon": "🐻",
+          "colour": "#d9b48f"
+        }
       ],
-      "correctOptionId": "cow",
-      "hints": ["חשבו על חווה.", "היא נותנת לנו חלב."]
-    },
-    {
-      "id": "add-numbers",
-      "type": "input",
-      "prompt": "כמה זה 3 + 4?",
-      "acceptedAnswers": ["7", "שבע", "שבעה"],
-      "hints": ["אפשר לספור על האצבעות."]
-    },
-    {
-      "id": "count-wheels",
-      "type": "input",
-      "prompt": "לאופניים יש 2 גלגלים. כמה גלגלים יש ל-3 אופניים?",
-      "acceptedAnswers": ["6", "שש", "שישה"],
-      "hints": ["חברו 2 + 2 + 2."]
-    },
-    {
-      "id": "colour-of-sky",
-      "type": "multiple-choice",
-      "prompt": "באיזה צבע השמיים ביום שמשי?",
-      "options": [
-        { "id": "blue", "text": "כחול" },
-        { "id": "green", "text": "ירוק" },
-        { "id": "red", "text": "אדום" }
+      "correctOrder": [
+        "shoko",
+        "tuti",
+        "shkedi",
+        "dvashi",
+        "egozi"
       ],
-      "correctOptionId": "blue"
+      "clues": [
+        "[shkedi] לא יושב באף אחד מהקצוות.",
+        "[dvashi] יושב על סוס עם מספר זוגי.",
+        "מספר הסוס של [dvashi] גדול מזה של [shkedi].",
+        "[tuti] יושב ממש ליד {a}.",
+        "ההפרש בין מספרי הסוסים של [egozi] ו[tuti] הוא {c}."
+      ],
+      "pieces": {
+        "a": {
+          "label": "א",
+          "piece": {
+            "type": "word",
+            "value": "שוקו"
+          }
+        },
+        "c": {
+          "label": "ג",
+          "piece": {
+            "type": "digit",
+            "value": "3"
+          }
+        }
+      },
+      "journal": "הסוסים: 1 שוקו · 2 תותי · 3 שקדי · 4 דבשי · 5 אגוזי",
+      "hints": [
+        "התחילו מאגוזי ותותי: יש מעט זוגות סוסים עם ההפרש הזה.",
+        "תותי על סוס 2.",
+        "אגוזי על סוס 5.",
+        "שוקו על סוס 1. נשארו דבשי ושקדי."
+      ]
     },
     {
-      "id": "secret-word",
+      "id": "carousel-a-1",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה משקה עושים מחלב ושוקולד?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🥛🍫 שוקו"
+        },
+        {
+          "id": "o2",
+          "text": "💧 מים"
+        },
+        {
+          "id": "o3",
+          "text": "🍊 מיץ"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "carousel-a-2",
+      "title": "שאלה בשבילך",
+      "prompt": "אני משקה חום ומתוק, ועושים אותי מחלב. מי אני?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "לימונדה"
+        },
+        {
+          "id": "o2",
+          "text": "שוקו"
+        },
+        {
+          "id": "o3",
+          "text": "מים"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "carousel-a-3",
+      "title": "שאלה בשבילך",
+      "prompt": "משקה חלבי חום, 4 אותיות, מתחיל ב-ש.",
       "type": "input",
-      "prompt": "כתבו את המילה \"דוב\" כדי לפתוח את חדר הבקרה.",
-      "acceptedAnswers": ["דוב"],
-      "hints": ["זו החיה שבשם המשחק."]
+      "acceptedAnswers": [
+        "שוקו"
+      ]
+    },
+    {
+      "id": "carousel-a-4",
+      "title": "שאלה בשבילך",
+      "prompt": "פענחו את שם הגור: **ת ז ר ז** (כל אות קפצה צעד אחד קדימה באלף-בית).",
+      "type": "input",
+      "acceptedAnswers": [
+        "שוקו"
+      ]
+    },
+    {
+      "id": "carousel-c-1",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה סוסים יש כאן? 🐴🐴🐴",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2"
+        },
+        {
+          "id": "o2",
+          "text": "3"
+        },
+        {
+          "id": "o3",
+          "text": "5"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "carousel-c-2",
+      "title": "שאלה בשבילך",
+      "prompt": "5 גורים רכבו על הקרוסלה ו-2 ירדו. כמה נשארו?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "3"
+        },
+        {
+          "id": "o2",
+          "text": "4"
+        },
+        {
+          "id": "o3",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "carousel-c-3",
+      "title": "שאלה בשבילך",
+      "prompt": "12 גורים יושבים במרכבות, 4 בכל מרכבה. כמה מרכבות יש?",
+      "type": "input",
+      "acceptedAnswers": [
+        "3",
+        "שלוש",
+        "שלושה"
+      ]
+    },
+    {
+      "id": "carousel-c-4",
+      "title": "שאלה בשבילך",
+      "prompt": "הקרוסלה עשתה 24 סיבובים ב-8 דקות. כמה סיבובים בדקה?",
+      "type": "input",
+      "acceptedAnswers": [
+        "3",
+        "שלוש",
+        "שלושה"
+      ]
+    },
+    {
+      "id": "carousel-levers",
+      "type": "order",
+      "tag": "סידור בסדר",
+      "title": "ידיות ההפעלה",
+      "prompt": "סדרו את הידיות לפי סדר המשיכה.",
+      "display": {
+        "theme": "levers",
+        "showJournal": true
+      },
+      "items": [
+        {
+          "id": "red",
+          "text": "אדומה",
+          "colour": "#e5484d"
+        },
+        {
+          "id": "blue",
+          "text": "כחולה",
+          "colour": "#3b82f6"
+        },
+        {
+          "id": "yellow",
+          "text": "צהובה",
+          "colour": "#facc15"
+        },
+        {
+          "id": "green",
+          "text": "ירוקה",
+          "colour": "#30a46c"
+        },
+        {
+          "id": "purple",
+          "text": "סגולה",
+          "colour": "#8e4ec6"
+        }
+      ],
+      "correctOrder": [
+        "yellow",
+        "red",
+        "purple",
+        "blue",
+        "green"
+      ],
+      "clues": [
+        "[blue] נמשכת מיד אחרי [purple].",
+        "[red] נמשכת לפני [purple].",
+        "[green] נמשכת אחרי [red].",
+        "[red] אינה נמשכת בתור שמספרו כמספר הסוס של **שוקו**.",
+        "בין התור של [yellow] לתור של ה{b} יש הפרש של 2."
+      ],
+      "pieces": {
+        "b": {
+          "label": "ב",
+          "piece": {
+            "type": "colour",
+            "value": "סגולה"
+          }
+        }
+      },
+      "journal": "הקרוסלה נדלקה · ספרת הקוד: 7",
+      "hints": [
+        "התחילו מהסגולה והכחולה, שתמיד צמודות.",
+        "הסגולה שלישית.",
+        "הצהובה ראשונה.",
+        "האדומה שנייה."
+      ]
+    },
+    {
+      "id": "carousel-b-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על הידית הסגולה.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🔴"
+        },
+        {
+          "id": "o2",
+          "text": "🟡"
+        },
+        {
+          "id": "o3",
+          "text": "🟣"
+        }
+      ],
+      "correctOptionId": "o3"
+    },
+    {
+      "id": "carousel-b-2",
+      "title": "שאלה בשבילך",
+      "prompt": "הידית שלנו בצבע של חציל. איזה צבע?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🟣"
+        },
+        {
+          "id": "o2",
+          "text": "🟢"
+        },
+        {
+          "id": "o3",
+          "text": "🟡"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "carousel-b-3",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע מקבלים כשמערבבים אדום וכחול?",
+      "type": "input",
+      "acceptedAnswers": [
+        "סגולה",
+        "סגול"
+      ]
+    },
+    {
+      "id": "carousel-b-4",
+      "title": "שאלה בשבילך",
+      "prompt": "אני שם של צבע. אם מוחקים את האות הראשונה שלי, נשאר **גול**. איזה צבע אני?",
+      "type": "input",
+      "acceptedAnswers": [
+        "סגולה",
+        "סגול"
+      ]
+    },
+    {
+      "id": "cars-lamps",
+      "type": "dials",
+      "tag": "חשבון",
+      "title": "כמה נקודות שווה כל מנורה?",
+      "prompt": "לכל מנורה בלוח מספר נקודות קבוע. כוונו את המספר של כל מנורה.",
+      "display": {
+        "theme": "lamps"
+      },
+      "dials": [
+        {
+          "id": "red",
+          "text": "אדום",
+          "colour": "#e5484d",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "blue",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "yellow",
+          "text": "צהוב",
+          "colour": "#facc15",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "green",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "pink",
+          "text": "ורוד",
+          "colour": "#ec6fb0",
+          "min": 0,
+          "max": 20
+        }
+      ],
+      "correctValues": [
+        4,
+        6,
+        2,
+        5,
+        8
+      ],
+      "clues": [
+        "[red] + [blue] = 10",
+        "[blue] + [yellow] = {a}",
+        "[red] + [yellow] = 6",
+        "[green] + [green] = [pink] + 2",
+        "[pink] − [green] = {b}"
+      ],
+      "pieces": {
+        "a": {
+          "label": "א",
+          "piece": {
+            "type": "digit",
+            "value": "8"
+          }
+        },
+        "b": {
+          "label": "ב",
+          "piece": {
+            "type": "digit",
+            "value": "3"
+          }
+        }
+      },
+      "journal": "נקודות המנורות: אדום 4 · כחול 6 · צהוב 2 · ירוק 5 · ורוד 8",
+      "hints": [
+        "בשלוש השורות עם אדום, כחול וצהוב כל צבע מופיע פעמיים. חברו אותן.",
+        "אדום + כחול + צהוב = 12.",
+        "אדום 4, כחול 6, צהוב 2.",
+        "ירוק 5."
+      ]
+    },
+    {
+      "id": "bumper-cars-a-1",
+      "title": "שאלה בשבילך",
+      "prompt": "ספרו יחד: 5, 6, 7... מה בא אחר כך?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "8"
+        },
+        {
+          "id": "o2",
+          "text": "3"
+        },
+        {
+          "id": "o3",
+          "text": "1"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "bumper-cars-a-2",
+      "title": "שאלה בשבילך",
+      "prompt": "למכונית 4 גלגלים. כמה גלגלים יש לשתי מכוניות?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "6"
+        },
+        {
+          "id": "o2",
+          "text": "8"
+        },
+        {
+          "id": "o3",
+          "text": "10"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "bumper-cars-a-3",
+      "title": "שאלה בשבילך",
+      "prompt": "4 מכוניות, ובכל אחת 2 גורים. כמה גורים?",
+      "type": "input",
+      "acceptedAnswers": [
+        "8",
+        "שמונה"
+      ]
+    },
+    {
+      "id": "bumper-cars-a-4",
+      "title": "שאלה בשבילך",
+      "prompt": "מכונית צברה 56 נקודות ב-7 התנגשויות שוות. כמה נקודות בכל התנגשות?",
+      "type": "input",
+      "acceptedAnswers": [
+        "8",
+        "שמונה"
+      ]
+    },
+    {
+      "id": "bumper-cars-b-1",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה מכוניות יש כאן? 🚗🚗🚗",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "3"
+        },
+        {
+          "id": "o2",
+          "text": "1"
+        },
+        {
+          "id": "o3",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "bumper-cars-b-2",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה אורות יש ברמזור?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2"
+        },
+        {
+          "id": "o2",
+          "text": "5"
+        },
+        {
+          "id": "o3",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "o3"
+    },
+    {
+      "id": "bumper-cars-b-3",
+      "title": "שאלה בשבילך",
+      "prompt": "10 מכוניות נסעו ו-7 עצרו. כמה ממשיכות לנסוע?",
+      "type": "input",
+      "acceptedAnswers": [
+        "3",
+        "שלוש",
+        "שלושה"
+      ]
+    },
+    {
+      "id": "bumper-cars-b-4",
+      "title": "שאלה בשבילך",
+      "prompt": "18 מכוניות חונות בשורות, 6 בכל שורה. כמה שורות?",
+      "type": "input",
+      "acceptedAnswers": [
+        "3",
+        "שלוש",
+        "שלושה"
+      ]
+    },
+    {
+      "id": "cars-cipher",
+      "type": "input",
+      "tag": "צופן",
+      "title": "השלט המוצפן",
+      "prompt": "מה כתוב בשלט? הקלידו את המשפט המפוענח.",
+      "display": {
+        "cipher": "גבס גנחקלס",
+        "alphabet": "אבגדהוזחטיכלמנסעפצקרשת",
+        "showJournal": true
+      },
+      "clues": [
+        "כל אות קפצה קדימה באלף-בית, כמספר הנקודות של המנורה ה{c}.",
+        "אחרי ת' חוזרים ל-א'. אות סופית נחשבת כמו רגילה.",
+        "על הלוח תלוי גם שלט עם המספר 3."
+      ],
+      "acceptedAnswers": [
+        "אתם אלופים",
+        "אתם אלופים!",
+        "אתם אלופים!!",
+        "אתמ אלופימ"
+      ],
+      "pieces": {
+        "c": {
+          "label": "ג",
+          "piece": {
+            "type": "colour",
+            "value": "צהובה"
+          }
+        }
+      },
+      "journal": "המכוניות נדלקו · ספרת הקוד: 2",
+      "hints": [
+        "אם האותיות קפצו קדימה, צריך להחזיר אותן אחורה.",
+        "מחזירים כל אות 2 מקומות.",
+        "המילה הראשונה: \"אתם\".",
+        "המילה השנייה מתחילה ב-א, והיא מחמאה לכם."
+      ]
+    },
+    {
+      "id": "bumper-cars-c-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על המנורה בצבע של בננה 🍌",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🔴"
+        },
+        {
+          "id": "o2",
+          "text": "🔵"
+        },
+        {
+          "id": "o3",
+          "text": "🟡"
+        }
+      ],
+      "correctOptionId": "o3"
+    },
+    {
+      "id": "bumper-cars-c-2",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע יש ללימון?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🟡"
+        },
+        {
+          "id": "o2",
+          "text": "🟢"
+        },
+        {
+          "id": "o3",
+          "text": "🔴"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "bumper-cars-c-3",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע נמצא באמצע הרמזור?",
+      "type": "input",
+      "acceptedAnswers": [
+        "צהובה",
+        "צהוב"
+      ]
+    },
+    {
+      "id": "bumper-cars-c-4",
+      "title": "שאלה בשבילך",
+      "prompt": "בכדורגל, איזה צבע הכרטיס ששחקן מקבל כאזהרה?",
+      "type": "input",
+      "acceptedAnswers": [
+        "צהובה",
+        "צהוב"
+      ]
+    },
+    {
+      "id": "coaster-lanterns",
+      "type": "dials",
+      "tag": "רצף",
+      "title": "הפנסים לאורך המסילה",
+      "prompt": "על כל פנס מספר. מהם שני המספרים הבאים? כוונו אותם בפנסים הכבויים.",
+      "display": {
+        "theme": "lanterns"
+      },
+      "dials": [
+        {
+          "id": "l1",
+          "min": 0,
+          "max": 99,
+          "fixed": "3"
+        },
+        {
+          "id": "l2",
+          "min": 0,
+          "max": 99,
+          "fixed": "20"
+        },
+        {
+          "id": "l3",
+          "min": 0,
+          "max": 99,
+          "fixed": "6"
+        },
+        {
+          "id": "l4",
+          "min": 0,
+          "max": 99,
+          "fixed": "18"
+        },
+        {
+          "id": "l5",
+          "min": 0,
+          "max": 99,
+          "fixed": "{a}"
+        },
+        {
+          "id": "l6",
+          "min": 0,
+          "max": 99,
+          "fixed": "{b}"
+        },
+        {
+          "id": "l7",
+          "min": 0,
+          "max": 99,
+          "fixed": "24"
+        },
+        {
+          "id": "l8",
+          "min": 0,
+          "max": 99
+        },
+        {
+          "id": "l9",
+          "min": 0,
+          "max": 99
+        }
+      ],
+      "correctValues": [
+        14,
+        48
+      ],
+      "pieces": {
+        "a": {
+          "label": "א",
+          "piece": {
+            "type": "number",
+            "value": "12"
+          }
+        },
+        "b": {
+          "label": "ב",
+          "piece": {
+            "type": "number",
+            "value": "16"
+          }
+        }
+      },
+      "journal": "הפנסים: 3 · 20 · 6 · 18 · 12 · 16 · 24 · 14 · 48",
+      "hints": [
+        "יש כאן שתי סדרות שמתחלפות.",
+        "בדקו רק את המקומות 1, 3, 5, 7.",
+        "הסדרה השנייה יורדת ב-2 בכל פעם.",
+        "הסדרה הראשונה מוכפלת ב-2, ובפנס הכבוי הראשון צריך להיות 14."
+      ]
+    },
+    {
+      "id": "roller-coaster-a-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על אותו מספר: **12**",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "3"
+        },
+        {
+          "id": "o2",
+          "text": "12"
+        },
+        {
+          "id": "o3",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "roller-coaster-a-2",
+      "title": "שאלה בשבילך",
+      "prompt": "על הרכבת 10 גורים, ועלו עוד 2. כמה עכשיו?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "12"
+        },
+        {
+          "id": "o2",
+          "text": "8"
+        },
+        {
+          "id": "o3",
+          "text": "11"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "roller-coaster-a-3",
+      "title": "שאלה בשבילך",
+      "prompt": "ברכבת 3 קרונות, ובכל קרון 4 מושבים. כמה מושבים?",
+      "type": "input",
+      "acceptedAnswers": [
+        "12",
+        "שתים עשרה",
+        "שנים עשר"
+      ]
+    },
+    {
+      "id": "roller-coaster-a-4",
+      "title": "שאלה בשבילך",
+      "prompt": "הרכבת עוברת 36 מטרים ב-3 שניות. כמה מטרים בשנייה?",
+      "type": "input",
+      "acceptedAnswers": [
+        "12",
+        "שתים עשרה",
+        "שנים עשר"
+      ]
+    },
+    {
+      "id": "roller-coaster-b-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על אותו מספר: **16**",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2"
+        },
+        {
+          "id": "o2",
+          "text": "9"
+        },
+        {
+          "id": "o3",
+          "text": "16"
+        }
+      ],
+      "correctOptionId": "o3"
+    },
+    {
+      "id": "roller-coaster-b-2",
+      "title": "שאלה בשבילך",
+      "prompt": "10 פנסים דולקים, ונדלקו עוד 6. כמה דולקים?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "15"
+        },
+        {
+          "id": "o2",
+          "text": "16"
+        },
+        {
+          "id": "o3",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "roller-coaster-b-3",
+      "title": "שאלה בשבילך",
+      "prompt": "ברכבת 8 קרונות, ובכל קרון 2 גורים. כמה גורים?",
+      "type": "input",
+      "acceptedAnswers": [
+        "16",
+        "שש עשרה",
+        "שישה עשר"
+      ]
+    },
+    {
+      "id": "roller-coaster-b-4",
+      "title": "שאלה בשבילך",
+      "prompt": "ברכבת 25 נוסעים. בתחנה ירדו 13 ועלו 4. כמה נוסעים עכשיו?",
+      "type": "input",
+      "acceptedAnswers": [
+        "16",
+        "שש עשרה",
+        "שישה עשר"
+      ]
+    },
+    {
+      "id": "coaster-track",
+      "type": "order",
+      "tag": "סידור בסדר",
+      "title": "להרכיב את המסילה",
+      "prompt": "הניחו את חמשת קטעי המסילה בסדר הנכון.",
+      "display": {
+        "theme": "track",
+        "showJournal": true
+      },
+      "items": [
+        {
+          "id": "tunnel",
+          "text": "מנהרה",
+          "icon": "🚇"
+        },
+        {
+          "id": "loop",
+          "text": "לולאה",
+          "icon": "➰"
+        },
+        {
+          "id": "climb",
+          "text": "עלייה",
+          "icon": "⬆️"
+        },
+        {
+          "id": "descent",
+          "text": "ירידה",
+          "icon": "⬇️"
+        },
+        {
+          "id": "bridge",
+          "text": "גשר",
+          "icon": "🌉"
+        }
+      ],
+      "correctOrder": [
+        "climb",
+        "bridge",
+        "loop",
+        "descent",
+        "tunnel"
+      ],
+      "clues": [
+        "[tunnel] נמצאת במקום שמספרו הוא **סכום הספרות** של המספר בפנס הכבוי הראשון שגיליתם.",
+        "[descent] באה מיד אחרי ה{c}.",
+        "[bridge] אינו צמוד ל[tunnel].",
+        "[bridge] אינו ראשון.",
+        "[climb] באה לפני ה[loop]."
+      ],
+      "pieces": {
+        "c": {
+          "label": "ג",
+          "piece": {
+            "type": "word",
+            "value": "לולאה"
+          }
+        }
+      },
+      "journal": "הרכבת יצאה לדרך · ספרת הקוד: 4",
+      "hints": [
+        "התחילו מהמנהרה: חברו את הספרות של 14.",
+        "המנהרה חמישית, והגשר לא ראשון ולא רביעי.",
+        "הלולאה שלישית.",
+        "הגשר שני."
+      ]
+    },
+    {
+      "id": "roller-coaster-c-1",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה חלק של המסילה עגול?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🌉 גשר"
+        },
+        {
+          "id": "o2",
+          "text": "➰ לולאה"
+        },
+        {
+          "id": "o3",
+          "text": "🚇 מנהרה"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "roller-coaster-c-2",
+      "title": "שאלה בשבילך",
+      "prompt": "באיזה חלק של הרכבת נוסעים עם הראש למטה?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "לולאה"
+        },
+        {
+          "id": "o2",
+          "text": "גשר"
+        },
+        {
+          "id": "o3",
+          "text": "מנהרה"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "roller-coaster-c-3",
+      "title": "שאלה בשבילך",
+      "prompt": "עיגול שהרכבת עושה באוויר: 5 אותיות, מתחיל ב-ל.",
+      "type": "input",
+      "acceptedAnswers": [
+        "לולאה",
+        "הלולאה"
+      ]
+    },
+    {
+      "id": "roller-coaster-c-4",
+      "title": "שאלה בשבילך",
+      "prompt": "אני עיגול במסילה, וגם עושים אותי כשקושרים שרוכים. האות ל מופיעה בי פעמיים.",
+      "type": "input",
+      "acceptedAnswers": [
+        "לולאה",
+        "הלולאה"
+      ]
+    },
+    {
+      "id": "wheel-lamp",
+      "type": "multiple-choice",
+      "tag": "חידת תמונה",
+      "title": "איזו נורה מפעילה את הגלגל?",
+      "prompt": "לחצו על הנורה הנכונה בלוח ההפעלה.",
+      "display": {
+        "theme": "ring"
+      },
+      "options": [
+        {
+          "id": "1",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "icon": "♥"
+        },
+        {
+          "id": "2",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "icon": "♥"
+        },
+        {
+          "id": "3",
+          "text": "אדום",
+          "colour": "#e5484d",
+          "icon": "★"
+        },
+        {
+          "id": "4",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "icon": "☀"
+        },
+        {
+          "id": "5",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "icon": "☾"
+        },
+        {
+          "id": "6",
+          "text": "צהוב",
+          "colour": "#facc15",
+          "icon": "★"
+        },
+        {
+          "id": "7",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "icon": "★"
+        },
+        {
+          "id": "8",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "icon": "☾"
+        }
+      ],
+      "correctOptionId": "6",
+      "clues": [
+        "על הנורה הנכונה יש ★.",
+        "הנורה שנמצאת ממש מולה היא בצבע {a}.",
+        "לפחות על אחת משתי הנורות השכנות לה יש ☾."
+      ],
+      "pieces": {
+        "a": {
+          "label": "א",
+          "piece": {
+            "type": "colour",
+            "value": "ירוק"
+          }
+        }
+      },
+      "journal": "נורת ההפעלה: 6",
+      "hints": [
+        "סמנו קודם את כל הנורות עם כוכב.",
+        "בדקו איזה צבע נמצא מול כל כוכב.",
+        "נשארות נורות 3 ו-6.",
+        "רק לאחת מהן יש שכנה עם ירח: בדקו את השכנות של 6."
+      ]
+    },
+    {
+      "id": "ferris-wheel-a-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על הנורה בצבע של עלה 🍃",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🔴"
+        },
+        {
+          "id": "o2",
+          "text": "🟢"
+        },
+        {
+          "id": "o3",
+          "text": "🔵"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "ferris-wheel-a-2",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע יש למלפפון?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🟢"
+        },
+        {
+          "id": "o2",
+          "text": "🟣"
+        },
+        {
+          "id": "o3",
+          "text": "🔴"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "ferris-wheel-a-3",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע מקבלים כשמערבבים צהוב וכחול?",
+      "type": "input",
+      "acceptedAnswers": [
+        "ירוק",
+        "ירוקה"
+      ]
+    },
+    {
+      "id": "ferris-wheel-a-4",
+      "title": "שאלה בשבילך",
+      "prompt": "לעלים יש חומר בשם כלורופיל. איזה צבע הוא נותן להם?",
+      "type": "input",
+      "acceptedAnswers": [
+        "ירוק",
+        "ירוקה"
+      ]
+    },
+    {
+      "id": "wheel-dial",
+      "type": "multiple-choice",
+      "tag": "חשבון ומחזוריות",
+      "title": "לסובב את חוגת ההפעלה",
+      "prompt": "על איזו נורה תעצור החוגה? לחצו עליה.",
+      "display": {
+        "theme": "ring",
+        "pointer": "1",
+        "showJournal": true
+      },
+      "options": [
+        {
+          "id": "1",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "icon": "♥"
+        },
+        {
+          "id": "2",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "icon": "♥"
+        },
+        {
+          "id": "3",
+          "text": "אדום",
+          "colour": "#e5484d",
+          "icon": "★"
+        },
+        {
+          "id": "4",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "icon": "☀"
+        },
+        {
+          "id": "5",
+          "text": "כחול",
+          "colour": "#3b82f6",
+          "icon": "☾"
+        },
+        {
+          "id": "6",
+          "text": "צהוב",
+          "colour": "#facc15",
+          "icon": "★"
+        },
+        {
+          "id": "7",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "icon": "★"
+        },
+        {
+          "id": "8",
+          "text": "ירוק",
+          "colour": "#30a46c",
+          "icon": "☾"
+        }
+      ],
+      "correctOptionId": "8",
+      "clues": [
+        "החוגה מצביעה על נורה 1. כל צעד מעביר אותה לנורה הבאה, ואחרי 8 היא חוזרת ל-1.",
+        "מספר הצעדים: **מספר הנורה מהשלב הקודם**, כפול {b}, ועוד {c}."
+      ],
+      "pieces": {
+        "b": {
+          "label": "ב",
+          "piece": {
+            "type": "digit",
+            "value": "7"
+          }
+        },
+        "c": {
+          "label": "ג",
+          "piece": {
+            "type": "digit",
+            "value": "5"
+          }
+        }
+      },
+      "journal": "החוגה עצרה על נורה 8 · הגלגל נדלק · ספרת הקוד: 9",
+      "hints": [
+        "אחרי 8 צעדים החוגה חוזרת לאותו מקום.",
+        "צריך 47 צעדים.",
+        "40 צעדים הם 5 סיבובים מלאים.",
+        "נשארו 7 צעדים. ספרו, והתחילו בנורה 1."
+      ]
+    },
+    {
+      "id": "ferris-wheel-b-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על אותו מספר: **7**",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "7"
+        },
+        {
+          "id": "o2",
+          "text": "1"
+        },
+        {
+          "id": "o3",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "ferris-wheel-b-2",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה ימים יש בשבוע?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "5"
+        },
+        {
+          "id": "o2",
+          "text": "10"
+        },
+        {
+          "id": "o3",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "o3"
+    },
+    {
+      "id": "ferris-wheel-b-3",
+      "title": "שאלה בשבילך",
+      "prompt": "בלוח 10 נורות, ו-3 מהן דולקות. כמה כבויות?",
+      "type": "input",
+      "acceptedAnswers": [
+        "7",
+        "שבע",
+        "שבעה"
+      ]
+    },
+    {
+      "id": "ferris-wheel-b-4",
+      "title": "שאלה בשבילך",
+      "prompt": "בלוח 49 נורות, 7 בכל שורה. כמה שורות יש?",
+      "type": "input",
+      "acceptedAnswers": [
+        "7",
+        "שבע",
+        "שבעה"
+      ]
+    },
+    {
+      "id": "ferris-wheel-c-1",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה אצבעות יש ביד אחת? ✋",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2"
+        },
+        {
+          "id": "o2",
+          "text": "5"
+        },
+        {
+          "id": "o3",
+          "text": "9"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "ferris-wheel-c-2",
+      "title": "שאלה בשבילך",
+      "prompt": "בלוח 3 נורות אדומות ו-2 כחולות. כמה ביחד?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "5"
+        },
+        {
+          "id": "o2",
+          "text": "4"
+        },
+        {
+          "id": "o3",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "ferris-wheel-c-3",
+      "title": "שאלה בשבילך",
+      "prompt": "סיבוב בגלגל נמשך 2 דקות. כמה סיבובים יש ב-10 דקות?",
+      "type": "input",
+      "acceptedAnswers": [
+        "5",
+        "חמש",
+        "חמישה"
+      ]
+    },
+    {
+      "id": "ferris-wheel-c-4",
+      "title": "שאלה בשבילך",
+      "prompt": "כרטיס לגלגל עולה 9 מטבעות. כמה כרטיסים קונים ב-45 מטבעות?",
+      "type": "input",
+      "acceptedAnswers": [
+        "5",
+        "חמש",
+        "חמישה"
+      ]
+    },
+    {
+      "id": "room-door",
+      "type": "dials",
+      "tag": "קוד",
+      "title": "קוד הדלת",
+      "prompt": "\"הדרך שעברתם היא המפתח.\" כוונו את ארבע הספרות.",
+      "display": {
+        "theme": "lock",
+        "showJournal": true
+      },
+      "dials": [
+        {
+          "id": "d1",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "id": "d2",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "id": "d3",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "id": "d4",
+          "min": 0,
+          "max": 9
+        }
+      ],
+      "correctValues": [
+        7,
+        2,
+        4,
+        9
+      ],
+      "journal": "הדלת הסודית נפתחה",
+      "hints": [
+        "בכל מתקן קיבלתם ספרה.",
+        "הסדר חשוב.",
+        "סדרו לפי סדר הביקור במתקנים.",
+        "הספרה הראשונה 7 והאחרונה 9."
+      ]
+    },
+    {
+      "id": "room-password",
+      "type": "input",
+      "tag": "החידה הגדולה",
+      "title": "מילת הסוד",
+      "prompt": "פתק מהשומר הוותיק: \"כדי שהמתקנים יחזרו לפעול בלי חידות, אמרו את מילת הסוד. המספרים יודעים לדבר.\"",
+      "display": {
+        "letters": 4,
+        "showJournal": true
+      },
+      "clues": [
+        "מספר הסוס של {a}.",
+        "הנקודות של המנורה ה{b} ועוד הנקודות של המנורה הכחולה.",
+        "ספרת היחידות של המספר האחרון בשורת הפנסים.",
+        "מספר הנורה שעליה עצרה החוגה, חלקי {c}."
+      ],
+      "acceptedAnswers": [
+        "ביחד"
+      ],
+      "pieces": {
+        "a": {
+          "label": "א",
+          "piece": {
+            "type": "word",
+            "value": "תותי"
+          }
+        },
+        "b": {
+          "label": "ב",
+          "piece": {
+            "type": "colour",
+            "value": "אדומה"
+          }
+        },
+        "c": {
+          "label": "ג",
+          "piece": {
+            "type": "digit",
+            "value": "2"
+          }
+        }
+      },
+      "journal": "מילת הסוד: ביחד",
+      "hints": [
+        "קודם מצאו את ארבעת המספרים.",
+        "כל מספר מסתיר אות.",
+        "מספר = מקום האות באלף-בית.",
+        "האות הראשונה ב והשנייה י."
+      ]
+    },
+    {
+      "id": "control-room-a-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לאיזה גור קוראים כמו הפרי הזה? 🍓",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "אגוזי"
+        },
+        {
+          "id": "o2",
+          "text": "תותי"
+        },
+        {
+          "id": "o3",
+          "text": "דבשי"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "control-room-a-2",
+      "title": "שאלה בשבילך",
+      "prompt": "לאיזה גור קוראים כמו פרי אדום וקטן עם נקודות?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "תותי"
+        },
+        {
+          "id": "o2",
+          "text": "שוקו"
+        },
+        {
+          "id": "o3",
+          "text": "שקדי"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "control-room-a-3",
+      "title": "שאלה בשבילך",
+      "prompt": "שם של גור: 4 אותיות, מתחיל ב-ת.",
+      "type": "input",
+      "acceptedAnswers": [
+        "תותי"
+      ]
+    },
+    {
+      "id": "control-room-a-4",
+      "title": "שאלה בשבילך",
+      "prompt": "בשם של איזה גור מופיעה פעמיים האות האחרונה באלף-בית?",
+      "type": "input",
+      "acceptedAnswers": [
+        "תותי"
+      ]
+    },
+    {
+      "id": "control-room-b-1",
+      "title": "שאלה בשבילך",
+      "prompt": "לחצו על הכפתור בצבע של לב ❤️",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🔵"
+        },
+        {
+          "id": "o2",
+          "text": "🟢"
+        },
+        {
+          "id": "o3",
+          "text": "🔴"
+        }
+      ],
+      "correctOptionId": "o3"
+    },
+    {
+      "id": "control-room-b-2",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע יש לעגבנייה בשלה?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "🔴"
+        },
+        {
+          "id": "o2",
+          "text": "🟡"
+        },
+        {
+          "id": "o3",
+          "text": "🔵"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "control-room-b-3",
+      "title": "שאלה בשבילך",
+      "prompt": "איזה צבע יש לתמרור \"עצור\"?",
+      "type": "input",
+      "acceptedAnswers": [
+        "אדומה",
+        "אדום"
+      ]
+    },
+    {
+      "id": "control-room-b-4",
+      "title": "שאלה בשבילך",
+      "prompt": "אני צבע. אם מוחקים ממני את האות ו, נשאר שמו של האדם הראשון. איזה צבע אני?",
+      "type": "input",
+      "acceptedAnswers": [
+        "אדומה",
+        "אדום"
+      ]
+    },
+    {
+      "id": "control-room-c-1",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה עיניים יש לדוב? 🐻",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "1"
+        },
+        {
+          "id": "o2",
+          "text": "2"
+        },
+        {
+          "id": "o3",
+          "text": "5"
+        }
+      ],
+      "correctOptionId": "o2"
+    },
+    {
+      "id": "control-room-c-2",
+      "title": "שאלה בשבילך",
+      "prompt": "היו 4 מפתחות ו-2 אבדו. כמה נשארו?",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "id": "o1",
+          "text": "2"
+        },
+        {
+          "id": "o2",
+          "text": "3"
+        },
+        {
+          "id": "o3",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "o1"
+    },
+    {
+      "id": "control-room-c-3",
+      "title": "שאלה בשבילך",
+      "prompt": "פלוד חילק 8 עוגיות ל-4 גורים, שווה בשווה. כמה קיבל כל גור?",
+      "type": "input",
+      "acceptedAnswers": [
+        "2",
+        "שתיים",
+        "שניים",
+        "שתי",
+        "שני"
+      ]
+    },
+    {
+      "id": "control-room-c-4",
+      "title": "שאלה בשבילך",
+      "prompt": "כמה זה 36 לחלק ל-18?",
+      "type": "input",
+      "acceptedAnswers": [
+        "2",
+        "שתיים",
+        "שניים",
+        "שתי",
+        "שני"
+      ]
     }
   ]
 }

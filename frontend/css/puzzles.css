@@ -1,0 +1,730 @@
+/* The puzzle card and the boards of every puzzle type. */
+
+.puzzle-card {
+  inset-block: 4.2rem 0.9rem;
+  inset-inline-end: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(40rem, 52vw);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.badge {
+  padding-inline: 0.7rem;
+  border-radius: 999px;
+  background: var(--glass-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge.tag {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.play button.peek {
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.card-body {
+  overflow: auto;
+  padding: 0.4rem 1rem 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 209 102 / 45%) transparent;
+}
+
+/* "Peek": the card shrinks to its header so the whole ride is visible. */
+.puzzle-card.peeking {
+  inset-block-end: auto;
+  inline-size: auto;
+  padding-block-end: 0.6rem;
+}
+
+.puzzle-card.peeking .card-body,
+.puzzle-card.peeking .badges {
+  display: none;
+}
+
+.title {
+  margin-block: 0.2rem;
+  color: var(--gold);
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+
+.prompt {
+  margin-block: 0.2rem 0.6rem;
+  font-size: 1.05rem;
+}
+
+.clues {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.4rem 0.6rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: clue;
+}
+
+.clues li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding-block: 0.15rem;
+  padding-inline: 0.6rem;
+  border-radius: 0.7rem;
+  background: var(--glass-soft);
+  counter-increment: clue;
+}
+
+.clues li::before {
+  content: counter(clue);
+  flex: none;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #2a1205;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+}
+
+.thing {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.dot {
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  margin-inline-end: 0.25em;
+  border-radius: 50%;
+  background: var(--colour);
+  box-shadow: 0 0 0.5em var(--colour);
+}
+
+/* ---- locked pieces --------------------------------------------------------- */
+
+.lock {
+  display: inline-block;
+  min-inline-size: 2.4em;
+  margin-inline: 0.1em;
+  padding-inline: 0.45em;
+  border: 2px dashed var(--gold);
+  border-radius: 0.5em;
+  background: rgb(255 209 102 / 14%);
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.lock[data-open='true'] {
+  border-style: solid;
+  background: var(--gold);
+  color: var(--night);
+}
+
+.lock.target {
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+.lock.just-opened {
+  animation: unlock 0.9s ease-out;
+}
+
+@keyframes glow {
+  50% { box-shadow: 0 0 1rem 0.2rem var(--gold); }
+}
+
+@keyframes unlock {
+  0% { scale: 2.2; rotate: -12deg; }
+  60% { scale: 0.9; }
+}
+
+/* ---- child turn ------------------------------------------------------------ */
+
+.play .child-call {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block: 0.3rem 0.8rem;
+  padding: 0.7rem 1rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(120deg, #8e4ec6, #e0457b 55%, var(--coral));
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.child-call p {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.child-star {
+  font-size: 2rem;
+  line-height: 1;
+  animation: bounce 1.1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  50% { translate: 0 -0.35rem; scale: 1.15; }
+}
+
+.child-prompt {
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.preview {
+  margin-block-start: 1.2rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px dashed var(--edge);
+  font-size: 0.9rem;
+}
+
+.preview h3 {
+  margin: 0;
+  color: var(--gold);
+}
+
+/* ---- boards ---------------------------------------------------------------- */
+
+.board.shake {
+  animation: shake 0.45s;
+}
+
+@keyframes shake {
+  20%, 60% { translate: -0.6rem 0; }
+  40%, 80% { translate: 0.6rem 0; }
+}
+
+.board-help {
+  margin-block: 0.15rem 0.35rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.feedback {
+  margin-block: 0.4rem;
+  color: var(--gold);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* choices */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.8rem;
+}
+
+.play button.choice {
+  min-block-size: 5.5rem;
+  padding: 0.6rem;
+  border: 3px solid var(--colour, var(--edge));
+  border-radius: 1.2rem;
+  background: var(--glass-soft);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.play button.choice:hover {
+  transform: scale(1.05);
+  background: rgb(255 209 102 / 22%);
+}
+
+.child-turn button.choice {
+  font-size: 2.4rem;
+}
+
+/* wheel of lamps */
+.ring {
+  position: relative;
+  inline-size: min(22rem, 100%, 44vh);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, var(--edge) 39%, transparent 40%);
+  direction: ltr;
+}
+
+.play button.ring-lamp {
+  position: absolute;
+  inset-block-start: var(--y);
+  left: var(--x);
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  inline-size: 22%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0 4%, var(--colour) 45%);
+  box-shadow: 0 0 1.2rem var(--colour);
+  color: #14102f;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: scale 0.15s;
+}
+
+.play button.ring-lamp:hover {
+  scale: 1.12;
+}
+
+.ring-number {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ring-lamp .option-icon {
+  font-size: 1.5rem;
+}
+
+.ring-lamp .option-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ring-hub {
+  position: absolute;
+  inset: 42%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff2c2, #d99a1e);
+  box-shadow: 0 0 1.5rem var(--gold);
+}
+
+.ring-needle {
+  position: absolute;
+  inset-block-start: calc(50% - 0.25rem);
+  left: 50%;
+  inline-size: 26%;
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: var(--gold);
+  transform-origin: 0 50%;
+  rotate: var(--angle);
+}
+
+.ring-needle::after {
+  content: '';
+  position: absolute;
+  right: -0.4rem;
+  inset-block-start: -0.35rem;
+  border-block: 0.6rem solid transparent;
+  border-left: 0.9rem solid var(--gold);
+}
+
+/* ordering */
+.places {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem;
+  padding: 0.3rem 0.2rem;
+  border: 2px dashed var(--edge);
+  border-radius: 1rem;
+  background: var(--glass-soft);
+}
+
+.place[data-filled='true'] {
+  border-style: solid;
+}
+
+.place-number {
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  font-weight: 700;
+  line-height: 1.7rem;
+  text-align: center;
+}
+
+.place-picture {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.place[data-filled='false']::after {
+  content: '';
+  inline-size: 85%;
+  block-size: 3.4rem;
+}
+
+.theme-track .place {
+  border-block-end: 0.5rem double #b08d57;
+}
+
+.theme-levers .place {
+  background: linear-gradient(transparent 45%, rgb(0 0 0 / 35%));
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 3.4rem;
+  margin-block-start: 0.4rem;
+}
+
+.play button.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 4.6rem;
+  block-size: 3.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 3px solid var(--colour, var(--gold));
+  border-radius: 0.9rem;
+  background: var(--cream);
+  color: #1d1740;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: grab;
+  animation: arrive 0.25s ease-out;
+}
+
+.place button.item {
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding-inline: 0.1rem;
+}
+
+.item-icon {
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+.theme-levers button.item,
+.item:not(:has(.item-icon))::before {
+  background-image: linear-gradient(var(--colour, transparent), var(--colour, transparent));
+}
+
+.item:not(:has(.item-icon))::before {
+  content: '';
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: 50%;
+}
+
+.play .theme-levers button.item {
+  background-image: none;
+}
+
+/* dials */
+.dials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-block-end: 0.9rem;
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.dial-name {
+  font-weight: 700;
+}
+
+.play .dial-value {
+  inline-size: 4.2rem;
+  block-size: 4.2rem;
+  padding: 0;
+  border: 4px solid rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff, var(--colour, #fff2c2) 55%);
+  box-shadow: 0 0 1.3rem var(--colour, var(--gold));
+  color: #14102f;
+  font: inherit;
+  font-size: 1.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dial-value::placeholder {
+  color: #14102f;
+  opacity: 0.55;
+}
+
+.play button.step {
+  inline-size: 2.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.6rem;
+  background: var(--glass-soft);
+  color: var(--gold);
+  cursor: pointer;
+}
+
+/* lanterns along the track */
+.theme-lanterns {
+  gap: 0.35rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 0.5rem double #b08d57;
+}
+
+.play .theme-lanterns .dial-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3.4rem;
+  block-size: 4.3rem;
+  border-radius: 45% 45% 30% 30%;
+}
+
+.play .theme-lanterns .dial.open .dial-value {
+  background: #4a4670;
+  box-shadow: none;
+  color: var(--cream);
+}
+
+.theme-lanterns .dial-value.fixed .lock {
+  min-inline-size: 0;
+  padding-inline: 0.1em;
+  font-size: 0.9rem;
+}
+
+.theme-lanterns .dial-value.fixed .lock[data-open='true'] {
+  border: 0;
+  background: transparent;
+  font-size: 1.7rem;
+}
+
+.theme-lanterns button.step {
+  inline-size: 3.4rem;
+}
+
+/* combination lock */
+.play .theme-lock .dial-value {
+  inline-size: 4rem;
+  block-size: 5.2rem;
+  border-color: var(--gold);
+  border-radius: 0.8rem;
+  background: linear-gradient(#cfc9e8, #fff 45%, #fff 55%, #cfc9e8);
+  font-size: 2.6rem;
+}
+
+.theme-lock button.step {
+  inline-size: 4rem;
+}
+
+/* typed answers */
+.answer-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.play .answer-input {
+  flex: 1 1 12rem;
+  padding: 0.5rem 1rem;
+  border: 3px solid var(--gold);
+  border-radius: 999px;
+  background: var(--cream);
+  color: #1d1740;
+  font: inherit;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.cipher {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-block-end: 0.7rem;
+}
+
+.cipher-word,
+.letter-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.letter-boxes {
+  margin-block-end: 0.7rem;
+}
+
+.tile {
+  display: inline-block;
+  min-inline-size: 2.6rem;
+  block-size: 3.2rem;
+  border-radius: 0.6rem;
+  background: var(--cream);
+  box-shadow: 0 0.25rem 0 #b08d57;
+  color: #1d1740;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 3.2rem;
+  text-align: center;
+}
+
+.tile.empty {
+  border: 2px dashed var(--gold);
+  background: var(--glass-soft);
+  box-shadow: none;
+}
+
+.alphabet {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 0.2rem;
+  margin-block: 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+
+.alphabet li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 0.4rem;
+  background: var(--glass-soft);
+  line-height: 1.2;
+}
+
+.alphabet small {
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+/* ---- hints and journey log -------------------------------------------------- */
+
+.hint {
+  margin-block: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  border-inline-start: 0.3rem solid var(--gold);
+  border-radius: 0.6rem;
+  background: rgb(255 209 102 / 18%);
+  animation: arrive 0.4s ease-out;
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.play .head-actions button.hint-button {
+  padding-block: 0.1rem;
+  padding-inline: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.puzzle-card.peeking .hint-button {
+  display: none;
+}
+
+.journal {
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.8rem;
+  background: var(--glass-soft);
+  font-size: 0.9rem;
+}
+
+.journal summary {
+  color: var(--gold);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.journal ul {
+  margin-block: 0.4rem 0;
+  padding-inline-start: 1.2rem;
+}
+
+/* ---- narrow or tall screens ------------------------------------------------- */
+
+@media (orientation: portrait), (max-width: 700px) {
+  .puzzle-card {
+    inset-block-start: 34%;
+    inset-inline: 0.5rem;
+    inline-size: auto;
+  }
+
+  .puzzle-card.peeking {
+    inset-block-start: auto;
+    inset-block-end: 0.5rem;
+  }
+
+  .places {
+    grid-auto-flow: row;
+  }
+
+  .place {
+    flex-direction: row;
+  }
+
+  .place button.item {
+    inline-size: auto;
+    min-inline-size: 6rem;
+  }
+
+  .place[data-filled='false']::after {
+    inline-size: 6rem;
+  }
+
+  .alphabet {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}

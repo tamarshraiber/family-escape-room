@@ -6,12 +6,15 @@
  *
  * Flow:  lobby -> intro -> [ arrival -> puzzle (one or more) -> departure ] per stop -> ending -> finished
  *
+ * A puzzle may have locked pieces: before the group can answer it, a drawn child
+ * answers one question per piece (the puzzle phase stays the same meanwhile).
  * Scenes (intro, arrival, departure, ending) are cinematic and skippable, so the
  * client just calls advance() when they end or are skipped. Puzzles move on only
  * by a correct answer. Correct answers never leave this module.
  */
 
 import { puzzleRegistry } from '../puzzles/registry.js';
+import { pickVariantIndex } from './childKeys.js';
 import { createChildScheduler } from './childScheduler.js';
 import { createCountdown } from './countdown.js';
 import { createHintPolicy } from './hintPolicy.js';
@@ -32,6 +35,7 @@ export const PHASES = Object.freeze({
  * @typedef {object} PlanPuzzle
  * @property {any} question     A question from the bank (with its answers: server only).
  * @property {boolean} [childTurn] If true, a child is drawn for this puzzle ("<Name>, the team needs you!"). With no children in the game it is played as a normal group puzzle.
+ * @property {{ pieceId: string, variants: any[] }[]} [keys] Locked pieces in the order they are opened; each variant is the question for one age group, youngest first. With no children they are open from the start.
  */
 
 /**
@@ -44,10 +48,10 @@ export const PHASES = Object.freeze({
  * @param {object} options
  * @param {string} options.id
  * @param {PlanStop[]} options.stops          In play order; the control room is the last one.
- * @param {import('./playerStats.js').Player[]} options.players
+ * @param {(import('./playerStats.js').Player & { age?: number, level?: 'easy' | 'medium' | 'hard' })[]} options.players
  * @param {import('./hintPolicy.js').HintPolicy} options.hintPolicy  Chosen by the admin.
  * @param {number} options.durationSeconds   Length of the game (the riders' wait).
- * @param {{ turns: any, scoring: any, hints: any }} options.config
+ * @param {{ turns: any, scoring: any, hints: any, childKeys: import('./childKeys.js').ChildKeySettings }} options.config
  * @param {ReturnType<import('../puzzles/registry.js').createRegistry>} [options.registry]
  * @param {() => number} [options.random]    For the child draw; a parameter so tests fix it.
  * @param {() => number} [options.now]       Milliseconds; a parameter so tests control time.
@@ -77,6 +81,12 @@ export function createGameSession({
   let puzzleIndex = 0;
   /** @type {string | null} */
   let currentChildId = null;
+  /** How many of the current puzzle's locked pieces are open. */
+  let openedKeys = 0;
+  /** The child's question now on screen, or null while the group's own puzzle is on screen. */
+  let keyQuestion = null;
+  /** @type {string[]} Notes of the solved puzzles, for the journey log. */
+  const journal = [];
   /** @type {{ hintNumber: number, text: string }[]} */
   let shownHints = [];
   /** @type {number | null} Frozen when the game finishes so the report never changes afterwards. */
@@ -86,6 +96,10 @@ export function createGameSession({
 
   const currentStop = () => stops[stopIndex];
   const currentPuzzle = () => currentStop().puzzles[puzzleIndex];
+
+  const currentKeys = () => currentPuzzle().keys ?? [];
+  /** What an answer or a hint refers to right now. */
+  const activeQuestion = () => keyQuestion ?? currentPuzzle().question;
 
   /** Tells every listener (a socket layer, a test) what just happened. */
   function emit(event) {
@@ -102,17 +116,29 @@ export function createGameSession({
     if (phase !== expected) throw new Error(`Cannot ${action} while the game is in "${phase}"`);
   }
 
-  /** Puts the current puzzle on screen: reveals nothing, draws a child if this puzzle needs one. */
+  /** Puts the current puzzle on screen, starting with its first locked piece if there is one. */
   function beginPuzzle() {
-    const { question, childTurn } = currentPuzzle();
+    // A game may have no children at all; then every piece is already open.
+    openedKeys = scheduler ? 0 : currentKeys().length;
+    presentStep();
+  }
+
+  /** Shows the next thing to solve: a child's question for a locked piece, or the group's puzzle. */
+  function presentStep() {
+    const { childTurn } = currentPuzzle();
+    const key = currentKeys()[openedKeys];
     shownHints = [];
     currentChildId = null;
+    keyQuestion = null;
     // A game may have no children at all; then the puzzle is simply a group puzzle.
-    if (childTurn && scheduler) {
-      currentChildId = scheduler.next();
-      stats.recordTurn(currentChildId, question.id);
+    if (scheduler && (key || (childTurn && currentKeys().length === 0))) currentChildId = scheduler.next();
+    if (key) {
+      const child = players.find((player) => player.id === currentChildId);
+      keyQuestion = key.variants[pickVariantIndex(child, key.variants.length, config.childKeys)];
     }
-    hints.startPuzzle(question.id, question.hints ?? []);
+    const active = activeQuestion();
+    if (currentChildId) stats.recordTurn(currentChildId, active.id);
+    hints.startPuzzle(active.id, active.hints ?? []);
     enter(PHASES.PUZZLE);
   }
 
@@ -132,10 +158,20 @@ export function createGameSession({
   function chargeHint(result) {
     if (!result.granted) return result;
     const { hint } = result;
-    score.recordHint(hint.puzzleId, currentPuzzle().question.hintCosts);
+    score.recordHint(hint.puzzleId, activeQuestion().hintCosts);
     shownHints.push({ hintNumber: hint.hintNumber, text: hint.text });
     emit({ type: 'hint', hintNumber: hint.hintNumber });
     return result;
+  }
+
+  /** The puzzle's locked pieces: a value is included only once the piece is open. */
+  function publicLocks(question) {
+    const closed = new Set(currentKeys().slice(openedKeys).map((key) => key.pieceId));
+    return Object.entries(question.pieces ?? {}).map(([pieceId, { label, piece }]) => ({
+      id: pieceId,
+      label,
+      ...(closed.has(pieceId) ? {} : { value: piece.value }),
+    }));
   }
 
   return {
@@ -184,17 +220,24 @@ export function createGameSession({
      * The team answers the current puzzle. A wrong answer costs nothing.
      * Nobody is named: the unlock is credited to the child whose turn it is, and a
      * group puzzle belongs to the whole team (adults have no individual stats).
+     * Opening a locked piece earns no points of its own: the puzzle's bonus does.
      * @returns {{ correct: boolean }}
      */
     submitAnswer(answer) {
       requirePhase(PHASES.PUZZLE, 'answer');
-      const { question } = currentPuzzle();
+      const question = activeQuestion();
       const correct = registry.check(question, answer);
       emit({ type: 'answer', puzzleId: question.id, correct });
       if (!correct) return { correct };
 
-      score.recordPuzzleSolved(question.id);
       if (currentChildId) stats.recordUnlock(currentChildId, question.id);
+      if (keyQuestion) {
+        openedKeys += 1;
+        presentStep();
+        return { correct };
+      }
+      score.recordPuzzleSolved(question.id);
+      if (question.journal) journal.push(question.journal);
       puzzleIndex += 1;
       if (puzzleIndex < currentStop().puzzles.length) beginPuzzle();
       else enter(PHASES.DEPARTURE);
@@ -222,9 +265,18 @@ export function createGameSession({
         state.stopNumber = stopIndex + 1;
         state.stopCount = stops.length;
       }
+      if (phase !== PHASES.LOBBY) state.journal = [...journal];
       if (phase === PHASES.PUZZLE) {
         const { question } = currentPuzzle();
-        state.puzzle = registry.toPublic(question);
+        state.puzzle = { ...registry.toPublic(question), locks: publicLocks(question) };
+        if (keyQuestion) {
+          state.keyTurn = {
+            pieceId: currentKeys()[openedKeys].pieceId,
+            number: openedKeys + 1,
+            count: currentKeys().length,
+            question: registry.toPublic(keyQuestion),
+          };
+        }
         state.puzzleNumber = puzzleIndex + 1;
         state.puzzleCount = currentStop().puzzles.length;
         state.hints = shownHints.map((hint) => ({ ...hint }));
@@ -249,11 +301,21 @@ export function createGameSession({
 function validatePlan(stops, registry) {
   if (!Array.isArray(stops) || stops.length === 0) throw new Error('A game needs at least one stop');
   const puzzleIds = new Set();
+  const checkQuestion = (question) => {
+    if (!registry.has(question.type)) throw new Error(`Unknown puzzle type "${question.type}" in puzzle "${question.id}"`);
+    const problem = registry.problem(question);
+    if (problem) throw new Error(`Puzzle "${question.id}": ${problem}`);
+    if (puzzleIds.has(question.id)) throw new Error(`Puzzle id "${question.id}" is used twice in one game`);
+    puzzleIds.add(question.id);
+  };
   for (const stop of stops) {
-    for (const { question } of stop.puzzles) {
-      if (!registry.has(question.type)) throw new Error(`Unknown puzzle type "${question.type}" in puzzle "${question.id}"`);
-      if (puzzleIds.has(question.id)) throw new Error(`Puzzle id "${question.id}" is used twice in one game`);
-      puzzleIds.add(question.id);
+    for (const { question, keys = [] } of stop.puzzles) {
+      checkQuestion(question);
+      for (const { pieceId, variants } of keys) {
+        if (!Object.hasOwn(question.pieces ?? {}, pieceId)) throw new Error(`Puzzle "${question.id}" has no piece "${pieceId}"`);
+        if (variants.length === 0) throw new Error(`Puzzle "${question.id}", piece "${pieceId}" has no question`);
+        variants.forEach(checkQuestion);
+      }
     }
   }
 }

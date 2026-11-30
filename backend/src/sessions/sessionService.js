@@ -25,7 +25,7 @@ export class SetupError extends Error {}
 /**
  * @param {object} options
  * @param {Record<string, import('../games/loadGamePack.js').GamePack>} options.packs  Loaded games by id.
- * @param {{ turns: any, scoring: any, hints: any }} options.config
+ * @param {{ turns: any, scoring: any, hints: any, childKeys: any }} options.config
  * @param {ReturnType<typeof createSessionManager>} [options.manager]
  * @param {() => number} [options.random]
  * @param {() => number} [options.now]
@@ -34,6 +34,9 @@ export function createSessionService({ packs, config, manager = createSessionMan
   /** What the service remembers about each game besides the engine's own state.
    * @type {Map<string, { players: PublicPlayer[], pack: import('../games/loadGamePack.js').GamePack, language: string }>} */
   const metaBySession = new Map();
+
+  /** A scene's media as a list, whether the story gives one item or several. */
+  const mediaList = (scene) => [scene?.media ?? []].flat();
 
   /**
    * The story text for the current moment, in the game's language, so the screen
@@ -55,7 +58,14 @@ export function createSessionService({ packs, config, manager = createSessionMan
     else if (state.phase === PHASES.ENDING) scene = story.ending;
     else if (state.phase === PHASES.ARRIVAL) scene = stop.arrival;
     else if (state.phase === PHASES.DEPARTURE) scene = stop.departure;
-    if (scene) extra.scene = { text: text(scene.textKey), ...(scene.media ? { media: scene.media } : {}) };
+    if (scene) extra.scene = { text: text(scene.textKey), media: mediaList(scene) };
+    // A stalled ride is the first frame of its departure clip, so the screen has it behind the arrival and the puzzles.
+    // The lobby waits on the opening's first frame, and the summary stays on the ending.
+    let still;
+    if (state.phase === PHASES.LOBBY) still = mediaList(story.intro)[0];
+    else if (state.phase === PHASES.FINISHED) still = mediaList(story.ending).at(-1);
+    else if (stop && state.phase !== PHASES.DEPARTURE) still = mediaList(stop.arrival)[0] ?? mediaList(stop.departure)[0];
+    if (still) extra.backdrop = still;
     return extra;
   }
 
@@ -92,7 +102,10 @@ export function createSessionService({ packs, config, manager = createSessionMan
       const stops = buildPlan(pack, { language: setup.language, rides: length.rides });
       session = manager.create({
         stops,
-        players: players.map(({ id, role }) => ({ id, role })),
+        // The engine also needs a child's age and level, to pick their questions; screens need only names.
+        players: players.map(({ id, role }, i) => (
+          role === 'child' ? { id, role, age: setup.children[i].age, level: setup.children[i].level } : { id, role }
+        )),
         hintPolicy: setup.hintPolicy,
         durationSeconds: setup.minutes * SECONDS_PER_MINUTE,
         config,

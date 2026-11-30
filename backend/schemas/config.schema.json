@@ -5,7 +5,7 @@
   "description": "The settings in backend/config/default.json (after environment overrides).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["port", "corsOrigins", "mediaBaseUrl", "gamesDir", "localesDir", "defaultLanguage", "turns", "hints", "tickSeconds", "scoring"],
+  "required": ["port", "corsOrigins", "mediaBaseUrl", "mediaDir", "childKeys", "gamesDir", "localesDir", "defaultLanguage", "turns", "hints", "tickSeconds", "scoring"],
   "properties": {
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "corsOrigins": {
@@ -18,6 +18,23 @@
       "description": "Where media files are served from (a path or a CDN address).",
       "type": "string",
       "minLength": 1
+    },
+    "mediaDir": { "description": "Folder this server serves media from when mediaBaseUrl is a path.", "type": "string", "minLength": 1 },
+    "childKeys": {
+      "description": "Which version of a child-key question a child gets.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ageBands", "levelShift"],
+      "properties": {
+        "ageBands": { "description": "Oldest age of every age group except the last, in rising order.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "levelShift": {
+          "description": "How many age groups a child's level moves them.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["easy", "medium", "hard"],
+          "properties": { "easy": { "type": "integer" }, "medium": { "type": "integer" }, "hard": { "type": "integer" } }
+        }
+      }
     },
     "gamesDir": { "type": "string", "minLength": 1 },
     "localesDir": { "type": "string", "minLength": 1 },

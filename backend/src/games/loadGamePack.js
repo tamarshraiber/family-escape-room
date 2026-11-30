@@ -36,11 +36,20 @@ function checkPlan(gameId, plan, story, questions) {
     throw new Error(`Game "${gameId}": plan.json lists a stop twice`);
   }
   for (const [language, bank] of Object.entries(questions)) {
-    const known = new Set(bank.questions.map((question) => question.id));
+    const known = new Map(bank.questions.map((question) => [question.id, question]));
+    const requireQuestion = (questionId) => {
+      if (!known.has(questionId)) {
+        throw new Error(`Game "${gameId}": plan.json uses question "${questionId}" which is missing in language "${language}"`);
+      }
+    };
     for (const stop of plan.stops) {
-      for (const { questionId } of stop.puzzles) {
-        if (!known.has(questionId)) {
-          throw new Error(`Game "${gameId}": plan.json uses question "${questionId}" which is missing in language "${language}"`);
+      for (const { questionId, keys = [] } of stop.puzzles) {
+        requireQuestion(questionId);
+        for (const { pieceId, questionIds } of keys) {
+          questionIds.forEach(requireQuestion);
+          if (!Object.hasOwn(known.get(questionId).pieces ?? {}, pieceId)) {
+            throw new Error(`Game "${gameId}": question "${questionId}" has no piece "${pieceId}" in language "${language}"`);
+          }
         }
       }
     }

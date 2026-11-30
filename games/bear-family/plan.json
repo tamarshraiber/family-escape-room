@@ -1,7 +1,212 @@
 {
   "stops": [
-    { "id": "ride-1", "puzzles": [{ "questionId": "animal-sound" }, { "questionId": "add-numbers", "childTurn": true }] },
-    { "id": "ride-2", "puzzles": [{ "questionId": "count-wheels" }, { "questionId": "colour-of-sky", "childTurn": true }] },
-    { "id": "control-room", "puzzles": [{ "questionId": "secret-word" }] }
+    {
+      "id": "carousel",
+      "puzzles": [
+        {
+          "questionId": "carousel-seats",
+          "keys": [
+            {
+              "pieceId": "a",
+              "questionIds": [
+                "carousel-a-1",
+                "carousel-a-2",
+                "carousel-a-3",
+                "carousel-a-4"
+              ]
+            },
+            {
+              "pieceId": "c",
+              "questionIds": [
+                "carousel-c-1",
+                "carousel-c-2",
+                "carousel-c-3",
+                "carousel-c-4"
+              ]
+            }
+          ]
+        },
+        {
+          "questionId": "carousel-levers",
+          "keys": [
+            {
+              "pieceId": "b",
+              "questionIds": [
+                "carousel-b-1",
+                "carousel-b-2",
+                "carousel-b-3",
+                "carousel-b-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bumper-cars",
+      "puzzles": [
+        {
+          "questionId": "cars-lamps",
+          "keys": [
+            {
+              "pieceId": "a",
+              "questionIds": [
+                "bumper-cars-a-1",
+                "bumper-cars-a-2",
+                "bumper-cars-a-3",
+                "bumper-cars-a-4"
+              ]
+            },
+            {
+              "pieceId": "b",
+              "questionIds": [
+                "bumper-cars-b-1",
+                "bumper-cars-b-2",
+                "bumper-cars-b-3",
+                "bumper-cars-b-4"
+              ]
+            }
+          ]
+        },
+        {
+          "questionId": "cars-cipher",
+          "keys": [
+            {
+              "pieceId": "c",
+              "questionIds": [
+                "bumper-cars-c-1",
+                "bumper-cars-c-2",
+                "bumper-cars-c-3",
+                "bumper-cars-c-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roller-coaster",
+      "puzzles": [
+        {
+          "questionId": "coaster-lanterns",
+          "keys": [
+            {
+              "pieceId": "a",
+              "questionIds": [
+                "roller-coaster-a-1",
+                "roller-coaster-a-2",
+                "roller-coaster-a-3",
+                "roller-coaster-a-4"
+              ]
+            },
+            {
+              "pieceId": "b",
+              "questionIds": [
+                "roller-coaster-b-1",
+                "roller-coaster-b-2",
+                "roller-coaster-b-3",
+                "roller-coaster-b-4"
+              ]
+            }
+          ]
+        },
+        {
+          "questionId": "coaster-track",
+          "keys": [
+            {
+              "pieceId": "c",
+              "questionIds": [
+                "roller-coaster-c-1",
+                "roller-coaster-c-2",
+                "roller-coaster-c-3",
+                "roller-coaster-c-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferris-wheel",
+      "puzzles": [
+        {
+          "questionId": "wheel-lamp",
+          "keys": [
+            {
+              "pieceId": "a",
+              "questionIds": [
+                "ferris-wheel-a-1",
+                "ferris-wheel-a-2",
+                "ferris-wheel-a-3",
+                "ferris-wheel-a-4"
+              ]
+            }
+          ]
+        },
+        {
+          "questionId": "wheel-dial",
+          "keys": [
+            {
+              "pieceId": "b",
+              "questionIds": [
+                "ferris-wheel-b-1",
+                "ferris-wheel-b-2",
+                "ferris-wheel-b-3",
+                "ferris-wheel-b-4"
+              ]
+            },
+            {
+              "pieceId": "c",
+              "questionIds": [
+                "ferris-wheel-c-1",
+                "ferris-wheel-c-2",
+                "ferris-wheel-c-3",
+                "ferris-wheel-c-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "control-room",
+      "puzzles": [
+        {
+          "questionId": "room-door"
+        },
+        {
+          "questionId": "room-password",
+          "keys": [
+            {
+              "pieceId": "a",
+              "questionIds": [
+                "control-room-a-1",
+                "control-room-a-2",
+                "control-room-a-3",
+                "control-room-a-4"
+              ]
+            },
+            {
+              "pieceId": "b",
+              "questionIds": [
+                "control-room-b-1",
+                "control-room-b-2",
+                "control-room-b-3",
+                "control-room-b-4"
+              ]
+            },
+            {
+              "pieceId": "c",
+              "questionIds": [
+                "control-room-c-1",
+                "control-room-c-2",
+                "control-room-c-3",
+                "control-room-c-4"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

@@ -44,6 +44,13 @@ export function createApp({ config, locales, games, sessionService }) {
   app.use(corsFromConfig(config.corsOrigins));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
+  // The owner's clips and images, when this server is the one that holds them
+  // (a full address in mediaBaseUrl means they live elsewhere). A missing file
+  // or folder is simply "not found", and the screen shows a placeholder.
+  if (config.mediaBaseUrl.startsWith('/')) {
+    app.use(config.mediaBaseUrl, express.static(config.mediaDir, { index: false }));
+  }
+
   app.get(`${API_PREFIX}/health`, (req, res) => {
     res.json({ status: 'ok' });
   });

@@ -5,11 +5,15 @@
  * really changes, otherwise a half-typed answer would be wiped.
  */
 
+import { BACKEND_URL } from '../config.js';
 import { fetchApi } from './api.js';
 import { isMuted, setMuted } from './audio.js';
+import { createBackdrop } from './backdrop.js';
+import { button, element } from './dom.js';
 import { format, initI18n, t } from './i18n.js';
 import { renderLanguagePicker } from './languagePicker.js';
-import { renderPuzzle } from './puzzles/registry.js';
+import { mediaUrl } from './media.js';
+import { buildPuzzleCard } from './puzzleCard.js';
 import { playScene } from './scenePlayer.js';
 import { renderSummary } from './summary.js';
 import { connectSocket, EVENTS, send } from './socket.js';
@@ -19,35 +23,31 @@ const SCENE_PHASES = ['intro', 'arrival', 'departure', 'ending'];
 const SESSION_ID = new URLSearchParams(location.search).get('session');
 
 const stageElement = document.getElementById('stage');
+const backdropElement = document.getElementById('backdrop');
 const clockElement = document.getElementById('clock');
 const stopElement = document.getElementById('stop-info');
+const progressElement = document.getElementById('progress');
 const hintCounterElement = document.getElementById('hint-counter');
 const connectionElement = document.getElementById('connection');
 const muteButton = document.getElementById('mute-button');
+const fullscreenButton = document.getElementById('fullscreen-button');
 const pickerElement = document.getElementById('language-picker');
 
 let socket = null;
 let state = null;
-let mediaBaseUrl = '';
+let backdrop = null;
 /** What the main area currently shows; it is redrawn only when this changes. */
 let viewKey = '';
-let stopScene = () => {};
-/** The parts of the puzzle view that change while the puzzle stays on screen. */
-let hintsElement = null;
-let drawnHintCount = 0;
+/** The puzzle card on screen, whose hints change while it stays. */
+let card = null;
+/** The open pieces already shown, to animate only the new ones. */
+let seenPieces = new Set();
 
 /** A readable name for a player: children by name, adults by number. */
 function nameOf(playerId) {
   const player = state.players.find((candidate) => candidate.id === playerId);
   if (player?.name) return player.name;
   return format('play.adult', { n: playerId.split('-')[1] ?? playerId });
-}
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
 }
 
 // ---- top bar -------------------------------------------------------------
@@ -60,114 +60,91 @@ function formatClock(totalSeconds) {
 
 function updateTopBar() {
   const remaining = state.secondsRemaining;
-  if (remaining === undefined) {
-    clockElement.textContent = '';
-  } else {
+  clockElement.hidden = remaining === undefined;
+  if (remaining !== undefined) {
     const over = remaining < 0;
-    clockElement.textContent = `${t(over ? 'play.timeOver' : 'play.timeLeft')}: ${formatClock(remaining)}`;
+    clockElement.textContent = `⏳ ${t(over ? 'play.timeOver' : 'play.timeLeft')}: ${formatClock(remaining)}`;
     clockElement.dataset.over = String(over);
   }
   stopElement.textContent = state.stopTitle
     ? `${state.stopTitle} (${format('play.stop', { n: state.stopNumber, total: state.stopCount })})`
     : '';
+  stopElement.parentElement.hidden = !state.stopTitle;
+  progressElement.replaceChildren(...Array.from({ length: state.stopCount ?? 0 }, (_, i) => {
+    const dot = element('li');
+    if (i + 1 < state.stopNumber) dot.className = 'done';
+    if (i + 1 === state.stopNumber) dot.className = 'now';
+    return dot;
+  }));
   const { mode, maxHints } = state.hintPolicy;
-  hintCounterElement.textContent = mode === 'off' ? '' : format('play.hint.used', { used: state.hintsUsed, max: maxHints });
+  hintCounterElement.textContent = mode === 'off' ? '' : `💡 ${format('play.hint.used', { used: state.hintsUsed, max: maxHints })}`;
+  hintCounterElement.hidden = mode === 'off';
 }
 
-function updateMuteButton() {
-  muteButton.textContent = t(isMuted() ? 'play.unmute' : 'play.mute');
+function updateButtons() {
+  muteButton.textContent = isMuted() ? '🔇' : '🔊';
+  muteButton.setAttribute('aria-label', t(isMuted() ? 'play.unmute' : 'play.mute'));
+  muteButton.title = muteButton.getAttribute('aria-label');
   muteButton.setAttribute('aria-pressed', String(isMuted()));
+  fullscreenButton.setAttribute('aria-label', t('play.fullscreen'));
+  fullscreenButton.title = t('play.fullscreen');
 }
 
 // ---- the main area -------------------------------------------------------
 
 function drawMessage(key) {
-  stageElement.replaceChildren(element('p', 'form-error', t(key)));
+  stageElement.replaceChildren(element('div', 'panel scene-card', element('p', 'scene-text', t(key))));
 }
 
 function drawLobby() {
   const children = state.players.filter((player) => player.role === 'child');
   const adults = state.players.filter((player) => player.role === 'adult');
-  const list = element('ul', 'report');
-  list.append(element('li', '', format('play.adultsCount', { n: adults.length })));
-  if (children.length === 0) list.append(element('li', '', t('play.noChildren')));
-  for (const child of children) list.append(element('li', '', child.name));
-
-  const start = element('button', 'button', t('play.start'));
-  start.type = 'button';
-  start.addEventListener('click', async () => {
+  const chips = element('ul', 'players', [
+    element('li', '', `🧑 ${format('play.adultsCount', { n: adults.length })}`),
+    ...(children.length === 0 ? [element('li', '', t('play.noChildren'))] : children.map((child) => element('li', 'child', `⭐ ${child.name}`))),
+  ]);
+  const start = button('primary big', `🎡 ${t('play.start')}`, async () => {
     start.disabled = true;
     const result = await send(socket, EVENTS.START);
     if (!result.ok) start.disabled = false;
   });
-  stageElement.replaceChildren(element('h2', '', t('play.lobby.title')), list, start);
+  backdrop.showStill(state.backdrop);
+  stageElement.replaceChildren(element('div', 'panel lobby', [element('h1', '', t('play.lobby.title')), chips, start]));
 }
 
 function drawScene() {
-  stopScene = playScene(stageElement, state.scene, {
-    mediaBaseUrl,
+  playScene(stageElement, backdrop, {
+    phase: state.phase,
+    scene: state.scene,
+    still: state.backdrop,
     onDone: () => send(socket, EVENTS.ADVANCE),
   });
 }
 
-function drawPuzzle() {
-  const feedback = element('p', 'feedback');
-  feedback.setAttribute('aria-live', 'polite');
-
-  const intro = [];
-  if (state.childId) {
-    intro.push(element('p', 'child-call', format('play.childCall', { name: nameOf(state.childId) })));
-  }
-  intro.push(element('p', 'puzzle-meta', format('play.puzzle', { n: state.puzzleNumber, total: state.puzzleCount })));
-
-  const answerArea = element('div', 'answer-area');
-  async function submit(answer) {
-    feedback.textContent = '';
-    const result = await send(socket, EVENTS.ANSWER, { answer });
-    if (!result.ok) feedback.textContent = t('play.error.generic');
-    else if (!result.correct) feedback.textContent = t('play.answer.wrong');
-  }
-  const known = renderPuzzle(answerArea, state.puzzle, submit);
-  if (!known) answerArea.textContent = t('play.error.unknownPuzzle');
-
-  hintsElement = element('div', 'hints');
-  hintsElement.setAttribute('aria-live', 'polite');
-  const extras = [];
-  if (state.hintPolicy.mode === 'on-request') {
-    const hintButton = element('button', 'secondary', t('play.hint.button'));
-    hintButton.type = 'button';
-    hintButton.addEventListener('click', async () => {
-      const result = await send(socket, EVENTS.HINT);
-      if (!result.ok) feedback.textContent = t('play.error.generic');
-      else if (!result.granted) feedback.textContent = t(`hint.denied.${result.reason}`);
-      else feedback.textContent = '';
-    });
-    extras.push(hintButton);
-  }
-
-  stageElement.replaceChildren(
-    ...intro,
-    element('h2', 'prompt', state.puzzle.prompt),
-    answerArea,
-    feedback,
-    hintsElement,
-    ...extras,
-  );
-  drawnHintCount = -1;
-  updateHints();
+/** Which of the open pieces were not open on the previous screen. */
+function newlyOpened() {
+  const open = (state.puzzle.locks ?? []).filter((lock) => lock.value !== undefined);
+  const fresh = new Set(open.filter((lock) => !seenPieces.has(`${state.puzzle.id}:${lock.id}`)).map((lock) => lock.id));
+  for (const lock of open) seenPieces.add(`${state.puzzle.id}:${lock.id}`);
+  return fresh;
 }
 
-/** Hints can appear while the puzzle stays on screen, so only this list is redrawn. */
-function updateHints() {
-  if (!hintsElement || drawnHintCount === state.hints.length) return;
-  drawnHintCount = state.hints.length;
-  hintsElement.replaceChildren(
-    ...state.hints.map((hint) => element('p', 'hint', `${format('play.hint.number', { n: hint.hintNumber })} ${hint.text}`)),
-  );
+function drawPuzzle() {
+  backdrop.showStill(state.backdrop);
+  card = buildPuzzleCard(state, {
+    nameOf,
+    justOpened: newlyOpened(),
+    answer: (value) => send(socket, EVENTS.ANSWER, { answer: value }),
+    requestHint: () => send(socket, EVENTS.HINT),
+  });
+  stageElement.replaceChildren(card.element);
 }
 
 function drawFinished() {
-  renderSummary(stageElement, state.summary, nameOf);
+  backdrop.showStill(state.backdrop);
+  const panel = element('div', 'panel summary');
+  renderSummary(panel, state.summary, nameOf);
+  stageElement.replaceChildren(panel);
 }
 
 /** Draws the newest state. */
@@ -175,15 +152,13 @@ function render(newState) {
   state = newState;
   updateTopBar();
 
-  const key = [state.phase, state.stopId, state.puzzle?.id].join('|');
+  const key = [state.phase, state.stopId, state.puzzle?.id, state.keyTurn?.question.id].join('|');
   if (key === viewKey) {
-    updateHints();
+    card?.updateHints(state);
     return;
   }
   viewKey = key;
-  stopScene();
-  stopScene = () => {};
-  hintsElement = null;
+  card = null;
 
   if (state.phase === 'lobby') drawLobby();
   else if (SCENE_PHASES.includes(state.phase)) drawScene();
@@ -205,19 +180,24 @@ async function join() {
 try {
   if (!SESSION_ID) throw new Error('no session in the address');
   const { languages, current } = await initI18n();
-  mediaBaseUrl = (await fetchApi('/api/config')).mediaBaseUrl;
+  const { mediaBaseUrl } = await fetchApi('/api/config');
+  backdrop = createBackdrop(backdropElement, (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path));
   renderLanguagePicker(pickerElement, languages, current, () => {
     // Only the interface language changes; the story keeps the language chosen at setup.
-    updateMuteButton();
+    updateButtons();
     if (state) {
       viewKey = '';
       render(state);
     }
   });
-  updateMuteButton();
+  updateButtons();
   muteButton.addEventListener('click', () => {
     setMuted(!isMuted());
-    updateMuteButton();
+    updateButtons();
+  });
+  fullscreenButton.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
   });
 
   socket = await connectSocket();

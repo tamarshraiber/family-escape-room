@@ -6,19 +6,19 @@ Platform with a game-selection hub. Game #1: **"The Bear Family at the Amusement
 Online, cloud-hosted family escape room (Hebrew RTL + English) with a **game-selection hub**; more games will be added later. First mode: whole group vs. the computer on **one shared screen** (typically ~15 adults + 5 children, no fixed roles). Later modes: multiple computers (room code), then everyone vs. everyone.
 
 ## 2. Story (game #1)
-The Bear family spends a magical day at an old, magnificent amusement park. While queuing for an attraction, all lights go out, the rides stop and the music cuts off. Mom and Dad discover their little son **Plaude** has vanished. The blackout is no accident: strange signs, clues and riddles appear around the park. The players move through the park's rides, solve puzzles so people stuck on the stalled rides can get off, and gather clues to find Plaude. A **secret control room** runs all the rides.
+The Bear family (the father and three children) spends a magical day at an old, magnificent amusement park. Suddenly all lights go out, the rides stop and the music cuts off. The family discovers that little **Plaude**, the youngest, has vanished. The blackout is no accident: strange signs, clues and riddles appear around the park. The players move through the park's rides, solve puzzles so people stuck on the stalled rides can get off, and gather clues to find Plaude. A **secret control room** runs all the rides.
 **Backstory:** the park's rides once ran by solving puzzles (the founder's playful system). It was retired, and Plaude seems to have accidentally re-enabled it. Warm and funny, nobody is blamed, nothing scary.
 
 ## 3. Deadline and pacing
 - A visible **"riders' wait" countdown** (the computer opponent + friendly narrator): nobody should be left stranded on a ride not knowing when they get down. Not a sunset.
-- **Fixed ride order** (no free choice). Admin picks game length; it sets the number of rides (data table, tunable): **45 min = 4, 60 min = 6** (at most 6 rides in the whole game; the 90-minute / 8-ride option is dropped), then the control-room finale. Each ride = 2-3 puzzles plus child-key moments. Every prefix of the ride order must work as a complete story.
+- **Fixed ride order** (no free choice): **carousel, bumper cars, roller coaster, ferris wheel**, then the control-room finale. The game has 4 rides and **one length only** (decided; the number of minutes is still open; more lengths may be added later). Each ride = 2-3 puzzles plus child-key moments.
 - **On timeout (decided):** the game does not stop. Staff safely bring the remaining riders down and the finale still plays. Going over time costs points per started minute of overrun (see section 5a). Nobody is ever stuck.
 
 ## 4. Game flow (shared screen)
 1. **Hub** – card per game (cover, name, text, "coming soon"), language switch.
-2. **Setup (admin)** – number of adults (at least one; names optional), number of children (may be zero) with name, age and level (easy/medium/hard) entered by the admin for each child, no defaults, hints policy (off / on request / automatic + max tokens), game length (45/60), language.
+2. **Setup (admin)** – number of adults (at least one; names optional), number of children (may be zero) with name, age and level (easy/medium/hard) entered by the admin for each child, no defaults, hints policy (off / on request / automatic + max tokens), language. There is no length choice for now (one length, see section 3).
 3. **Intro clip** (skippable) – family at the park, blackout, Plaude gone, the old "rides run on puzzles" legend.
-4. **Each ride, in order:** arrival clip → 2-3 puzzles (the group discusses aloud, anyone at the screen answers) → child-key moments → ride restarts, riders climb down (clip) → clue card toward Plaude and the control room.
+4. **Each ride, in order:** arrival still (the dark, stalled ride) → 2-3 puzzles (the group discusses aloud, anyone at the screen answers) → child-key moments → ride restarts, riders climb down (clip) → clue card toward Plaude and the control room.
 5. **Control room finale** – clues and pieces open it, power returns, the mystery is explained, Plaude is found, the park lights up.
 6. **Summary** – personal page per child (turns, unlocks, badge, no score); team page with the family score and its full itemized report (time, hints, rides restarted).
 
@@ -57,12 +57,12 @@ Adding a game = adding a folder (no engine change); adding a puzzle type = valid
    5. **Shared-screen client:** live state, countdown, the "<Name>, the team needs you!" announcement, puzzle renderers (client registry), hints UI.
    6. **Placeholder scene player and audio:** until the clips arrive each scene shows a placeholder card (title, caption, "clip goes here"); a real file at the story's media path replaces it with no code change. Skip, mute, reduced motion.
    Temporary decision: until the puzzle session, the plan builder takes each stop's puzzles from an optional `plan` file in the game pack (question ids per stop, with a `childTurn` flag), with its own schema. The puzzle session may replace or reshape it.
-5. **Sample content:** 6 placeholder rides, 2 generic puzzles and 1 child-key question each, so 45/60 → 4/6 rides and the finale can be played end to end.
+5. **Sample content:** skipped; the 4 real rides are built after the puzzle session.
 6. Pause for the owner's review after each step.
 7. **Later planning session:** real puzzles and levels per ride, child-key pieces, control-room code, clip shopping list; then summary/polish and deploy (Render or Fly.io).
 
 ## 9. Verification
-`node --test` passes; full game at 45/60 min shows 4/6 rides, countdown, children-only random turns, placeholders for missing clips, he/en RTL, summary; a dummy second game appears on the hub with no code change; play from a second device after deploy.
+`node --test` passes; full game shows the 4 rides, countdown, children-only random turns, placeholders for missing clips, he/en RTL, summary; a dummy second game appears on the hub with no code change; play from a second device after deploy.
 
 ## 10. Open items
-Hebrew spelling of Plaude; adults-count rules; ride themes and puzzles; final scoring numbers and turn weights (tune after playtests).
+Hebrew spelling of Plaude; adults-count rules; puzzles per ride; the game's length in minutes; final scoring numbers and turn weights (tune after playtests).

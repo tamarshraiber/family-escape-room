@@ -16,6 +16,11 @@ export const multipleChoice = {
 
   /** Options are shown; `correctOptionId` stays on the server. */
   toPublic(question) {
-    return { ...publicBase(question), options: question.options.map(({ id, text }) => ({ id, text })) };
+    return { ...publicBase(question), options: question.options.map((option) => ({ ...option })) };
+  },
+
+  problem(question) {
+    const known = question.options.some((option) => option.id === question.correctOptionId);
+    return known ? null : 'correctOptionId is not one of the options';
   },
 };

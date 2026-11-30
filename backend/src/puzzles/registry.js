@@ -1,4 +1,6 @@
+import { dials } from './dials.js';
 import { multipleChoice } from './multipleChoice.js';
+import { order } from './order.js';
 import { textInput } from './textInput.js';
 
 /**
@@ -8,10 +10,11 @@ import { textInput } from './textInput.js';
  * @property {string} type  Matches the `type` field in the question files.
  * @property {(question: any, answer: unknown) => boolean} check  Is this answer correct?
  * @property {(question: any) => object} toPublic  The question as the browser may see it (no answers).
+ * @property {(question: any) => string | null} [problem]  Why this question could never be played correctly, or null.
  */
 
 /** The single place where puzzle types are listed. */
-const BUILT_IN_PUZZLES = [multipleChoice, textInput];
+const BUILT_IN_PUZZLES = [multipleChoice, textInput, order, dials];
 
 /**
  * @param {PuzzlePlugin[]} plugins
@@ -40,6 +43,7 @@ export function createRegistry(plugins = BUILT_IN_PUZZLES) {
     types: () => [...byType.keys()],
     check: (question, answer) => get(question.type).check(question, answer),
     toPublic: (question) => get(question.type).toPublic(question),
+    problem: (question) => get(question.type).problem?.(question) ?? null,
   };
 }
 
