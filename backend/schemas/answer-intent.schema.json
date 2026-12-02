@@ -7,6 +7,6 @@
   "additionalProperties": false,
   "required": ["answer"],
   "properties": {
-    "answer": { "type": "string", "maxLength": 500 }
+    "answer": { "type": "string", "maxLength": 4000 }
   }
 }

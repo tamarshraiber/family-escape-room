@@ -14,6 +14,8 @@ export const EVENTS = Object.freeze({
   ADVANCE: 'game:advance',
   ANSWER: 'game:answer',
   HINT: 'game:hint',
+  SCENE: 'game:scene',
+  CALL: 'game:call',
   STATE: 'game:state',
 });
 

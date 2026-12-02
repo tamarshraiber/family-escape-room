@@ -17,11 +17,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "age", "level"],
+        "required": ["name", "age"],
         "properties": {
           "name": { "type": "string", "minLength": 1, "maxLength": 50 },
           "age": { "type": "integer", "minimum": 1 },
-          "level": { "enum": ["easy", "medium", "hard"] }
+          "level": { "description": "Optional and no longer asked on the setup screen; a child without one counts as medium.", "enum": ["easy", "medium", "hard"] }
         }
       }
     },

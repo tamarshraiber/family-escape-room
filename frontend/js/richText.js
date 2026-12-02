@@ -21,7 +21,9 @@ const TOKENS = /(\{[\w-]+\}|\[[\w-]+\]|\*\*[^*]+\*\*)/g;
 
 /** Collects what a puzzle's texts may point at. @returns {TextContext} */
 export function contextOf(puzzle) {
-  const things = puzzle.options ?? puzzle.items ?? puzzle.dials ?? [];
+  // A scene's items and lock buttons can be named in its texts too.
+  const sceneThings = puzzle.scene ? [...puzzle.scene.items, ...puzzle.scene.locks.flatMap((lock) => lock.options)] : [];
+  const things = puzzle.options ?? puzzle.items ?? puzzle.dials ?? sceneThings;
   return {
     locks: new Map((puzzle.locks ?? []).map((lock) => [lock.id, lock])),
     things: new Map(things.map((thing) => [thing.id, thing])),
@@ -35,6 +37,7 @@ function lockChip(id, context) {
   const open = lock.value !== undefined;
   const chip = element('span', 'lock', open ? lock.value : `🔒 ${lock.label}`);
   chip.dataset.open = String(open);
+  chip.dataset.piece = id;
   if (context.justOpened?.has(id)) chip.classList.add('just-opened');
   if (context.target === id) chip.classList.add('target');
   if (!open) chip.title = t('lock.label');

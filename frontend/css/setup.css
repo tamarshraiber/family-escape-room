@@ -1,0 +1,89 @@
+/* The setup page: the game's form on glass panels, in the night-park look of park.css. */
+
+.setup-page .page {
+  max-inline-size: 44rem;
+}
+
+.setup-page .back-link {
+  display: inline-block;
+  margin-block: 1.2rem 0.4rem;
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.setup-page .back-link:hover {
+  text-decoration: underline;
+}
+
+.setup-page fieldset {
+  margin-block: 1.2rem;
+  padding: 1.2rem 1.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 1.4rem;
+  background: var(--glass);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 35%);
+  backdrop-filter: blur(10px);
+}
+
+.setup-page legend {
+  padding-inline: 0.8rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.setup-page .field {
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.setup-page .field input,
+.setup-page .field select {
+  border: 2px solid var(--edge);
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 9%);
+  color: var(--cream);
+  font-weight: 400;
+}
+
+.setup-page .field select option {
+  background: var(--night);
+  color: var(--cream);
+}
+
+.setup-page .field input::placeholder {
+  color: rgb(255 247 230 / 55%);
+}
+
+.setup-page .child-row {
+  border-block-end: 1px dashed var(--edge);
+}
+
+.setup-page .field input:focus-visible,
+.setup-page .field select:focus-visible,
+.setup-page button:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.setup-page button.button {
+  inline-size: 100%;
+  padding-block: 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(var(--gold), #f5a623);
+  color: var(--night);
+  font-size: 1.25rem;
+  box-shadow: 0 0 1.4rem rgb(255 209 102 / 35%);
+}
+
+.setup-page button.button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.setup-page .form-error {
+  color: #ff9b9b;
+}

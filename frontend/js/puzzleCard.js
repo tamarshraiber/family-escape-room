@@ -41,13 +41,14 @@ function journalSection(entries, openAtStart) {
  * @param {Set<string>} options.justOpened  Pieces that opened just now.
  * @returns {{ element: HTMLElement, updateHints: (state: any) => void }}
  */
-export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened }) {
+export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened, mediaUrl, sceneAct, callChild }) {
   const { puzzle, keyTurn } = state;
   const asked = keyTurn?.question ?? puzzle;
   const context = { ...contextOf(puzzle), justOpened, target: keyTurn?.pieceId };
 
   const card = element('article', 'panel puzzle-card');
   if (keyTurn) card.classList.add('child-turn');
+  if (!keyTurn && puzzle.type === 'scene') card.classList.add('scene-puzzle');
 
   const feedback = element('p', 'feedback');
   feedback.setAttribute('aria-live', 'polite');
@@ -109,7 +110,7 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
       burst();
     }
   }
-  if (!renderPuzzle(board, asked, submit, { context })) board.textContent = t('play.error.unknownPuzzle');
+  if (!renderPuzzle(board, asked, submit, { context, mediaUrl, sceneAct, callChild })) board.textContent = t('play.error.unknownPuzzle');
   body.append(board, feedback);
 
   if (keyTurn) body.append(lockedPreview(puzzle, context));

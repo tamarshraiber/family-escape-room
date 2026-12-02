@@ -47,6 +47,18 @@ export function createGameIntents(service) {
       return run(sessionId, (session) => session.submitAnswer(payload.answer));
     },
 
+    scene(sessionId, payload) {
+      const { valid, errors } = validate('answer-intent', { answer: payload?.log });
+      if (!valid) return fail(ERRORS.INVALID, errors.join('; '));
+      return run(sessionId, (session) => session.sceneAct(payload.log));
+    },
+
+    callChild(sessionId, payload) {
+      const { valid, errors } = validate('call-intent', payload);
+      if (!valid) return fail(ERRORS.INVALID, errors.join('; '));
+      return run(sessionId, (session) => session.callChild(payload.pieceId));
+    },
+
     hint: (sessionId) => run(sessionId, (session) => session.requestHint()),
   };
 }

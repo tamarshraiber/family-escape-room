@@ -26,6 +26,7 @@
               "properties": {
                 "questionId": { "description": "A question id from the question banks.", "type": "string", "minLength": 1 },
                 "childTurn": { "description": "If true, a child is drawn for this puzzle.", "type": "boolean" },
+                "onDemand": { "description": "If true, the puzzle starts at once with its pieces locked, and a child is called only when the puzzle needs a piece (a scene rule with `call`), instead of all the child questions coming first.", "type": "boolean" },
                 "keys": {
                   "description": "Locked pieces of this puzzle, opened in this order, each by one child's question. With no children they open by themselves.",
                   "type": "array",

@@ -1,10 +1,12 @@
 import { dials } from './dials.js';
+import { lights } from './lights.js';
 import { multipleChoice } from './multipleChoice.js';
 import { order } from './order.js';
+import { scene } from './scene.js';
 import { textInput } from './textInput.js';
 
 /** The single place where puzzle types are listed on the client. A new type is a new file plus one line here. */
-const RENDERERS = [multipleChoice, textInput, order, dials];
+const RENDERERS = [multipleChoice, textInput, order, dials, lights, scene];
 
 const byType = new Map(RENDERERS.map((renderer) => [renderer.type, renderer]));
 

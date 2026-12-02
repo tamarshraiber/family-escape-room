@@ -23,9 +23,10 @@ export function buildPlan(pack, { language, rides }) {
 
   return stopIds.map((id) => ({
     id,
-    puzzles: stopPlans.get(id).puzzles.map(({ questionId, childTurn, keys = [] }) => ({
+    puzzles: stopPlans.get(id).puzzles.map(({ questionId, childTurn, onDemand, keys = [] }) => ({
       question: byId.get(questionId),
       childTurn: childTurn === true,
+      onDemand: onDemand === true,
       keys: keys.map(({ pieceId, questionIds }) => ({ pieceId, variants: questionIds.map((variant) => byId.get(variant)) })),
     })),
   }));

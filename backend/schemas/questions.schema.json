@@ -35,7 +35,7 @@
         "id": { "$ref": "#/definitions/id" },
         "type": {
           "description": "Puzzle type, matching an entry in the puzzle registry.",
-          "enum": ["multiple-choice", "input", "order", "dials"]
+          "enum": ["multiple-choice", "input", "order", "dials", "lights", "scene"]
         },
         "title": { "type": "string", "minLength": 1 },
         "tag": { "description": "Short label of the kind of puzzle (logic, code...).", "type": "string", "minLength": 1 },
@@ -128,6 +128,140 @@
               "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
               "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/thing" } },
               "correctOrder": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "scene" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["scene", "walkthrough"],
+            "properties": {
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "walkthrough": {
+                "description": "A way to solve the scene, in the log format of backend/src/puzzles/scene.js. Server only: loading fails if it does not reach the goal, so a scene can never be unsolvable.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "scene": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["background", "objects", "items", "rules", "goal", "nothing", "nothingHappens"],
+                "properties": {
+                  "background": {
+                    "description": "The picture: a media path (a frozen clip or an image) behind mediaBaseUrl.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["path"],
+                    "properties": {
+                      "path": { "type": "string", "minLength": 1 },
+                      "brightness": { "type": "number", "exclusiveMinimum": 0 }
+                    }
+                  },
+                  "objects": {
+                    "description": "Things to tap, placed on the picture in percent (x from the left, y from the top).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "x", "y", "icon", "text"],
+                      "properties": {
+                        "id": { "$ref": "#/definitions/id" },
+                        "x": { "type": "number", "minimum": 0, "maximum": 100 },
+                        "y": { "type": "number", "minimum": 0, "maximum": 100 },
+                        "icon": { "type": "string", "minLength": 1 },
+                        "text": { "description": "Name for screen readers and tooltips.", "type": "string", "minLength": 1 },
+                        "badge": { "description": "A small label drawn on the object, like a number plate.", "type": "string", "minLength": 1 },
+                        "hidden": { "description": "Not on the screen until a rule shows it.", "type": "boolean" },
+                        "secret": { "description": "Only seen as a glimmer inside the beam of a light item; the team has to sweep the picture to find it.", "type": "boolean" }
+                      }
+                    }
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "icon", "text"],
+                      "properties": {
+                        "id": { "$ref": "#/definitions/id" },
+                        "icon": { "type": "string", "minLength": 1 },
+                        "text": { "type": "string", "minLength": 1 },
+                        "light": { "description": "Selected, it turns the cursor into a flashlight that lights only a circle of the dark picture.", "type": "boolean" }
+                      }
+                    }
+                  },
+                  "locks": {
+                    "description": "Combinations: pick the options in the right order. The solution stays on the server.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "object", "options", "solution", "wrong"],
+                      "properties": {
+                        "id": { "$ref": "#/definitions/id" },
+                        "object": { "description": "The object that opens this lock's panel.", "type": "string", "minLength": 1 },
+                        "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/thing" } },
+                        "solution": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                        "wrong": { "description": "Said when the combination is wrong.", "type": "string", "minLength": 1 },
+                        "prompt": { "description": "Shown on the lock panel so the instructions are in front of the team (may name pieces and items).", "type": "string", "minLength": 1 },
+                        "slotLabels": { "description": "A short label above each slot of the combination (same count as the solution), so the order is seen and not only read. With labels the panel is compact and sits at the top, leaving the picture visible.", "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+                      }
+                    }
+                  },
+                  "rules": {
+                    "description": "What happens: the first rule that fits the action, has its flags set and is not used up fires.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["on"],
+                      "properties": {
+                        "on": { "enum": ["tap", "use", "lock"] },
+                        "object": { "type": "string" },
+                        "item": { "type": "string" },
+                        "lock": { "type": "string" },
+                        "requires": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "unless": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "once": { "type": "boolean" },
+                        "say": { "type": "string", "minLength": 1 },
+                        "note": { "description": "A line added to the scene's notebook for good.", "type": "string", "minLength": 1 },
+                        "label": { "description": "A name tag that stays on the rule's object.", "type": "string", "minLength": 1 },
+                        "reveal": { "description": "Also show the note big on the picture, like a found inscription.", "type": "boolean" },
+                        "call": { "description": "Locked pieces (from `pieces`) this moment needs: a child is called to open each one that is still closed.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "give": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "take": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "set": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "show": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "hide": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                        "open": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+                      }
+                    }
+                  },
+                  "goal": { "description": "The flag that, once set, solves the puzzle.", "type": "string", "minLength": 1 },
+                  "nothing": { "description": "Said when a tap does nothing.", "type": "string", "minLength": 1 },
+                  "nothingHappens": { "description": "Said when an item is used where it does not help.", "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "lights" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["grid"],
+            "properties": {
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "grid": {
+                "description": "The starting lamps, one string per row: 1 = lit, 0 = dark. Pressing a lamp flips it and its up/down/left/right neighbours; the goal is all lit.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^[01]+$" }
+              }
             }
           }
         },

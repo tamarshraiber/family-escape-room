@@ -1,7 +1,7 @@
 /**
  * The admin setup screen: who is playing and how the game is run. The admin
  * decides everything about the people: how many adults (at least one), how
- * many children (maybe none), and each child's name, age and level. There are
+ * many children (maybe none), and each child's name and age. There are
  * no preset values for people. The form keeps what was entered in a small
  * state object, so switching the interface language redraws the labels without
  * losing anything. The server validates the request again; this page only
@@ -17,7 +17,6 @@ import { pickTexts } from './hub.js';
 const HINT_DEFAULTS = Object.freeze({ mode: 'on-request', maxHints: 5 });
 // Protects the page from a typo like 1000000 children; far above any real family.
 const MAX_CHILDREN = 30;
-const LEVELS = ['easy', 'medium', 'hard'];
 const HINT_MODES = ['off', 'on-request', 'automatic'];
 const PLAY_PAGE = 'play.html';
 
@@ -28,7 +27,7 @@ const pickerElement = document.getElementById('language-picker');
 const errorElement = document.getElementById('setup-error');
 
 /** A child the admin has not filled in yet: nothing is preselected. */
-const newChild = () => ({ name: '', age: '', level: '' });
+const newChild = () => ({ name: '', age: '' });
 
 let uiLanguage = '';
 let game = null;
@@ -92,10 +91,6 @@ function buildChildRow(child, index) {
   row.append(
     field(`${t('setup.childName')} ${index + 1}`, input('text', child.name, (value) => { child.name = value; }, { maxlength: 50 })),
     field(t('setup.childAge'), input('number', child.age, (value) => { child.age = value; }, { min: 1 })),
-    field(
-      t('setup.childLevel'),
-      select(LEVELS, child.level, (level) => t(`level.${level}`), (value) => { child.level = value; }, t('setup.choose')),
-    ),
   );
   return row;
 }
@@ -154,9 +149,9 @@ function buildRequest() {
   if (form.adults === '' || !Number.isInteger(adults) || adults < 1) return null;
   if (form.maxHints === '' || !Number.isInteger(maxHints) || maxHints < 0) return null;
 
-  const children = form.children.map((child) => ({ name: child.name.trim(), age: Number(child.age), level: child.level }));
+  const children = form.children.map((child) => ({ name: child.name.trim(), age: Number(child.age) }));
   const complete = children.every(
-    (child) => child.name !== '' && Number.isInteger(child.age) && child.age >= 1 && LEVELS.includes(child.level),
+    (child) => child.name !== '' && Number.isInteger(child.age) && child.age >= 1,
   );
   if (!complete || form.children.some((child) => child.age === '')) return null;
 

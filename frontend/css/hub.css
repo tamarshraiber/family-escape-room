@@ -1,0 +1,72 @@
+/* The home screen: the game cards. The shared night-park look is in park.css. */
+
+.hub-page .card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 1.4rem;
+}
+
+.hub-page .card {
+  position: relative;
+  gap: 0.7rem;
+  padding: 1.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 1.4rem;
+  background: var(--glass);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 40%);
+  backdrop-filter: blur(10px);
+  transition: translate 0.2s, box-shadow 0.2s;
+}
+
+.hub-page .card:hover {
+  translate: 0 -0.25rem;
+  box-shadow: 0 1.2rem 3rem rgb(0 0 0 / 50%), 0 0 1.6rem rgb(255 209 102 / 25%);
+}
+
+/* A game with no picture gets a painted banner of the park. */
+.hub-page .card:not(:has(.card-cover))::before {
+  content: '🎠 🎡 🎢 🐻';
+  display: block;
+  padding-block: 1.1rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgb(142 78 198 / 55%), rgb(255 122 69 / 45%));
+  font-size: 2rem;
+  letter-spacing: 0.35rem;
+  text-align: center;
+}
+
+.hub-page .card h3 {
+  color: var(--gold);
+  font-size: 1.45rem;
+}
+
+.hub-page .card p {
+  line-height: 1.55;
+}
+
+.hub-page .card-soon {
+  color: var(--cream);
+}
+
+.hub-page .button {
+  align-self: stretch;
+  padding-block: 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(var(--gold), #f5a623);
+  color: var(--night);
+  font-size: 1.15rem;
+  text-align: center;
+  box-shadow: 0 0 1.2rem rgb(255 209 102 / 35%);
+}
+
+.hub-page .button:hover {
+  filter: brightness(1.08);
+}
+
+.hub-page .button:focus-visible,
+.hub-page .language-picker button:focus-visible {
+  outline: 3px solid var(--cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-page .card { transition: none; }
+}

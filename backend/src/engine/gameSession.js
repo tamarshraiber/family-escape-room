@@ -85,6 +85,12 @@ export function createGameSession({
   let openedKeys = 0;
   /** The child's question now on screen, or null while the group's own puzzle is on screen. */
   let keyQuestion = null;
+  /** The locked piece the child's question on screen opens. */
+  let askedKey = null;
+  /** On-demand puzzles only: the pieces opened so far. They open when the scene needs them, not up front. */
+  let openedPieces = new Set();
+  /** The group puzzle's hints, kept while a child's question is on screen. */
+  let stashedHints = [];
   /** @type {string[]} Notes of the solved puzzles, for the journey log. */
   const journal = [];
   /** @type {{ hintNumber: number, text: string }[]} */
@@ -98,6 +104,9 @@ export function createGameSession({
   const currentPuzzle = () => currentStop().puzzles[puzzleIndex];
 
   const currentKeys = () => currentPuzzle().keys ?? [];
+  /** An on-demand puzzle shows the group's puzzle at once and calls a child only when it needs a piece. */
+  const isOnDemand = () => currentPuzzle().onDemand === true;
+  const closedKeys = () => (isOnDemand() ? currentKeys().filter((key) => !openedPieces.has(key.pieceId)) : currentKeys().slice(openedKeys));
   /** What an answer or a hint refers to right now. */
   const activeQuestion = () => keyQuestion ?? currentPuzzle().question;
 
@@ -120,7 +129,23 @@ export function createGameSession({
   function beginPuzzle() {
     // A game may have no children at all; then every piece is already open.
     openedKeys = scheduler ? 0 : currentKeys().length;
-    presentStep();
+    if (isOnDemand()) {
+      openedPieces = new Set(scheduler ? [] : currentKeys().map((key) => key.pieceId));
+      presentGroupPuzzle();
+    } else {
+      presentStep();
+    }
+  }
+
+  /** Puts the group's own puzzle on screen with its pieces still closed; children are called later, as the puzzle needs them. */
+  function presentGroupPuzzle() {
+    shownHints = [];
+    currentChildId = null;
+    keyQuestion = null;
+    askedKey = null;
+    const { question } = currentPuzzle();
+    hints.startPuzzle(question.id, question.hints ?? []);
+    enter(PHASES.PUZZLE);
   }
 
   /** Shows the next thing to solve: a child's question for a locked piece, or the group's puzzle. */
@@ -130,6 +155,7 @@ export function createGameSession({
     shownHints = [];
     currentChildId = null;
     keyQuestion = null;
+    askedKey = key ?? null;
     // A game may have no children at all; then the puzzle is simply a group puzzle.
     if (scheduler && (key || (childTurn && currentKeys().length === 0))) currentChildId = scheduler.next();
     if (key) {
@@ -166,7 +192,7 @@ export function createGameSession({
 
   /** The puzzle's locked pieces: a value is included only once the piece is open. */
   function publicLocks(question) {
-    const closed = new Set(currentKeys().slice(openedKeys).map((key) => key.pieceId));
+    const closed = new Set(closedKeys().map((key) => key.pieceId));
     return Object.entries(question.pieces ?? {}).map(([pieceId, { label, piece }]) => ({
       id: pieceId,
       label,
@@ -231,6 +257,15 @@ export function createGameSession({
       if (!correct) return { correct };
 
       if (currentChildId) stats.recordUnlock(currentChildId, question.id);
+      if (keyQuestion && isOnDemand()) {
+        openedPieces.add(askedKey.pieceId);
+        keyQuestion = null;
+        askedKey = null;
+        currentChildId = null;
+        shownHints = stashedHints;
+        hints.resume();
+        return { correct };
+      }
       if (keyQuestion) {
         openedKeys += 1;
         presentStep();
@@ -242,6 +277,39 @@ export function createGameSession({
       if (puzzleIndex < currentStop().puzzles.length) beginPuzzle();
       else enter(PHASES.DEPARTURE);
       return { correct };
+    },
+
+    /**
+     * A step in a scene puzzle: replays everything done so far and says where the team is.
+     * Changes no game state, so it costs nothing and can be repeated.
+     */
+    sceneAct(log) {
+      requirePhase(PHASES.PUZZLE, 'act in a scene');
+      const result = registry.act(activeQuestion(), log);
+      if (!result.ok) throw new Error(result.error);
+      return { view: result.view };
+    },
+
+    /**
+     * An on-demand puzzle needs one of its locked pieces now: a child is drawn and asked the
+     * question for that piece. The group's puzzle waits, with its hints kept as they were.
+     */
+    callChild(pieceId) {
+      requirePhase(PHASES.PUZZLE, 'call a child');
+      if (!isOnDemand()) throw new Error('This puzzle opens its pieces by itself');
+      if (keyQuestion) throw new Error('A child is already answering');
+      const key = closedKeys().find((candidate) => candidate.pieceId === pieceId);
+      if (!key) throw new Error(`Piece "${pieceId}" is not locked in this puzzle`);
+      // With no children the pieces were open from the start, so a closed piece means there is a child to draw.
+      currentChildId = scheduler.next();
+      const child = players.find((player) => player.id === currentChildId);
+      askedKey = key;
+      keyQuestion = key.variants[pickVariantIndex(child, key.variants.length, config.childKeys)];
+      stats.recordTurn(currentChildId, keyQuestion.id);
+      hints.suspend();
+      stashedHints = shownHints;
+      shownHints = [];
+      hints.startPuzzle(keyQuestion.id, keyQuestion.hints ?? []);
     },
 
     /** The family asks for a hint. Charged to the score when granted. */
@@ -271,8 +339,8 @@ export function createGameSession({
         state.puzzle = { ...registry.toPublic(question), locks: publicLocks(question) };
         if (keyQuestion) {
           state.keyTurn = {
-            pieceId: currentKeys()[openedKeys].pieceId,
-            number: openedKeys + 1,
+            pieceId: askedKey.pieceId,
+            number: (isOnDemand() ? openedPieces.size : openedKeys) + 1,
             count: currentKeys().length,
             question: registry.toPublic(keyQuestion),
           };

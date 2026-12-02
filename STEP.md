@@ -63,6 +63,8 @@ Built in small parts, each approved first and explained in plain words. Details 
 - [x] 6. Scene player and audio (skip, mute, reduced motion): `js/scenePlayer.js`, `js/backdrop.js`, `js/audio.js`. Reduced motion checked with the real clips.
 
 ## Next session – start here
+**Play the carousel scene first** (it replaces the two old carousel puzzles; restart `node tools/dev.mjs` first). After the owner's feedback: convert bumper cars, roller coaster, ferris wheel, control room; then in-scene child tasks. **Earlier prototype:** the flipping-lamps puzzle (`lights`) is the third puzzle at the bumper cars. Owner plays it and says whether to keep, change or spread the idea to the other rides.
+
 Owner plays the new version (`node tools/dev.mjs`) and reviews the puzzles, especially the roller coaster, ferris wheel and control room. Then decide: English puzzles, number of minutes, difficulty and free hints, 2 or 3 child turns, flat hint cost, control-room clip, where the clips are stored in the cloud (they are not on GitHub, so the deployed game shows the painted sky until then). **In parallel, finish the deploy** once NetFree opens the sites: confirm `CORS_ORIGINS` on Render, then test from a phone.
 
 ## Housekeeping to do

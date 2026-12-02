@@ -12,6 +12,8 @@ export const EVENTS = Object.freeze({
   ADVANCE: 'game:advance',
   ANSWER: 'game:answer',
   HINT: 'game:hint',
+  SCENE: 'game:scene',
+  CALL: 'game:call',
   STATE: 'game:state',
 });
 
@@ -53,6 +55,13 @@ export function registerSockets(io, intents, service) {
     onIntent(EVENTS.ADVANCE, (sessionId) => intents.advance(sessionId));
     onIntent(EVENTS.ANSWER, (sessionId, payload) => intents.answer(sessionId, payload));
     onIntent(EVENTS.HINT, (sessionId) => intents.hint(sessionId));
+    onIntent(EVENTS.CALL, (sessionId, payload) => intents.callChild(sessionId, payload));
+    // A scene step changes nothing for the other screens, so only the sender is answered.
+    socket.on(EVENTS.SCENE, (payload, ack) => {
+      const { sessionId } = socket.data;
+      const result = sessionId ? intents.scene(sessionId, payload) : { ok: false, error: ERRORS.NOT_ALLOWED, message: 'Join a session first' };
+      if (typeof ack === 'function') ack(result);
+    });
   });
 
   return {

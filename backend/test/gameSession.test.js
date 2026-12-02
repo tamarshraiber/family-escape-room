@@ -255,3 +255,88 @@ test('the session manager keeps games separate, each under its own id', () => {
   manager.remove('game-1');
   assert.equal(manager.get('game-1'), undefined);
 });
+
+// ---- on-demand pieces: a child is called when the puzzle needs a piece ------------------
+
+const withPieces = (id, hints) => ({
+  ...choice(id, hints),
+  pieces: { a: { label: 'A', piece: { type: 'digit', value: '7' } } },
+});
+
+const onDemandStops = () => [
+  {
+    id: 'ride-one',
+    puzzles: [{
+      question: withPieces('scene-1', ['h1', 'h2']),
+      onDemand: true,
+      keys: [{ pieceId: 'a', variants: [choice('kid-a-1'), choice('kid-a-2'), choice('kid-a-3'), choice('kid-a-4')] }],
+    }],
+  },
+  { id: 'control-room', puzzles: [] },
+];
+
+function startOnDemand(overrides = {}) {
+  const made = makeSession({ stops: onDemandStops(), ...overrides });
+  made.session.start();
+  made.session.advance(); // intro
+  made.session.advance(); // arrival
+  return made;
+}
+
+test('on demand: the group puzzle shows at once with its piece closed, and no child is asked yet', () => {
+  const { session } = startOnDemand();
+  const state = session.getPublicState();
+  assert.equal(state.phase, PHASES.PUZZLE);
+  assert.equal(state.keyTurn, undefined);
+  assert.equal(state.childId, undefined);
+  assert.deepEqual(state.puzzle.locks, [{ id: 'a', label: 'A' }]);
+});
+
+test('on demand: calling a child shows that child\'s question; a correct answer opens the piece and returns to the puzzle', () => {
+  const { session } = startOnDemand();
+  session.callChild('a');
+  let state = session.getPublicState();
+  assert.equal(state.keyTurn.pieceId, 'a');
+  assert.ok(state.childId);
+  assert.equal(session.submitAnswer('b').correct, false);
+  assert.equal(session.getPublicState().keyTurn.pieceId, 'a');
+  assert.equal(session.submitAnswer('a').correct, true);
+  state = session.getPublicState();
+  assert.equal(state.keyTurn, undefined);
+  assert.equal(state.puzzle.id, 'scene-1');
+  assert.deepEqual(state.puzzle.locks, [{ id: 'a', label: 'A', value: '7' }]);
+});
+
+test('on demand: hints already shown for the group puzzle survive a child\'s turn and are not charged twice', () => {
+  const { session } = startOnDemand();
+  session.requestHint();
+  session.callChild('a');
+  assert.deepEqual(session.getPublicState().hints, []);
+  session.submitAnswer('a');
+  const state = session.getPublicState();
+  assert.deepEqual(state.hints.map((hint) => hint.text), ['h1']);
+  assert.equal(session.requestHint().hint.hintNumber, 2);
+});
+
+test('on demand: only a closed piece of an on-demand puzzle can be called, once at a time', () => {
+  const { session } = startOnDemand();
+  assert.throws(() => session.callChild('zzz'), /not locked/);
+  session.callChild('a');
+  assert.throws(() => session.callChild('a'), /already answering/);
+  session.submitAnswer('a');
+  assert.throws(() => session.callChild('a'), /not locked/);
+});
+
+test('on demand: with no children every piece is open from the start and nobody can be called', () => {
+  const { session } = startOnDemand({ players: [{ id: 'dana', role: 'adult' }] });
+  assert.deepEqual(session.getPublicState().puzzle.locks, [{ id: 'a', label: 'A', value: '7' }]);
+  assert.throws(() => session.callChild('a'), /not locked/);
+});
+
+test('callChild is refused for a puzzle whose pieces open up front', () => {
+  const { session } = makeSession();
+  session.start();
+  session.advance();
+  session.advance();
+  assert.throws(() => session.callChild('a'), /by itself/);
+});

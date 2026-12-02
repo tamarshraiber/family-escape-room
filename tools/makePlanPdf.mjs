@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findSolution } from '../backend/src/puzzles/lights.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gameId = process.argv[2] ?? 'bear-family';
@@ -72,6 +73,8 @@ function puzzleBody(q) {
       parts.push(slots(q.dials.map((d) => d.text ?? '')));
     }
   }
+  if (q.type === 'scene') parts.push(`<div class="line">סצנה אינטראקטיבית על תמונת המתקן: ${q.scene.objects.map((o) => esc(o.icon)).join(' ')}</div>`);
+  if (q.type === 'lights') parts.push(`<div class="seq">${q.grid.map((row) => `<div>${[...row].map((c) => (c === '1' ? '■' : '□')).join(' ')}</div>`).join('')}</div>`);
   if (q.type === 'input' && q.display?.letters) parts.push(slots(Array(q.display.letters).fill('')));
   else if (q.type === 'input') parts.push('<div class="line">תשובה:</div>');
   return parts.join('');
@@ -97,6 +100,8 @@ function answerOf(q) {
   if (q.type === 'dials' && q.dials[0].text) return q.dials.map((d, i) => `${d.text} ${q.correctValues[i]}`).join(' · ');
   if (q.type === 'dials' && q.dials.some((d) => d.fixed)) return q.correctValues.join(' , ');
   if (q.type === 'dials') return q.correctValues.join('');
+  if (q.type === 'scene') return `מסלול לדוגמה: ${q.walkthrough.join(' ← ')}`;
+  if (q.type === 'lights') return `לוחצים על נורות: ${findSolution(q).map((c) => c + 1).join(' , ')} (ספירה מ-1, שורה אחר שורה)`;
   if (q.type === 'multiple-choice') return `נורה ${q.correctOptionId}`;
   return q.acceptedAnswers[0];
 }

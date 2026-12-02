@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { findSolution } from '../src/puzzles/lights.js';
 import { loadConfig } from '../src/config/loadConfig.js';
 import { buildPlan } from '../src/games/buildPlan.js';
 import { listGames, loadGamePack } from '../src/games/loadGamePack.js';
@@ -16,6 +17,8 @@ const SOLVE = {
   input: (question) => question.acceptedAnswers[0],
   order: (question) => question.correctOrder.join(),
   dials: (question) => question.correctValues.join(),
+  lights: (question) => findSolution(question).join(),
+  scene: (question) => question.walkthrough.join(';'),
 };
 
 /** Plays a whole game with correct answers and returns how many answers it took. */
@@ -28,6 +31,12 @@ function playThrough(session, bank) {
     if (state.phase === 'finished') return answers;
     if (state.phase !== 'puzzle') {
       session.advance();
+      continue;
+    }
+    // An on-demand puzzle starts with its pieces closed; the scene calls a child for each when it needs it.
+    const closedPiece = state.keyTurn ? null : state.puzzle.locks?.find((lock) => lock.value === undefined);
+    if (closedPiece) {
+      session.callChild(closedPiece.id);
       continue;
     }
     const question = byId.get(state.keyTurn?.question.id ?? state.puzzle.id);

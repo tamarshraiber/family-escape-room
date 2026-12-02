@@ -48,6 +48,8 @@ export function createHintPolicy({ policy, settings, now = Date.now }) {
   /** @type {{ puzzleId: string, hints: string[], given: number, lastEventAt: number } | null} */
   let active = null;
   let usedInGame = 0;
+  /** Puzzles put on hold while a smaller one (a child's question) is on screen. */
+  const onHold = [];
 
   /** @returns {HintResult} */
   function grant() {
@@ -71,6 +73,17 @@ export function createHintPolicy({ policy, settings, now = Date.now }) {
     /** A new puzzle is on screen; its hints are revealed in order. */
     startPuzzle(puzzleId, hints = []) {
       active = { puzzleId, hints, given: 0, lastEventAt: now() };
+    },
+
+    /** Another puzzle is about to take the screen for a while; keep this one's hints as they are. */
+    suspend() {
+      onHold.push(active);
+    },
+
+    /** The interrupting puzzle is done: the held one continues where it stopped, with its timer restarted. */
+    resume() {
+      active = onHold.pop() ?? null;
+      if (active) active.lastEventAt = now();
     },
 
     /** The family asked for a hint. @returns {HintResult} */

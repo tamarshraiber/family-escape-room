@@ -26,7 +26,7 @@ const inputQuestion = {
 };
 
 test('registry lists the built-in types', () => {
-  assert.deepEqual(puzzleRegistry.types().sort(), ['dials', 'input', 'multiple-choice', 'order']);
+  assert.deepEqual(puzzleRegistry.types().sort(), ['dials', 'input', 'lights', 'multiple-choice', 'order', 'scene']);
 });
 
 test('registry rejects an unknown type and a duplicate registration', () => {

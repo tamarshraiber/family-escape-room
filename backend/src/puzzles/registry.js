@@ -1,6 +1,8 @@
 import { dials } from './dials.js';
+import { lights } from './lights.js';
 import { multipleChoice } from './multipleChoice.js';
 import { order } from './order.js';
+import { scene } from './scene.js';
 import { textInput } from './textInput.js';
 
 /**
@@ -10,11 +12,12 @@ import { textInput } from './textInput.js';
  * @property {string} type  Matches the `type` field in the question files.
  * @property {(question: any, answer: unknown) => boolean} check  Is this answer correct?
  * @property {(question: any) => object} toPublic  The question as the browser may see it (no answers).
+ * @property {(question: any, log: unknown) => { ok: boolean, view?: object, error?: string }} [act]  Types played in steps (scenes): where is the team after this log of actions?
  * @property {(question: any) => string | null} [problem]  Why this question could never be played correctly, or null.
  */
 
 /** The single place where puzzle types are listed. */
-const BUILT_IN_PUZZLES = [multipleChoice, textInput, order, dials];
+const BUILT_IN_PUZZLES = [multipleChoice, textInput, order, dials, lights, scene];
 
 /**
  * @param {PuzzlePlugin[]} plugins
@@ -43,6 +46,7 @@ export function createRegistry(plugins = BUILT_IN_PUZZLES) {
     types: () => [...byType.keys()],
     check: (question, answer) => get(question.type).check(question, answer),
     toPublic: (question) => get(question.type).toPublic(question),
+    act: (question, log) => get(question.type).act?.(question, log) ?? { ok: false, error: `"${question.type}" puzzles are not played in steps` },
     problem: (question) => get(question.type).problem?.(question) ?? null,
   };
 }

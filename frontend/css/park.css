@@ -1,0 +1,124 @@
+/* The look shared by the home and setup pages: a night at the amusement park.
+   Same colours as the play screen, so the first screen already feels like the game.
+   Logical properties only, so Hebrew (RTL) and English (LTR) share the rules. */
+
+body.park {
+  --night: #120f33;
+  --glass: rgb(20 16 52 / 78%);
+  --edge: rgb(255 214 120 / 55%);
+  --gold: #ffd166;
+  --coral: #ff7a45;
+  --cream: #fff7e6;
+  position: relative;
+  min-block-size: 100dvh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 18% 12%, rgb(255 209 102 / 28%), transparent 22%),
+    radial-gradient(circle at 82% 26%, rgb(142 78 198 / 45%), transparent 38%),
+    radial-gradient(circle at 50% 115%, rgb(255 122 69 / 38%), transparent 48%),
+    linear-gradient(#191449, #0b0922);
+  background-attachment: fixed;
+  color: var(--cream);
+  font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+}
+
+/* Tiny lights in the sky. */
+body.park::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(var(--gold) 1.5px, transparent 2px);
+  background-size: 9rem 7rem;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* A string of party lights along the top edge. */
+body.park::after {
+  content: '';
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1.1rem;
+  background:
+    radial-gradient(circle at 50% 55%, #ffd166 0 0.28rem, transparent 0.34rem) 0 0 / 2.6rem 1.1rem repeat-x,
+    radial-gradient(circle at 50% 55%, #ff7a45 0 0.28rem, transparent 0.34rem) 1.3rem 0 / 2.6rem 1.1rem repeat-x;
+  filter: drop-shadow(0 0 0.25rem #ffd166);
+  pointer-events: none;
+}
+
+.park .page {
+  position: relative;
+  z-index: 1;
+  max-inline-size: 60rem;
+  padding-block: 2.2rem 3rem;
+}
+
+.park-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.park-logo {
+  font-size: 3.6rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 0.8rem rgb(255 209 102 / 70%));
+  animation: park-spin 18s linear infinite;
+}
+
+.park h1 {
+  margin: 0;
+  color: var(--gold);
+  font-size: clamp(1.9rem, 5vw, 2.9rem);
+  line-height: 1.15;
+  text-shadow: 0 0 1.2rem rgb(255 209 102 / 45%);
+}
+
+.park-tagline {
+  margin: 0.2rem 0 0;
+  opacity: 0.85;
+  font-size: 1.1rem;
+}
+
+.park h2 {
+  margin-block: 2rem 1rem;
+  color: var(--cream);
+  font-size: 1.5rem;
+}
+
+.park .language-picker button {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.park .language-picker button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--night);
+}
+
+/* The connection line only matters when something is wrong. */
+.park .status {
+  font-size: 0.9rem;
+  border-inline-start-color: currentColor;
+}
+
+.park .status[data-state='ok'] {
+  color: #7be0a0;
+}
+
+.park .status[data-state='pending'] {
+  color: var(--cream);
+}
+
+.park .status[data-state='error'] {
+  color: #ff9b9b;
+}
+
+@keyframes park-spin {
+  to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .park-logo { animation: none; }
+}

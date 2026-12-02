@@ -728,3 +728,416 @@
     grid-template-columns: repeat(8, 1fr);
   }
 }
+
+/* flipping lamps */
+.lights-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 5rem);
+  gap: 0.6rem;
+  justify-content: center;
+  margin-block-end: 0.6rem;
+}
+
+.lights-board .lamp {
+  inline-size: 5rem;
+  block-size: 5rem;
+  padding: 0;
+  border: 4px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #5a5478, #231f3d 70%);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.lights-board .lamp.on {
+  border-color: rgb(255 255 255 / 85%);
+  background: radial-gradient(circle at 35% 28%, #fff, #ffd45a 60%);
+  box-shadow: 0 0 1.4rem #ffd45a;
+}
+
+/* Shows what a press would flip, so the rule can be seen instead of read. */
+.lights-board .lamp.will-flip {
+  outline: 4px dashed #7ee0ff;
+  outline-offset: 3px;
+}
+
+.lights-board.won .lamp {
+  animation: lights-win 0.6s ease-in-out 2;
+}
+
+.lights-count,
+.lights-rule {
+  margin-block: 0.25rem;
+  text-align: center;
+}
+
+.lights-rule {
+  opacity: 0.85;
+}
+
+@keyframes lights-win {
+  50% { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lights-board .lamp { transition: none; }
+  .lights-board.won .lamp { animation: none; }
+}
+
+/* ---- scene puzzles (digital escape-room scenes) --------------------------------- */
+.puzzle-card.scene-puzzle {
+  inset-inline-start: 0.9rem;
+  inline-size: auto;
+}
+
+.scene-puzzle .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scene-puzzle .board {
+  inline-size: 100%;
+}
+
+.scene-picture {
+  position: relative;
+  overflow: hidden;
+  inline-size: min(100%, calc((100dvh - 22rem) * 16 / 9));
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border: 3px solid var(--edge);
+  border-radius: 1rem;
+  background: #0b0a1c;
+}
+
+.scene-picture video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: brightness(var(--brightness, 1));
+}
+
+.scene-objects {
+  position: absolute;
+  inset: 0;
+}
+
+.play button.scene-object {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  inline-size: 3.6rem;
+  block-size: 3.6rem;
+  padding: 0;
+  border: 3px dashed rgb(255 212 90 / 85%);
+  border-radius: 50%;
+  background: rgb(20 16 47 / 45%);
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  animation: scene-glow 2.4s ease-in-out infinite;
+}
+
+.play button.scene-object:hover,
+.play button.scene-object:focus-visible {
+  background: rgb(255 212 90 / 35%);
+  animation: none;
+  box-shadow: 0 0 1.2rem #ffd45a;
+}
+
+.play button.scene-object.has-lock {
+  border-style: solid;
+  border-color: #7ee0ff;
+}
+
+.scene-object .badge-number {
+  position: absolute;
+  inset-block-end: -0.5rem;
+  inset-inline-end: -0.3rem;
+  min-inline-size: 1.4rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.scene-puzzle .scene-picture.won {
+  box-shadow: 0 0 2.5rem #ffd45a;
+}
+
+.scene-say {
+  min-block-size: 3.2rem;
+  margin-block: 0.6rem 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.scene-bag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bag-label {
+  font-weight: 700;
+}
+
+.bag-empty {
+  opacity: 0.7;
+}
+
+.play button.scene-item {
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--glass-soft);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.play button.scene-item[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.scene-notes {
+  inline-size: min(100%, 44rem);
+  margin-block-start: 0.6rem;
+}
+
+.scene-notes summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.scene-notes ul {
+  margin-block: 0.4rem 0;
+  padding-inline-start: 1.2rem;
+}
+
+.scene-lock {
+  position: absolute;
+  inset-block-end: 4%;
+  inset-inline: 6%;
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  padding: 0.8rem;
+  border: 2px solid #7ee0ff;
+  border-radius: 1rem;
+  background: rgb(11 10 28 / 92%);
+}
+
+.scene-lock[hidden] {
+  display: none;
+}
+
+.lock-slots,
+.lock-options,
+.lock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.lock-slot {
+  min-inline-size: 4.2rem;
+  padding: 0.4rem 0.7rem;
+  border: 2px dashed #7ee0ff;
+  border-radius: 0.7rem;
+  background: rgb(255 255 255 / 8%);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.play button.lock-option {
+  padding: 0.4rem 0.9rem;
+  border: 3px solid var(--colour, rgb(255 255 255 / 70%));
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 12%);
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.play button.lock-option:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@keyframes scene-glow {
+  50% { box-shadow: 0 0 1.1rem #ffd45a; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play button.scene-object { animation: none; }
+}
+
+/* ---- scene extras: torch, name tags, found inscriptions ------------------------------ */
+.scene-darkness,
+.scene-torch {
+  position: absolute;
+  pointer-events: none;
+}
+
+.scene-darkness {
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(circle 9rem at var(--mx) var(--my), rgb(255 236 170 / 22%) 0, rgb(0 0 12 / 0%) 45%, rgb(2 3 14 / 95%) 100%);
+}
+
+.scene-torch {
+  left: var(--mx);
+  top: var(--my);
+  display: none;
+  translate: -15% -15%;
+  rotate: -35deg;
+  font-size: 3rem;
+  filter: drop-shadow(0 0 0.6rem #ffe9a8);
+}
+
+.scene-picture.dark {
+  cursor: none;
+}
+
+.scene-picture.dark .scene-darkness {
+  opacity: 1;
+}
+
+.scene-picture.dark .scene-torch {
+  display: block;
+}
+
+.scene-picture.dark .scene-objects {
+  mask-image: radial-gradient(circle 9rem at var(--mx) var(--my), #000 45%, transparent 100%);
+}
+
+.scene-picture.dark button.scene-object {
+  cursor: none;
+}
+
+/* A secret is only a glimmer, and only inside the beam. */
+.play button.scene-object.secret {
+  display: none;
+  border-style: dotted;
+  border-color: #fff3b0;
+  background: rgb(255 243 176 / 18%);
+  animation: scene-glimmer 1.4s ease-in-out infinite;
+}
+
+.scene-picture.dark button.scene-object.secret {
+  display: grid;
+}
+
+.scene-object .object-label {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  translate: -50% 0.15rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scene-inscription {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 8%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  padding: 1rem 1.4rem;
+  border: 3px solid var(--gold);
+  border-radius: 1rem;
+  background: rgb(18 15 51 / 93%);
+  box-shadow: 0 0 2.2rem #ffd45a;
+  color: #fff3b0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.scene-inscription[hidden] {
+  display: none;
+}
+
+.scene-inscription.flash {
+  animation: scene-found 0.9s ease-out;
+}
+
+.lock-prompt {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.6;
+}
+
+@keyframes scene-glimmer {
+  50% { box-shadow: 0 0 1.4rem #fff3b0; transform: scale(1.12); }
+}
+
+@keyframes scene-found {
+  0% { opacity: 0; scale: 0.6; filter: brightness(3); }
+  60% { opacity: 1; scale: 1.06; }
+  100% { scale: 1; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play button.scene-object.secret,
+  .scene-inscription.flash { animation: none; }
+  .scene-darkness { transition: none; }
+}
+
+/* A lock with slot labels is small and sits at the top, so the horses and their name tags stay visible below it. */
+.scene-lock.compact {
+  inset-block: 3% auto;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.scene-lock.compact .lock-prompt {
+  font-size: 1rem;
+}
+
+.lock-slot-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.lock-slot-label {
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.scene-lock.compact .lock-slot {
+  min-inline-size: 4.5rem;
+  font-size: 1.5rem;
+}
+
+.scene-lock.compact button.lock-option {
+  padding: 0.2rem 0.7rem;
+  font-size: 1.4rem;
+}

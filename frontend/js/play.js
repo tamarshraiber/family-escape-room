@@ -31,11 +31,15 @@ const hintCounterElement = document.getElementById('hint-counter');
 const connectionElement = document.getElementById('connection');
 const muteButton = document.getElementById('mute-button');
 const fullscreenButton = document.getElementById('fullscreen-button');
+const homeButton = document.getElementById('home-button');
+const HOME_PAGE = 'index.html';
 const pickerElement = document.getElementById('language-picker');
 
 let socket = null;
 let state = null;
 let backdrop = null;
+/** Where media lives (from the backend config); known once start-up has asked for it. */
+let mediaBaseUrl = '';
 /** What the main area currently shows; it is redrawn only when this changes. */
 let viewKey = '';
 /** The puzzle card on screen, whose hints change while it stays. */
@@ -88,6 +92,8 @@ function updateButtons() {
   muteButton.setAttribute('aria-pressed', String(isMuted()));
   fullscreenButton.setAttribute('aria-label', t('play.fullscreen'));
   fullscreenButton.title = t('play.fullscreen');
+  homeButton.setAttribute('aria-label', t('play.home'));
+  homeButton.title = t('play.home');
 }
 
 // ---- the main area -------------------------------------------------------
@@ -136,6 +142,9 @@ function drawPuzzle() {
     justOpened: newlyOpened(),
     answer: (value) => send(socket, EVENTS.ANSWER, { answer: value }),
     requestHint: () => send(socket, EVENTS.HINT),
+    mediaUrl: (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path),
+    callChild: (pieceId) => send(socket, EVENTS.CALL, { pieceId }),
+    sceneAct: (log) => send(socket, EVENTS.SCENE, { log }).then((result) => ({ ok: result.ok, view: result.view })),
   });
   stageElement.replaceChildren(card.element);
 }
@@ -180,7 +189,7 @@ async function join() {
 try {
   if (!SESSION_ID) throw new Error('no session in the address');
   const { languages, current } = await initI18n();
-  const { mediaBaseUrl } = await fetchApi('/api/config');
+  ({ mediaBaseUrl } = await fetchApi('/api/config'));
   backdrop = createBackdrop(backdropElement, (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path));
   renderLanguagePicker(pickerElement, languages, current, () => {
     // Only the interface language changes; the story keeps the language chosen at setup.
@@ -194,6 +203,10 @@ try {
   muteButton.addEventListener('click', () => {
     setMuted(!isMuted());
     updateButtons();
+  });
+  homeButton.addEventListener('click', () => {
+    // The clock belongs to the game on the server and keeps running, so leaving needs a deliberate yes.
+    if (confirm(t('play.homeConfirm'))) location.href = HOME_PAGE;
   });
   fullscreenButton.addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen();
