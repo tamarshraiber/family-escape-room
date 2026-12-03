@@ -1,0 +1,1062 @@
+/*
+ * The puzzle on (almost) the whole screen: the card, the escape-room scene and its
+ * boards, and the child's turn. Logical properties only, so Hebrew and English both
+ * work. Every animation stops for viewers who ask for reduced motion (end of file).
+ */
+
+/* ---- the card fills the screen; "exit" folds it away ------------------------------ */
+.play .puzzle-card {
+  inset: 4.1rem 0.6rem 0.6rem;
+  inline-size: auto;
+  animation: card-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.play .puzzle-card:not(.scene-puzzle) .card-body {
+  inline-size: min(100%, 56rem);
+  margin-inline: auto;
+  font-size: 1.15rem;
+}
+
+.play .puzzle-card.peeking {
+  inset: auto auto 1rem 50%;
+  translate: -50% 0;
+  padding: 0.2rem 0.4rem;
+  animation: none;
+}
+
+.play .puzzle-card.peeking .card-head h2 {
+  display: none;
+}
+
+.play button.peek {
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: rgb(255 209 102 / 12%);
+  font-weight: 700;
+}
+
+.play button.peek:hover {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.card-head .title {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.badges {
+  align-items: center;
+}
+
+@keyframes card-in {
+  from { opacity: 0; scale: 0.94; translate: 0 2rem; }
+}
+
+/* ---- the scene: the picture as big as fits, the narrator, bag and notes beside it -- */
+.scene-puzzle .card-body {
+  flex: 1;
+  min-block-size: 0;
+  padding-block-end: 0.6rem;
+}
+
+.scene-puzzle .board {
+  flex: 1;
+  min-block-size: 0;
+  container-type: size;
+}
+
+.scene-layout {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  block-size: 100%;
+}
+
+.scene-layout .scene-picture {
+  flex: none;
+  align-self: center;
+  inline-size: min(100cqw - 19rem, 100cqh * 16 / 9);
+  border-radius: 1.2rem;
+}
+
+.scene-side {
+  display: flex;
+  flex: 1 1 17rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 15rem;
+  max-inline-size: 24rem;
+  min-block-size: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+@container (max-aspect-ratio: 4 / 3) {
+  .scene-layout {
+    flex-direction: column;
+  }
+
+  .scene-layout .scene-picture {
+    inline-size: min(100cqw, (100cqh - 13rem) * 16 / 9);
+  }
+
+  .scene-side {
+    max-inline-size: none;
+  }
+}
+
+/* the picture wakes up: dim and grey at first, brighter with every lock */
+.scene-picture video {
+  filter: brightness(var(--brightness, 1)) saturate(var(--saturate, 1));
+  transition: filter 1.2s ease;
+}
+
+.scene-picture.entering video {
+  animation: flicker 1.8s steps(1, end);
+}
+
+@keyframes flicker {
+  0% { filter: brightness(1.6); }
+  12% { filter: brightness(0.1); }
+  22% { filter: brightness(1.4); }
+  34% { filter: brightness(0.1); }
+  46% { filter: brightness(1.2); }
+  100% { filter: brightness(var(--brightness, 1)) saturate(var(--saturate, 1)); }
+}
+
+/* the lamps along the top edge: one for each lock */
+.scene-bulbs {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  pointer-events: none;
+}
+
+.bulb {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: #2b2747;
+  transition: background 0.5s, box-shadow 0.5s;
+}
+
+.bulb.on {
+  border-color: #fff;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd45a 65%);
+  box-shadow: 0 0 1rem #ffd45a, 0 0 2.2rem rgb(255 212 90 / 60%);
+  animation: bulb-on 0.8s ease-out;
+}
+
+@keyframes bulb-on {
+  0% { scale: 2; }
+  40% { scale: 0.8; }
+}
+
+/* tappable things breathe softly; a coloured one wears its colour */
+.play button.scene-object {
+  transition: scale 0.15s;
+}
+
+.play button.scene-object:active {
+  scale: 0.9;
+}
+
+.play button.scene-object.coloured {
+  border: 4px solid var(--colour);
+  box-shadow: 0 0 0.8rem var(--colour);
+}
+
+/* ---- the narrator ---------------------------------------------------------------- */
+.scene-side .scene-say {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-block-size: 0;
+  margin: 0;
+  text-align: start;
+}
+
+.say-avatar {
+  flex: none;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.say-bubble {
+  position: relative;
+  flex: 1;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem;
+  border-start-start-radius: 0.2rem;
+  background: var(--cream);
+  color: var(--night);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scene-say[data-mood='oops'] .say-bubble {
+  background: #ffe3cc;
+}
+
+.scene-say.pop .say-bubble {
+  animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.scene-say.pop .say-avatar {
+  animation: nod 0.5s ease-in-out;
+}
+
+@keyframes pop {
+  from { scale: 0.85; opacity: 0.3; }
+}
+
+@keyframes nod {
+  40% { rotate: -10deg; }
+  70% { rotate: 6deg; }
+}
+
+/* ---- bag and notebook ---------------------------------------------------------------- */
+.scene-side .scene-bag {
+  justify-content: flex-start;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: var(--glass-soft);
+}
+
+.play button.scene-item {
+  font-size: 1.05rem;
+}
+
+.play button.scene-item .item-icon {
+  display: inline-block;
+  font-size: 1.4rem;
+}
+
+.play button.scene-item.arrived .item-icon {
+  animation: arrive-bag 0.6s ease-out;
+}
+
+@keyframes arrive-bag {
+  30% { scale: 1.6; }
+}
+
+.scene-flyer {
+  position: fixed;
+  z-index: 50;
+  font-size: 2rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.6rem #ffd45a);
+}
+
+.scene-side .scene-notes {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 1rem;
+  background: #fff7e0;
+  color: #3a2c12;
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive, system-ui;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  background-image: repeating-linear-gradient(transparent 0 1.55rem, rgb(80 120 200 / 18%) 1.55rem 1.6rem);
+}
+
+.scene-side .scene-notes.empty {
+  display: none;
+}
+
+.scene-notes h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.scene-notes li {
+  margin-block-end: 0.35rem;
+}
+
+/* a new line is written in, as if by hand */
+.scene-notes li.new-note {
+  animation: write-in 1.1s ease-out;
+}
+
+@keyframes write-in {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.scene-notes li.new-note:dir(ltr) {
+  animation-name: write-in-ltr;
+}
+
+@keyframes write-in-ltr {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.scene-side .hints {
+  font-size: 0.95rem;
+}
+
+/* ---- writing back to front, and the mirror -------------------------------------------- */
+.scene-writings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-writings .writing {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0.2rem 0.8rem;
+  border-radius: 0.5rem;
+  background: rgb(40 28 70 / 55%);
+  color: #ffe9a8;
+  font-size: clamp(1.1rem, 3cqw, 2.2rem);
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: 0 0 0.6rem rgb(255 200 80 / 70%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* the painted writing is mirrored... */
+.scene-writings:not(.true) .writing {
+  transform: scaleX(-1);
+}
+
+/* ...and the true one shows only inside the mirror's frame */
+.scene-writings.true {
+  display: none;
+  clip-path: circle(5.5rem at var(--mx) var(--my));
+}
+
+.scene-writings.true .writing {
+  pointer-events: none;
+  background: rgb(230 240 255 / 92%);
+  color: var(--night);
+  text-shadow: none;
+}
+
+.scene-picture.mirroring .scene-writings.true {
+  display: block;
+}
+
+.scene-mirror {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  display: none;
+  inline-size: 11rem;
+  block-size: 11rem;
+  translate: -50% -50%;
+  border: 0.55rem solid #c9a45a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff6d8 inset, 0 0 1.4rem rgb(255 230 160 / 70%);
+  pointer-events: none;
+}
+
+.scene-picture.mirroring .scene-mirror {
+  display: block;
+}
+
+/* ---- lights out (a tunnel): only a flashlight shows the picture --------------------- */
+.scene-picture.night .scene-darkness {
+  opacity: 0.93;
+  background: rgb(2 3 14);
+}
+
+.scene-picture.night.dark .scene-darkness {
+  background: radial-gradient(circle 9rem at var(--mx) var(--my), rgb(255 236 170 / 18%) 0, rgb(0 0 12 / 0%) 45%, rgb(2 3 14 / 97%) 100%);
+}
+
+.scene-picture.lights-out .scene-darkness {
+  animation: lights-out 1.4s ease-in;
+}
+
+@keyframes lights-out {
+  from { opacity: 0; }
+}
+
+/* ---- the lock boards -------------------------------------------------------------- */
+.scene-lock {
+  z-index: 3;
+  animation: panel-up 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  box-shadow: 0 0 2rem rgb(126 224 255 / 35%);
+}
+
+.scene-lock.big {
+  inset: 4% 5%;
+  align-content: center;
+  overflow: auto;
+}
+
+@keyframes panel-up {
+  from { opacity: 0; translate: 0 1.5rem; scale: 0.95; }
+}
+
+.lock-board {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  inline-size: 100%;
+}
+
+.lock-board.shake,
+.lock-board .shake {
+  animation: shake 0.45s;
+}
+
+.lock-slot.filled {
+  border-style: solid;
+  border-color: var(--colour, #7ee0ff);
+  animation: pop 0.3s ease-out;
+}
+
+/* a colour pad: round buttons that light up when pressed */
+.lock-options.pad {
+  gap: 1rem;
+}
+
+.lock-options.pad button.lock-option {
+  display: grid;
+  place-items: center;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 45%), var(--colour) 60%);
+  opacity: 0.75;
+}
+
+.lock-options.pad button.lock-option.lit,
+.lock-options.pad button.lock-option:disabled {
+  opacity: 1;
+  box-shadow: 0 0 1.6rem var(--colour), 0 0 0.4rem #fff inset;
+  scale: 1.08;
+}
+
+.pad-label {
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* turning rings */
+.rings-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.rings {
+  position: relative;
+  inline-size: min(22rem, 60cqh);
+  aspect-ratio: 1;
+  border: 4px solid #8f7bd6;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b2560 55%, #3d347c);
+}
+
+.rings-inner {
+  position: absolute;
+  inset: 17%;
+  border: 3px solid #c9a45a;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d0, #f0d79a);
+  cursor: grab;
+  touch-action: none;
+  transition: rotate 0.25s ease-out;
+}
+
+.rings-inner:active {
+  cursor: grabbing;
+}
+
+.rings-number,
+.rings-mark,
+.rings-hole {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.rings-number {
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.rings-number.window {
+  color: var(--gold);
+}
+
+.rings-stars {
+  position: absolute;
+  inset-block-start: -0.9rem;
+  font-size: 0.8rem;
+  color: #ff8a8a;
+  white-space: nowrap;
+}
+
+.rings-mark {
+  /* coordinates are inside the inner disc, whose box is 66% of the dial */
+  color: #4a3410;
+  font-size: 1.3rem;
+  transition: rotate 0.25s ease-out;
+}
+
+.rings-mark.pointer {
+  font-size: 1.7rem;
+}
+
+.rings-hole {
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  background: rgb(255 248 220 / 92%);
+  box-shadow: 0 0 1rem var(--gold);
+  color: #b0261b;
+  font-size: 1.4rem;
+  pointer-events: none;
+}
+
+.play button.ring-turn {
+  inline-size: 3.2rem;
+  block-size: 3.2rem;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--glass-soft);
+  color: var(--gold);
+  font-size: 1.7rem;
+  cursor: pointer;
+}
+
+.rings-reading {
+  display: flex;
+  gap: 1rem;
+}
+
+.rings-letter {
+  display: grid;
+  justify-items: center;
+  min-inline-size: 3.2rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.7rem;
+  background: rgb(255 248 220 / 92%);
+  color: #b0261b;
+}
+
+.rings-letter b {
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.rings-letter small {
+  color: #8a5a00;
+}
+
+/* track switches and the cart */
+.track-map {
+  inline-size: min(100%, 52rem);
+  max-block-size: 58cqh;
+  overflow: visible;
+}
+
+.track-map .rail {
+  fill: none;
+  stroke: #6b5f8f;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 1.4;
+}
+
+.track-map .rail.lead,
+.track-map .rail.chosen {
+  stroke: #ffd166;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 0.6px #ffd166);
+}
+
+.track-map .rail.ride {
+  stroke: transparent;
+}
+
+.track-map .track-mark {
+  font-size: 5.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.track-map .switch {
+  cursor: pointer;
+}
+
+.track-map .switch circle {
+  fill: #3b2f86;
+  stroke: #7ee0ff;
+  stroke-width: 0.8;
+}
+
+.track-map .switch:hover circle,
+.track-map .switch:focus-visible circle {
+  fill: #5b4bc4;
+}
+
+.track-map .switch-number {
+  fill: #fff;
+  font-size: 4.2px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.track-map .switch-arrow {
+  font-size: 5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.track-map .track-cart {
+  font-size: 6.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  filter: drop-shadow(0 0 1px #fff);
+}
+
+/* seats on a wheel */
+.seats-board {
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.seats-wheel {
+  position: relative;
+  inline-size: min(24rem, 62cqh);
+  aspect-ratio: 1;
+  border: 4px solid #e7a3c6;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 30%, rgb(231 163 198 / 15%) 31%);
+}
+
+.seats-hub {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  font-size: 2.6rem;
+}
+
+.seat {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  min-inline-size: 5.2rem;
+  min-block-size: 3.4rem;
+  padding: 0.2rem;
+  border: 3px solid #f3c4da;
+  border-radius: 1rem 1rem 1.6rem 1.6rem;
+  background: rgb(255 240 248 / 14%);
+  cursor: pointer;
+}
+
+.seat.waiting {
+  border-style: dashed;
+  animation: scene-glow 1.4s ease-in-out infinite;
+}
+
+.seat-number {
+  font-weight: 800;
+  color: #ffd6ea;
+}
+
+.seats-tray,
+.torn-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  align-content: flex-start;
+  min-inline-size: 9rem;
+  min-block-size: 4rem;
+  padding: 0.6rem;
+  border: 2px dashed rgb(255 255 255 / 25%);
+  border-radius: 1rem;
+}
+
+.seats-tray {
+  flex-direction: column;
+}
+
+.seat-chip,
+.torn-scrap {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: scale 0.15s;
+}
+
+.seat-chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--night);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.seat .seat-chip {
+  font-size: 0.85rem;
+  padding: 0.1rem 0.45rem;
+}
+
+.seat-chip.selected,
+.torn-scrap.selected {
+  outline: 3px solid #7ee0ff;
+  scale: 1.08;
+}
+
+.seat-chip.dragging,
+.torn-scrap.dragging {
+  position: relative;
+  z-index: 10;
+  scale: 1.12;
+  cursor: grabbing;
+  filter: drop-shadow(0 0.5rem 0.8rem rgb(0 0 0 / 50%));
+}
+
+/* a torn note */
+.torn-row {
+  display: flex;
+  gap: 0.2rem;
+  justify-content: center;
+}
+
+.torn-slot {
+  display: grid;
+  place-items: center;
+  inline-size: 13rem;
+  block-size: 8rem;
+  border: 2px dashed rgb(255 255 255 / 30%);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.torn-slot:has(.torn-scrap) {
+  border-color: transparent;
+}
+
+.torn-scrap {
+  display: grid;
+  place-items: center;
+  inline-size: 13rem;
+  block-size: 8rem;
+  padding: 0.6rem 1.4rem;
+  background: linear-gradient(170deg, #fdf3d4, #eedcaa);
+  color: #3a2c12;
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive, system-ui;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.torn-tray {
+  min-block-size: 9rem;
+}
+
+/* ---- winning: every lamp on, a flash, and the digit ---------------------------------- */
+.scene-puzzle .scene-picture.won {
+  box-shadow: 0 0 3rem #ffd45a, 0 0 0 4px #ffd45a;
+}
+
+.scene-picture.won video {
+  animation: won-flash 1.2s ease-out;
+}
+
+@keyframes won-flash {
+  0% { filter: brightness(3) saturate(1.4); }
+}
+
+.scene-win {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 4;
+  translate: -50% -50%;
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+  padding: 1.4rem 2.4rem;
+  border: 3px solid var(--gold);
+  border-radius: 1.4rem;
+  background: rgb(18 15 51 / 90%);
+  box-shadow: 0 0 3rem #ffd45a;
+  animation: win-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+.scene-win[hidden] {
+  display: none;
+}
+
+.win-title {
+  color: var(--gold);
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.win-reward {
+  display: grid;
+  justify-items: center;
+}
+
+.win-reward b {
+  display: grid;
+  place-items: center;
+  inline-size: 6rem;
+  block-size: 6rem;
+  border-radius: 1.2rem;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 4.2rem;
+  animation: digit-in 1.1s 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+
+@keyframes win-in {
+  from { scale: 0.2; opacity: 0; }
+}
+
+@keyframes digit-in {
+  from { scale: 0; rotate: -200deg; }
+}
+
+/* ---- a child's turn: a big, happy screen of its own ---------------------------------- */
+.play .puzzle-card.child-turn {
+  inset: 4.1rem 0.6rem 0.6rem;
+  translate: none;
+  inline-size: auto;
+  max-block-size: none;
+  background: radial-gradient(circle at 50% 0%, #4a2c8a, #1b1548 70%);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 55%);
+}
+
+.play .puzzle-card.child-turn .card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  inline-size: min(100%, 60rem);
+}
+
+.play .child-turn .child-call {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  padding: 1rem 2rem;
+  border-radius: 2rem;
+  animation: call-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+.child-turn .child-call p {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.child-turn .child-call small {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.child-turn .child-star {
+  font-size: 2.8rem;
+}
+
+.child-star.second {
+  animation-delay: 0.55s;
+}
+
+.child-turn .child-prompt {
+  margin-block: 1.6rem 1.2rem;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  animation: rise 0.6s 0.35s ease-out both;
+}
+
+.child-turn .choices {
+  gap: 1.2rem;
+}
+
+.play .child-turn button.choice {
+  min-inline-size: 10rem;
+  padding: 1.2rem 1.8rem;
+  border-radius: 1.6rem;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  animation: rise 0.5s ease-out both;
+}
+
+.play .child-turn button.choice:nth-child(1) { animation-delay: 0.6s; }
+.play .child-turn button.choice:nth-child(2) { animation-delay: 0.75s; }
+.play .child-turn button.choice:nth-child(3) { animation-delay: 0.9s; }
+.play .child-turn button.choice:nth-child(4) { animation-delay: 1.05s; }
+
+.play .child-turn button.choice:hover {
+  scale: 1.07;
+}
+
+.child-turn .answer-form {
+  animation: rise 0.5s 0.6s ease-out both;
+}
+
+.child-turn .answer-input,
+.child-turn .answer-form button {
+  font-size: 2rem;
+}
+
+.child-turn .feedback {
+  font-size: 1.3rem;
+}
+
+@keyframes call-in {
+  0% { scale: 0.3; rotate: -6deg; opacity: 0; }
+  60% { scale: 1.08; rotate: 2deg; }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 2rem; }
+}
+
+/* ---- small screens ------------------------------------------------------------------- */
+@media (max-width: 700px), (orientation: portrait) {
+  .play .puzzle-card,
+  .play .puzzle-card.child-turn {
+    inset: 3.6rem 0.3rem 0.3rem;
+  }
+
+  .seats-board {
+    grid-template-columns: auto;
+  }
+
+  .torn-slot,
+  .torn-scrap {
+    inline-size: 8.5rem;
+    block-size: 7rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* ---- reduced motion: the same puzzles, without the movement --------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .play .puzzle-card,
+  .scene-picture.entering video,
+  .bulb.on,
+  .scene-say.pop .say-bubble,
+  .scene-say.pop .say-avatar,
+  .play button.scene-item.arrived .item-icon,
+  .scene-notes li.new-note,
+  .scene-picture.lights-out .scene-darkness,
+  .scene-lock,
+  .lock-slot.filled,
+  .seat.waiting,
+  .scene-picture.won video,
+  .scene-win,
+  .win-reward b,
+  .play .child-turn .child-call,
+  .child-turn .child-prompt,
+  .play .child-turn button.choice,
+  .child-turn .answer-form,
+  .child-star {
+    animation: none;
+  }
+
+  .scene-picture video,
+  .rings-inner,
+  .rings-mark,
+  .bulb {
+    transition: none;
+  }
+}
+
+/* The layer of things to tap lets clicks through to the writing under it; only the things themselves catch them. */
+.scene-objects {
+  pointer-events: none;
+}
+
+.play button.scene-object {
+  pointer-events: auto;
+}
+
+/* A child's answers stand side by side, so the whole question fits without scrolling. */
+.child-turn .choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.play .puzzle-card.child-turn .card-body {
+  scrollbar-width: none;
+}
+
+/* ---- a note written on an old scroll ------------------------------------------------- */
+
+/* Parchment: warm brown paper with darker edges, and a rolled bar at the top and bottom. */
+.scene-inscription.paper-scroll {
+  border: none;
+  border-radius: 0.3rem;
+  padding-block: 1.6rem;
+  background:
+    radial-gradient(ellipse at center, #f6e7c1 55%, #e3c88f 100%);
+  box-shadow: 0 0.6rem 1.8rem rgb(0 0 0 / 55%);
+  color: #4a3214;
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive, system-ui;
+}
+
+.scene-inscription.paper-scroll::before,
+.scene-inscription.paper-scroll::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.8rem;
+  block-size: 1rem;
+  border-radius: 999px;
+  background: linear-gradient(#c9a46a, #8a6331 60%, #c9a46a);
+  box-shadow: 0 0.2rem 0.4rem rgb(0 0 0 / 40%);
+}
+
+.scene-inscription.paper-scroll::before { inset-block-start: -0.5rem; }
+.scene-inscription.paper-scroll::after { inset-block-end: -0.5rem; }
+
+.scene-inscription.paper-scroll button {
+  color: #4a3214;
+  border-color: #8a6331;
+}
+
+.scene-notes li.paper-scroll {
+  padding: 0.3rem 0.5rem;
+  border-inline: 0.3rem solid #a87c43;
+  border-radius: 0.3rem;
+  background: radial-gradient(ellipse at center, #f6e7c1 55%, #e8d1a0 100%);
+  color: #4a3214;
+}
+
+/* ---- combination slots that can be filled in any order -------------------------------- */
+
+.play button.lock-slot.choosable {
+  color: inherit;
+  font: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.lock-slot.chosen {
+  border-style: solid;
+  border-color: #ffd45a;
+  box-shadow: 0 0 0.9rem #ffd45a;
+}

@@ -74,7 +74,7 @@
     "play.begin": "מתחילים לפתור",
     "play.fullscreen": "מסך מלא",
     "scene.play": "הפעלת הסרטון",
-    "card.peek": "הצצה למתקן",
+    "card.peek": "יציאה",
     "card.back": "חזרה לחידה",
     "lock.label": "חלק נעול",
     "lock.preview": "החידה של כולם",
@@ -104,6 +104,10 @@
     "hint.denied.automatic-only": "הרמזים מופיעים אוטומטית.",
     "hint.denied.game-limit-reached": "נגמרו הרמזים למשחק הזה.",
     "hint.denied.no-more-hints": "אין עוד רמזים לחידה הזאת.",
-    "hint.denied.not-yet": "עוד מעט."
+    "hint.denied.not-yet": "עוד מעט.",
+    "scene.mirrorOn": "המראה בידיים! הזיזו אותה מעל כתובת, וכשהיא קריאה לחצו עליה",
+    "scene.won": "המתקן התעורר!",
+    "scene.reward": "ספרת הקוד",
+    "scene.lockTry": "נסו"
   }
 }

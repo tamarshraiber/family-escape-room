@@ -6,6 +6,7 @@
 
 import { button, element, ownDirection } from './dom.js';
 import { burst, shake } from './effects.js';
+import { playSound } from './sounds.js';
 import { format, t } from './i18n.js';
 import { renderPuzzle } from './puzzles/registry.js';
 import { contextOf, richText } from './richText.js';
@@ -55,9 +56,10 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
   const say = (text) => { feedback.textContent = text; };
 
   // ---- head ---------------------------------------------------------------
-  const peek = button('peek', `👁 ${t('card.peek')}`, () => {
+  // The card fills the screen; "exit" folds it into a small button so the ride behind is seen.
+  const peek = button('peek', `✕ ${t('card.peek')}`, () => {
     const hidden = card.classList.toggle('peeking');
-    peek.textContent = hidden ? `🧩 ${t('card.back')}` : `👁 ${t('card.peek')}`;
+    peek.textContent = hidden ? `🧩 ${t('card.back')}` : `✕ ${t('card.peek')}`;
     peek.setAttribute('aria-pressed', String(hidden));
   });
   peek.setAttribute('aria-pressed', 'false');
@@ -73,6 +75,8 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
       else say(result.granted ? '' : t(`hint.denied.${result.reason}`));
     }));
   }
+  // A scene's title sits in the head row, so the picture gets the rest of the screen.
+  if (!keyTurn && puzzle.type === 'scene' && puzzle.title) badges.append(ownDirection(element('h2', 'title', puzzle.title)));
   const head = element('header', 'card-head', [badges, actions]);
 
   const body = element('div', 'card-body');
@@ -80,7 +84,9 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
     const call = element('div', 'child-call', [
       element('span', 'child-star', '⭐'),
       element('p', '', format('play.childCall', { name: nameOf(state.childId) })),
+      element('span', 'child-star second', '⭐'),
     ]);
+    if (keyTurn) playSound('call');
     if (keyTurn) {
       const { label } = context.locks.get(keyTurn.pieceId);
       call.append(element('small', '', format('lock.opening', { label, n: keyTurn.number, total: keyTurn.count })));
@@ -89,8 +95,12 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
   }
 
   // ---- the question -------------------------------------------------------
-  if (!keyTurn && puzzle.title) body.append(ownDirection(element('h2', 'title', puzzle.title)));
-  body.append(ownDirection(element('p', keyTurn ? 'prompt child-prompt' : 'prompt', richText(asked.prompt, keyTurn ? {} : context))));
+  // A scene tells its story through the narrator beside the picture instead.
+  if (!keyTurn && puzzle.type !== 'scene') {
+    if (puzzle.title) body.append(ownDirection(element('h2', 'title', puzzle.title)));
+    body.append(ownDirection(element('p', 'prompt', richText(asked.prompt, context))));
+  }
+  if (keyTurn) body.append(ownDirection(element('p', 'prompt child-prompt', richText(asked.prompt, {}))));
   if (!keyTurn && puzzle.clues) body.append(clueList(puzzle.clues, context));
 
   const board = element('div', 'board');
@@ -105,15 +115,18 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
       say(t('play.error.generic'));
     } else if (!result.correct) {
       say(t('play.answer.wrong'));
+      playSound('wrong');
       shake(board);
     } else {
+      playSound('unlock');
       burst();
     }
   }
   if (!renderPuzzle(board, asked, submit, { context, mediaUrl, sceneAct, callChild })) board.textContent = t('play.error.unknownPuzzle');
   body.append(board, feedback);
 
-  if (keyTurn) body.append(lockedPreview(puzzle, context));
+  // A scene has no list of clues to preview: its texts appear in the scene itself.
+  if (keyTurn && puzzle.type !== 'scene') body.append(lockedPreview(puzzle, context));
 
   // ---- hints and journey log ---------------------------------------------
   const hintList = element('div', 'hints');
@@ -129,7 +142,10 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
   };
 
   if (!keyTurn) {
-    body.append(hintList, journalSection(state.journal ?? [], puzzle.display?.showJournal === true));
+    // In a scene the hints appear beside the picture, under the notebook.
+    const side = board.querySelector('.scene-side');
+    if (side) side.append(hintList);
+    else body.append(hintList, journalSection(state.journal ?? [], puzzle.display?.showJournal === true));
   }
 
   card.append(head, body);

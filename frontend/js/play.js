@@ -15,6 +15,7 @@ import { renderLanguagePicker } from './languagePicker.js';
 import { mediaUrl } from './media.js';
 import { buildPuzzleCard } from './puzzleCard.js';
 import { playScene } from './scenePlayer.js';
+import { stopMusic } from './sounds.js';
 import { renderSummary } from './summary.js';
 import { connectSocket, EVENTS, send } from './socket.js';
 
@@ -168,6 +169,8 @@ function render(newState) {
   }
   viewKey = key;
   card = null;
+  // A ride's tune belongs to its scene; the scene starts it again when it is drawn.
+  stopMusic();
 
   if (state.phase === 'lobby') drawLobby();
   else if (SCENE_PHASES.includes(state.phase)) drawScene();

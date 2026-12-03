@@ -14,6 +14,92 @@
     }
   },
   "definitions": {
+    "point": { "type": "number", "minimum": 0, "maximum": 100 },
+    "lockFace": {
+      "description": "What a drawn lock looks like (visual data only; the solution is never here).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ring": {
+          "description": "Rings: the outer positions are the lock's options; the inner ring turns. inner[0] is the mark to point with; windows show the inner mark under them.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inner", "windows"],
+          "properties": {
+            "inner": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+            "windows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["at", "mark"],
+                "properties": { "at": { "type": "string", "minLength": 1 }, "mark": { "type": "string", "minLength": 1 } }
+              }
+            }
+          }
+        },
+        "track": {
+          "description": "Switches: a map in a 100 x 60 box. The cart leaves the station along `lead` to switch 0; each switch sends it left or right along an SVG path, to another switch (next) or to an end.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["station", "lead", "switches"],
+          "properties": {
+            "station": { "$ref": "#/definitions/mapMark" },
+            "lead": { "type": "string", "minLength": 1 },
+            "switches": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y", "left", "right"],
+                "properties": {
+                  "x": { "$ref": "#/definitions/point" },
+                  "y": { "$ref": "#/definitions/point" },
+                  "left": { "$ref": "#/definitions/branch" },
+                  "right": { "$ref": "#/definitions/branch" }
+                }
+              }
+            },
+            "marks": { "type": "array", "items": { "$ref": "#/definitions/mapMark" } }
+          }
+        },
+        "edges": {
+          "description": "Torn: the shape of each piece's two torn sides (key = option id). Pieces that fit share a shape.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["start", "end"],
+            "properties": {
+              "start": { "enum": ["straight", "zigzag", "wave", "steps"] },
+              "end": { "enum": ["straight", "zigzag", "wave", "steps"] }
+            }
+          }
+        }
+      }
+    },
+    "mapMark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "icon"],
+      "properties": {
+        "x": { "$ref": "#/definitions/point" },
+        "y": { "$ref": "#/definitions/point" },
+        "icon": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "description": "SVG path data in the 100 x 60 box.", "type": "string", "minLength": 1 },
+        "next": { "description": "Index of the switch this branch leads to; without it the ride ends here.", "type": "integer", "minimum": 0 }
+      }
+    },
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "colour": { "description": "A CSS hex colour used to paint a lamp, lever or option.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
     "thing": {
@@ -175,7 +261,9 @@
                         "text": { "description": "Name for screen readers and tooltips.", "type": "string", "minLength": 1 },
                         "badge": { "description": "A small label drawn on the object, like a number plate.", "type": "string", "minLength": 1 },
                         "hidden": { "description": "Not on the screen until a rule shows it.", "type": "boolean" },
-                        "secret": { "description": "Only seen as a glimmer inside the beam of a light item; the team has to sweep the picture to find it.", "type": "boolean" }
+                        "secret": { "description": "Only seen as a glimmer inside the beam of a light item; the team has to sweep the picture to find it.", "type": "boolean" },
+                        "colour": { "description": "Tints the object's ring, like the colour of a car.", "$ref": "#/definitions/colour" },
+                        "writing": { "description": "Text painted on the picture back to front; it reads right only inside a mirror item's frame.", "type": "string", "minLength": 1 }
                       }
                     }
                   },
@@ -189,19 +277,28 @@
                         "id": { "$ref": "#/definitions/id" },
                         "icon": { "type": "string", "minLength": 1 },
                         "text": { "type": "string", "minLength": 1 },
-                        "light": { "description": "Selected, it turns the cursor into a flashlight that lights only a circle of the dark picture.", "type": "boolean" }
+                        "light": { "description": "Selected, it turns the cursor into a flashlight that lights only a circle of the dark picture.", "type": "boolean" },
+                        "mirror": { "description": "Selected, it turns the cursor into a mirror frame: writing inside it reads the right way round.", "type": "boolean" }
                       }
                     }
                   },
                   "locks": {
-                    "description": "Combinations: pick the options in the right order. The solution stays on the server.",
+                    "description": "Combinations: pick the options in the right order (or light every lamp of a board). The solution stays on the server.",
                     "type": "array",
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["id", "object", "options", "solution", "wrong"],
+                      "required": ["id", "object", "wrong"],
+                      "if": { "properties": { "kind": { "const": "lights" } }, "required": ["kind"] },
+                      "then": { "required": ["grid"] },
+                      "else": { "required": ["options", "solution"] },
                       "properties": {
                         "id": { "$ref": "#/definitions/id" },
+                        "kind": { "description": "sequence (default): the options in the right order. lights: a flipping-lamps board where any presses that light every lamp open it.", "enum": ["sequence", "lights"] },
+                        "grid": { "description": "Lights only: the starting lamps, one string per row (1 = lit, 0 = dark).", "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[01]+$" } },
+                        "display": { "description": "How a sequence lock is drawn: buttons (default), rings (turn an inner ring), switches (track switches and a riding cart), seats (put each name on a cabin of a wheel), torn (join torn pieces of a note).", "enum": ["buttons", "rings", "switches", "seats", "torn"] },
+                        "action": { "description": "Text of the button that tries the combination, for boards that need one (rings, switches).", "type": "string", "minLength": 1 },
+                        "face": { "$ref": "#/definitions/lockFace" },
                         "object": { "description": "The object that opens this lock's panel.", "type": "string", "minLength": 1 },
                         "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/thing" } },
                         "solution": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
@@ -231,6 +328,7 @@
                         "note": { "description": "A line added to the scene's notebook for good.", "type": "string", "minLength": 1 },
                         "label": { "description": "A name tag that stays on the rule's object.", "type": "string", "minLength": 1 },
                         "reveal": { "description": "Also show the note big on the picture, like a found inscription.", "type": "boolean" },
+                        "paper": { "description": "What the note is written on: scroll = an old parchment (on the picture and in the notebook).", "enum": ["scroll"] },
                         "call": { "description": "Locked pieces (from `pieces`) this moment needs: a child is called to open each one that is still closed.", "type": "array", "items": { "type": "string", "minLength": 1 } },
                         "give": { "type": "array", "items": { "type": "string", "minLength": 1 } },
                         "take": { "type": "array", "items": { "type": "string", "minLength": 1 } },
@@ -242,6 +340,19 @@
                     }
                   },
                   "goal": { "description": "The flag that, once set, solves the puzzle.", "type": "string", "minLength": 1 },
+                  "dark": { "description": "A flag that turns the lights out: once set, the picture is dark and only a flashlight shows it.", "type": "string", "minLength": 1 },
+                  "reward": { "description": "What flies to the code notebook when the scene is solved (a code digit). Sent to the browser only after the win.", "type": "string", "minLength": 1 },
+                  "music": {
+                    "description": "A quiet background tune for this ride, played by the browser's synthesizer (muted with the mute button).",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["notes", "beatsPerMinute"],
+                    "properties": {
+                      "notes": { "description": "Note names such as C5, F#4, or - for a rest, played in a loop.", "type": "array", "minItems": 2, "items": { "type": "string", "pattern": "^(-|[A-G]#?[2-6])$" } },
+                      "beatsPerMinute": { "type": "number", "minimum": 30, "maximum": 200 },
+                      "wave": { "enum": ["sine", "triangle", "square"] }
+                    }
+                  },
                   "nothing": { "description": "Said when a tap does nothing.", "type": "string", "minLength": 1 },
                   "nothingHappens": { "description": "Said when an item is used where it does not help.", "type": "string", "minLength": 1 }
                 }

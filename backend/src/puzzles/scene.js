@@ -1,3 +1,4 @@
+import { lights, lightsAllOn } from './lights.js';
 import { publicBase } from './publicQuestion.js';
 
 /**
@@ -45,6 +46,15 @@ export function parseLog(log) {
 const listOf = (value) => value ?? [];
 
 /**
+ * Is this try right? Most locks compare it with their solution; a lamp board
+ * accepts any presses that light every lamp, so it stores no solution at all.
+ */
+function lockOpens(lock, value) {
+  if (lock.kind === 'lights') return lightsAllOn(lock.grid, value.map(Number));
+  return value.length === lock.solution.length && value.every((id, i) => id === lock.solution[i]);
+}
+
+/**
  * Replays a log on a scene.
  * @returns {{ view: object, solved: boolean, refused: string | null }}  `refused` explains an action that could not happen at all (a wrong log, not a wrong guess)
  */
@@ -54,13 +64,18 @@ export function playScene(question, actions) {
   const flags = new Set();
   const inventory = [];
   const notes = [];
+  // What each note is written on (such as an old scroll); '' is the plain notebook look.
+  const papers = [];
   const openLocks = new Set();
   const labels = {};
   const fired = new Set();
   let say = '';
   let reveal = '';
+  let revealPaper = '';
   let call = [];
   let refused = null;
+  // How many locks are solved: the ride wakes up a little with each one.
+  let solvedLocks = 0;
 
   const satisfied = (rule) => listOf(rule.requires).every((flag) => flags.has(flag)) && !listOf(rule.unless).some((flag) => flags.has(flag));
 
@@ -71,11 +86,17 @@ export function playScene(question, actions) {
     for (const object of listOf(effects.show)) visible.add(object);
     for (const object of listOf(effects.hide)) visible.delete(object);
     for (const lock of listOf(effects.open)) openLocks.add(lock);
-    if (effects.note) notes.push(effects.note);
+    if (effects.note) {
+      notes.push(effects.note);
+      papers.push(effects.paper ?? '');
+    }
     // A name tag that stays on the object the rule was about.
     if (effects.label && effects.object) labels[effects.object] = effects.label;
     // The note is shown big on the picture, like an inscription that has just been found.
-    if (effects.reveal && effects.note) reveal = effects.note;
+    if (effects.reveal && effects.note) {
+      reveal = effects.note;
+      revealPaper = effects.paper ?? '';
+    }
     // The scene needs these locked pieces now: the screen calls a child for each.
     if (effects.call) call = [...effects.call];
     if (effects.say) say = effects.say;
@@ -93,6 +114,7 @@ export function playScene(question, actions) {
   for (const action of actions) {
     say = '';
     reveal = '';
+    revealPaper = '';
     call = [];
     if (action.kind === 'tap') {
       if (!visible.has(action.object)) { refused = `"${action.object}" is not on the screen`; break; }
@@ -103,30 +125,57 @@ export function playScene(question, actions) {
     } else {
       const lock = listOf(scene.locks).find((candidate) => candidate.id === action.lock);
       if (!lock || !openLocks.has(lock.id)) { refused = `lock "${action.lock}" is not open`; break; }
-      const right = action.value.length === lock.solution.length && action.value.every((id, i) => id === lock.solution[i]);
-      if (!right) say = lock.wrong;
+      if (!lockOpens(lock, action.value)) say = lock.wrong;
       else {
         openLocks.delete(lock.id);
+        solvedLocks += 1;
         fire((rule) => rule.on === 'lock' && rule.lock === lock.id);
       }
     }
   }
 
+  const solved = flags.has(scene.goal);
   return {
-    solved: flags.has(scene.goal),
+    solved,
     refused,
     view: {
+      solvedLocks,
+      // The code digit is part of the win; it only reaches the browser once the scene is solved.
+      ...(solved && scene.reward ? { reward: scene.reward } : {}),
       objects: [...visible],
       items: [...inventory],
       notes: [...notes],
+      papers: [...papers],
       openLocks: [...openLocks],
       say,
       reveal,
+      revealPaper,
       call,
       labels: { ...labels },
-      solved: flags.has(scene.goal),
+      // The lights go out (a tunnel): only a flashlight shows the picture.
+      dark: scene.dark !== undefined && flags.has(scene.dark),
+      solved,
     },
   };
+}
+
+/** The drawing of a ring, track or torn note must fit the lock it belongs to. */
+function faceProblem(lock) {
+  const { face = {}, display } = lock;
+  const ids = lock.options.map((option) => option.id);
+  if (display === 'rings') {
+    if (!face.ring) return 'a rings lock needs face.ring';
+    if (face.ring.inner.length !== ids.length) return 'the inner ring needs one mark for every outer position';
+    if (!face.ring.windows.every((window) => ids.includes(window.at))) return 'a window sits on an unknown position';
+  }
+  if (display === 'switches') {
+    if (!face.track) return 'a switches lock needs face.track';
+    if (face.track.switches.length !== lock.solution.length) return 'the track needs one switch for every slot';
+    const branches = face.track.switches.flatMap((one) => [one.left, one.right]);
+    if (branches.some((branch) => branch.next !== undefined && !face.track.switches[branch.next])) return 'a branch leads to an unknown switch';
+  }
+  if (display === 'torn' && !ids.every((id) => face.edges?.[id])) return 'every piece of a torn note needs its edges';
+  return null;
 }
 
 /** Everything a rule or a walkthrough can name, to catch typos when the game loads. */
@@ -138,10 +187,18 @@ function referenceProblem(question) {
   const unique = (list) => new Set(list).size === list.length;
   if (!unique([...scene.objects.map((o) => o.id), ...scene.items.map((i) => i.id), ...listOf(scene.locks).map((l) => l.id)])) return 'objects, items and locks must have different ids';
   for (const lock of listOf(scene.locks)) {
-    const options = new Set(lock.options.map((option) => option.id));
     if (!objects.has(lock.object)) return `lock "${lock.id}" sits on an unknown object`;
+    if (lock.kind === 'lights') {
+      const broken = lights.problem({ grid: lock.grid });
+      if (broken) return `lock "${lock.id}": ${broken}`;
+      continue;
+    }
+    if (!lock.options || !lock.solution) return `lock "${lock.id}" needs options and a solution`;
+    const options = new Set(lock.options.map((option) => option.id));
     if (!lock.solution.every((id) => options.has(id))) return `lock "${lock.id}" has a solution that is not among its options`;
     if (lock.slotLabels && lock.slotLabels.length !== lock.solution.length) return `lock "${lock.id}" needs one slot label for every slot`;
+    const broken = faceProblem(lock);
+    if (broken) return `lock "${lock.id}": ${broken}`;
   }
   for (const rule of scene.rules) {
     if (rule.on !== 'lock' && !objects.has(rule.object)) return `a rule names an unknown object "${rule.object}"`;
@@ -153,6 +210,16 @@ function referenceProblem(question) {
     if (listOf(rule.call).some((piece) => !Object.hasOwn(question.pieces ?? {}, piece))) return 'a rule calls a child for an unknown piece';
   }
   return null;
+}
+
+/** A lock as the browser sees it: what to draw, never the solution. */
+function publicLock(lock) {
+  const shown = { id: lock.id, object: lock.object, kind: lock.kind ?? 'sequence' };
+  for (const field of ['display', 'prompt', 'slotLabels', 'options', 'grid', 'face', 'action']) {
+    if (lock[field] !== undefined) shown[field] = structuredClone(lock[field]);
+  }
+  if (lock.solution) shown.length = lock.solution.length;
+  return shown;
 }
 
 /** @type {PuzzlePlugin & { act: (question: any, log: unknown) => { ok: boolean, view?: object, error?: string } }} */
@@ -183,9 +250,9 @@ export const scene = {
         background: structuredClone(data.background),
         objects: structuredClone(data.objects),
         items: structuredClone(data.items),
-        locks: listOf(data.locks).map(({ id, object, options, solution, prompt, slotLabels }) => ({
-          id, object, options: structuredClone(options), length: solution.length, ...(prompt ? { prompt } : {}), ...(slotLabels ? { slotLabels: [...slotLabels] } : {}),
-        })),
+        lockCount: listOf(data.locks).length,
+        ...(data.music ? { music: structuredClone(data.music) } : {}),
+        locks: listOf(data.locks).map(publicLock),
       },
     };
   },

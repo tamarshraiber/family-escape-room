@@ -68,6 +68,18 @@ function isSolvable(question) {
   return equations.every((equation) => equation.flippedBy.some(Boolean) || !equation.needsFlip);
 }
 
+/**
+ * Do these presses (cell numbers) light every lamp of this grid? Shared with the
+ * lamp boards inside scenes, so both play by exactly the same rule.
+ * @param {string[]} grid @param {number[]} presses
+ */
+export function lightsAllOn(grid, presses) {
+  const question = { grid };
+  const size = sizeOf(question);
+  if (!presses.every((cell) => Number.isInteger(cell) && cell >= 0 && cell < size.rows * size.cols)) return false;
+  return press(startingLamps(question), presses, size).every(Boolean);
+}
+
 /** @type {PuzzlePlugin} */
 export const lights = {
   type: 'lights',
@@ -78,7 +90,7 @@ export const lights = {
     const size = sizeOf(question);
     const count = size.rows * size.cols;
     if (!parts.every((part) => WHOLE_NUMBER.test(part) && Number(part) < count)) return false;
-    return press(startingLamps(question), parts.map(Number), size).every(Boolean);
+    return lightsAllOn(question.grid, parts.map(Number));
   },
 
   /** The starting grid is shown; nothing secret is in the question. */

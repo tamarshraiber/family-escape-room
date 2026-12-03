@@ -803,8 +803,7 @@
 .scene-picture {
   position: relative;
   overflow: hidden;
-  inline-size: min(100%, calc((100dvh - 22rem) * 16 / 9));
-  margin-inline: auto;
+  inline-size: 100%;
   aspect-ratio: 16 / 9;
   border: 3px solid var(--edge);
   border-radius: 1rem;

@@ -105,6 +105,122 @@ test('scene: problem() catches typos and unsolvable scenes', () => {
   assert.match(puzzleRegistry.problem(badSolution), /not among its options/);
 });
 
+// A scene that uses the newer pieces: a lamp board, a code digit, and lights going out.
+const boardScene = () => {
+  const copy = structuredClone(question);
+  copy.scene.objects.push({ id: 'panel', x: 40, y: 40, icon: '🔌', text: 'panel' });
+  // Pressing the middle lamp (cell 4) lights all nine.
+  copy.scene.locks.push({ id: 'board', object: 'panel', kind: 'lights', grid: ['101', '000', '101'], wrong: 'not yet' });
+  copy.scene.rules.splice(4, 1,
+    { on: 'lock', lock: 'door-lock', set: ['tunnel'], open: ['board'], say: 'dark!' },
+    { on: 'lock', lock: 'board', set: ['out'], say: 'free!' });
+  copy.scene.dark = 'tunnel';
+  copy.scene.reward = '7';
+  copy.walkthrough = [...question.walkthrough, 'l:board=4'];
+  return copy;
+};
+const toDoor = 't:sign;t:chest;u:door+key;l:door-lock=b,a';
+
+test('scene: a lamp board opens for any presses that light every lamp, and keeps no solution', () => {
+  const board = boardScene();
+  assert.deepEqual(validate('questions', { questions: [board] }).errors, []);
+  assert.equal(puzzleRegistry.problem(board), null);
+  assert.equal(puzzleRegistry.check(board, `${toDoor};l:board=4`), true);
+  // Pressing a lamp twice undoes it, so these presses also light all nine.
+  assert.equal(puzzleRegistry.check(board, `${toDoor};l:board=0,4,0`), true);
+  const wrong = playScene(board, parseLog(`${toDoor};l:board=0`));
+  assert.equal(wrong.view.say, 'not yet');
+  assert.equal(wrong.solved, false);
+  assert.equal(puzzleRegistry.check(board, `${toDoor};l:board=99`), false);
+  const shown = puzzleRegistry.toPublic(board).scene.locks.find((lock) => lock.id === 'board');
+  assert.deepEqual(shown.grid, ['101', '000', '101']);
+  assert.equal(shown.kind, 'lights');
+});
+
+test('scene: a broken lamp board is caught when the game loads', () => {
+  const board = boardScene();
+  board.scene.locks[1].grid = ['10', '101'];
+  assert.match(puzzleRegistry.problem(board), /lock "board"/);
+});
+
+test('scene: the code digit reaches the browser only after the win; solved locks are counted', () => {
+  const board = boardScene();
+  const halfway = playScene(board, parseLog(toDoor)).view;
+  assert.equal(halfway.reward, undefined);
+  assert.equal(halfway.solvedLocks, 1);
+  assert.equal(JSON.stringify(puzzleRegistry.toPublic(board)).includes('"7"'), false);
+  const won = playScene(board, parseLog(`${toDoor};l:board=4`)).view;
+  assert.equal(won.reward, '7');
+  assert.equal(won.solvedLocks, 2);
+  assert.equal(won.solved, true);
+});
+
+test('scene: the lights go out only once the dark flag is set', () => {
+  const board = boardScene();
+  assert.equal(playScene(board, parseLog('t:sign')).view.dark, false);
+  assert.equal(playScene(board, parseLog(toDoor)).view.dark, true);
+  assert.equal(playScene(question, parseLog(toDoor)).view.dark, false);
+});
+
+/** The door lock drawn as rings, switches or a torn note, with what each needs. */
+const drawnAs = (display, face) => {
+  const copy = structuredClone(question);
+  Object.assign(copy.scene.locks[0], { display, face });
+  return copy;
+};
+const track = {
+  station: { x: 50, y: 55, icon: '🏠' },
+  lead: 'M50 55 L50 40',
+  switches: [
+    { x: 50, y: 40, left: { path: 'M50 40 L30 20', next: 1 }, right: { path: 'M50 40 L70 20' } },
+    { x: 30, y: 20, left: { path: 'M30 20 L10 10' }, right: { path: 'M30 20 L50 10' } },
+  ],
+};
+
+test('scene: rings, switches and torn notes check their drawing against the lock', () => {
+  const rings = drawnAs('rings', { ring: { inner: ['☀', 'x'], windows: [{ at: 'a', mark: '★' }] } });
+  assert.equal(puzzleRegistry.problem(rings), null);
+  assert.deepEqual(validate('questions', { questions: [rings] }).errors, []);
+  assert.match(puzzleRegistry.problem(drawnAs('rings', {})), /needs face.ring/);
+  assert.match(puzzleRegistry.problem(drawnAs('rings', { ring: { inner: ['☀'], windows: [{ at: 'a', mark: '★' }] } })), /one mark for every outer position/);
+  assert.match(puzzleRegistry.problem(drawnAs('rings', { ring: { inner: ['☀', 'x'], windows: [{ at: 'z', mark: '★' }] } })), /unknown position/);
+
+  const switches = drawnAs('switches', { track });
+  assert.equal(puzzleRegistry.problem(switches), null);
+  assert.deepEqual(validate('questions', { questions: [switches] }).errors, []);
+  assert.match(puzzleRegistry.problem(drawnAs('switches', {})), /needs face.track/);
+  assert.match(puzzleRegistry.problem(drawnAs('switches', { track: { ...track, switches: [track.switches[1]] } })), /one switch for every slot/);
+  const lost = structuredClone(track);
+  lost.switches[0].left.next = 5;
+  assert.match(puzzleRegistry.problem(drawnAs('switches', { track: lost })), /unknown switch/);
+
+  const torn = drawnAs('torn', { edges: { a: { start: 'straight', end: 'zigzag' }, b: { start: 'zigzag', end: 'straight' } } });
+  assert.equal(puzzleRegistry.problem(torn), null);
+  assert.match(puzzleRegistry.problem(drawnAs('torn', { edges: { a: { start: 'straight', end: 'zigzag' } } })), /needs its edges/);
+});
+
+test('scene: the browser gets the drawing of a lock but never its solution', () => {
+  const shown = puzzleRegistry.toPublic(drawnAs('switches', { track })).scene.locks[0];
+  assert.deepEqual(shown.face.track, track);
+  assert.equal(shown.display, 'switches');
+  assert.equal(shown.length, 2);
+  assert.equal('solution' in shown, false);
+});
+
+test('scene: a note can be written on a scroll, on the picture and in the notebook', () => {
+  const scroll = structuredClone(question);
+  Object.assign(scroll.scene.rules[0], { reveal: true, paper: 'scroll' });
+  assert.deepEqual(validate('questions', { questions: [scroll] }).errors, []);
+  const read = playScene(scroll, parseLog('t:sign')).view;
+  assert.equal(read.revealPaper, 'scroll');
+  assert.deepEqual(read.papers, ['scroll']);
+  // the next action closes the scroll on the picture; the notebook line keeps its paper
+  const later = playScene(scroll, parseLog('t:sign;t:chest')).view;
+  assert.equal(later.revealPaper, '');
+  assert.deepEqual(later.papers, ['scroll']);
+  assert.deepEqual(playScene(question, parseLog('t:sign')).view.papers, ['']);
+});
+
 test('scene: a rule can leave a name tag on its object and show its note as a found inscription', () => {
   const tagged = structuredClone(question);
   tagged.scene.rules[0] = { ...tagged.scene.rules[0], reveal: true };

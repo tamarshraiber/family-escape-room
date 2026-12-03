@@ -74,7 +74,7 @@
     "play.begin": "Start solving",
     "play.fullscreen": "Full screen",
     "scene.play": "Play the clip",
-    "card.peek": "Peek at the ride",
+    "card.peek": "Exit",
     "card.back": "Back to the puzzle",
     "lock.label": "Locked piece",
     "lock.preview": "The team puzzle",
@@ -104,6 +104,10 @@
     "hint.denied.automatic-only": "Hints appear automatically.",
     "hint.denied.game-limit-reached": "No hints left for this game.",
     "hint.denied.no-more-hints": "No more hints for this puzzle.",
-    "hint.denied.not-yet": "Not yet."
+    "hint.denied.not-yet": "Not yet.",
+    "scene.mirrorOn": "You are holding the mirror! Move it over some writing, and tap it once it reads right",
+    "scene.won": "The ride is awake!",
+    "scene.reward": "Code digit",
+    "scene.lockTry": "Try"
   }
 }

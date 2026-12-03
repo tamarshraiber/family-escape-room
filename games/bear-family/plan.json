@@ -42,7 +42,7 @@
       "id": "bumper-cars",
       "puzzles": [
         {
-          "questionId": "cars-lamps",
+          "questionId": "cars-scene",
           "keys": [
             {
               "pieceId": "a",
@@ -61,12 +61,7 @@
                 "bumper-cars-b-3",
                 "bumper-cars-b-4"
               ]
-            }
-          ]
-        },
-        {
-          "questionId": "cars-cipher",
-          "keys": [
+            },
             {
               "pieceId": "c",
               "questionIds": [
@@ -76,10 +71,8 @@
                 "bumper-cars-c-4"
               ]
             }
-          ]
-        },
-        {
-          "questionId": "cars-lights"
+          ],
+          "onDemand": true
         }
       ]
     },
@@ -87,10 +80,10 @@
       "id": "roller-coaster",
       "puzzles": [
         {
-          "questionId": "coaster-lanterns",
+          "questionId": "coaster-scene",
           "keys": [
             {
-              "pieceId": "a",
+              "pieceId": "c",
               "questionIds": [
                 "roller-coaster-a-1",
                 "roller-coaster-a-2",
@@ -99,21 +92,16 @@
               ]
             },
             {
-              "pieceId": "b",
+              "pieceId": "a",
               "questionIds": [
                 "roller-coaster-b-1",
                 "roller-coaster-b-2",
                 "roller-coaster-b-3",
                 "roller-coaster-b-4"
               ]
-            }
-          ]
-        },
-        {
-          "questionId": "coaster-note",
-          "keys": [
+            },
             {
-              "pieceId": "c",
+              "pieceId": "b",
               "questionIds": [
                 "roller-coaster-c-1",
                 "roller-coaster-c-2",
@@ -121,7 +109,8 @@
                 "roller-coaster-c-4"
               ]
             }
-          ]
+          ],
+          "onDemand": true
         }
       ]
     },
@@ -129,7 +118,7 @@
       "id": "ferris-wheel",
       "puzzles": [
         {
-          "questionId": "wheel-lamp",
+          "questionId": "wheel-scene",
           "keys": [
             {
               "pieceId": "a",
@@ -139,12 +128,7 @@
                 "ferris-wheel-a-3",
                 "ferris-wheel-a-4"
               ]
-            }
-          ]
-        },
-        {
-          "questionId": "wheel-dial",
-          "keys": [
+            },
             {
               "pieceId": "b",
               "questionIds": [
@@ -163,7 +147,8 @@
                 "ferris-wheel-c-4"
               ]
             }
-          ]
+          ],
+          "onDemand": true
         }
       ]
     },

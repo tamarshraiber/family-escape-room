@@ -1,30 +1,40 @@
 /**
  * Scene renderer (a digital escape-room scene): the ride's picture with things to
- * tap, a bag of items, a notebook and combination locks. It holds no rules: every
- * step goes to the server as the full list of what the team did, and the server
- * answers with what is on the screen now (see backend/src/puzzles/scene.js).
+ * tap, a bag of items, a notebook and locks. It holds no rules: every step goes to
+ * the server as the full list of what the team did, and the server answers with
+ * what is on the screen now (see backend/src/puzzles/scene.js).
  *
- * A "light" item (a flashlight) turns the cursor into a torch: the picture goes
- * dark and only a circle around the pointer is lit. Things marked "secret" glimmer
- * only inside that circle, so the team has to sweep the picture to find them.
+ * Items with powers change the pointer:
+ *   light  a flashlight: the picture goes dark except a circle around the pointer,
+ *          where "secret" things glimmer.
+ *   mirror a mirror frame: writing painted back to front reads right inside it.
+ * The ride wakes up a little with every solved lock (brighter picture, lamps on
+ * the top edge), and a "dark" view turns the lights out until a flashlight is used.
  */
 
-import { button, element, ownDirection } from '../dom.js';
+import { button, element, ownDirection, reducedMotion } from '../dom.js';
+import { burst } from '../effects.js';
 import { format, t } from '../i18n.js';
 import { contextOf, richText } from '../richText.js';
+import { playSound, startMusic } from '../sounds.js';
+import { drawBoard, isBigBoard } from './sceneLocks.js';
 
-/** How long the finished scene stays on screen before the answer is sent, so the win is seen. */
-const WIN_PAUSE_MS = 1200;
+/** How long the win is celebrated before the answer is sent. */
+const WIN_PAUSE_MS = 3200;
+const ENTER_MS = 1800;
+const FLY_MS = 750;
 const ACTION_SEPARATOR = ';';
 /** Where the torch sits before the pointer has moved: far outside the picture. */
 const OFF_SCREEN = '-999px';
+/** The picture starts dim and reaches its full brightness when the last lock opens. */
+const DIM_START = 0.5;
 
 export const scene = {
   type: 'scene',
 
   /**
    * @param {HTMLElement} container
-   * @param {{ id: string, scene: any }} puzzle
+   * @param {{ id: string, prompt: string, scene: any }} puzzle
    * @param {(answer: string) => void} submit
    * @param {object} helpers
    * @param {import('../richText.js').TextContext} [helpers.context]
@@ -37,17 +47,24 @@ export const scene = {
     const storeKey = `scene:${new URLSearchParams(location.search).get('session')}:${puzzle.id}`;
     const objectById = new Map(data.objects.map((object) => [object.id, object]));
     const itemById = new Map(data.items.map((item) => [item.id, item]));
+    const lockById = new Map(data.locks.map((lock) => [lock.id, lock]));
+    const lockCount = data.lockCount ?? data.locks.length;
 
     /** @type {string[]} */
     let log = [];
     try { log = JSON.parse(sessionStorage.getItem(storeKey) ?? '[]'); } catch { log = []; }
     let view = {
       objects: data.objects.filter((object) => !object.hidden).map((object) => object.id),
-      items: [], notes: [], openLocks: [], labels: {}, say: '', reveal: '', solved: false,
+      items: [], notes: [], openLocks: [], labels: {}, say: '', reveal: '', solved: false, solvedLocks: 0, dark: false,
     };
     let selectedItem = null;
     let busy = false;
     let finished = false;
+    /** Where the last tap was, so a found item can fly from there to the bag. */
+    let lastTap = null;
+
+    const text = (value) => ownDirection(element('span', '', richText(value, context)));
+    const lines = (value) => value.split('\n').map((line) => element('div', '', text(line)));
 
     // ---- the picture --------------------------------------------------------
     const picture = element('div', 'scene-picture');
@@ -57,61 +74,100 @@ export const scene = {
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
-    video.style.setProperty('--brightness', String(data.background.brightness ?? 1));
     // A clip is shown frozen on its first frame, exactly like the picture behind the rest of the game.
     video.addEventListener('loadeddata', () => { video.currentTime = 0; video.pause(); });
     if (mediaUrl) video.src = mediaUrl(data.background.path);
+    const bulbs = element('div', 'scene-bulbs', Array.from({ length: lockCount }, () => element('span', 'bulb')));
+    bulbs.setAttribute('aria-hidden', 'true');
+    const writings = element('div', 'scene-writings');
+    const trueWritings = element('div', 'scene-writings true');
+    trueWritings.setAttribute('aria-hidden', 'true');
     const objectsLayer = element('div', 'scene-objects');
     const darkness = element('div', 'scene-darkness');
     const torch = element('div', 'scene-torch', '🔦');
+    const mirrorFrame = element('div', 'scene-mirror');
     const inscription = element('div', 'scene-inscription');
     inscription.hidden = true;
     const lockPanel = element('div', 'scene-lock');
     lockPanel.hidden = true;
-    picture.append(video, darkness, objectsLayer, torch, inscription, lockPanel);
+    const winBanner = element('div', 'scene-win');
+    winBanner.hidden = true;
+    picture.append(video, writings, trueWritings, darkness, objectsLayer, bulbs, torch, mirrorFrame, inscription, lockPanel, winBanner);
 
-    // ---- the strip under it -------------------------------------------------
-    const saying = element('p', 'scene-say');
+    // ---- beside it ----------------------------------------------------------
+    const saying = element('div', 'scene-say');
     saying.setAttribute('aria-live', 'polite');
+    const sayText = element('div', 'say-bubble');
+    saying.append(element('span', 'say-avatar', '🐻'), sayText);
     const bag = element('div', 'scene-bag');
-    const notebook = element('details', 'scene-notes');
+    const notebook = element('section', 'scene-notes');
     const notesList = element('ul');
-    notebook.append(element('summary', '', `📓 ${t('scene.notes')}`), notesList);
+    notebook.append(element('h3', '', `📓 ${t('scene.notes')}`), notesList);
 
-    const text = (value) => ownDirection(element('span', '', richText(value, context)));
-    const lines = (value) => value.split('\n').map((line) => element('div', '', text(line)));
+    function say(content, mood = '') {
+      sayText.replaceChildren(content);
+      saying.dataset.mood = mood;
+      saying.classList.remove('pop');
+      void saying.offsetWidth; // restarts the animation
+      saying.classList.add('pop');
+    }
 
-    // ---- the torch ----------------------------------------------------------
-    const lightOn = () => selectedItem !== null && itemById.get(selectedItem)?.light === true;
+    // ---- the pointer tools ----------------------------------------------------
+    const selected = () => (selectedItem ? itemById.get(selectedItem) : null);
 
-    function moveTorch(event) {
+    function movePointer(event) {
       const box = picture.getBoundingClientRect();
       picture.style.setProperty('--mx', `${event.clientX - box.left}px`);
       picture.style.setProperty('--my', `${event.clientY - box.top}px`);
     }
-    picture.addEventListener('pointermove', moveTorch);
-    picture.addEventListener('pointerdown', moveTorch);
+    picture.addEventListener('pointermove', movePointer);
+    picture.addEventListener('pointerdown', (event) => {
+      movePointer(event);
+      lastTap = { x: event.clientX, y: event.clientY };
+    });
     picture.addEventListener('pointerleave', () => {
       picture.style.setProperty('--mx', OFF_SCREEN);
       picture.style.setProperty('--my', OFF_SCREEN);
     });
 
-    function refreshTorch() {
-      picture.classList.toggle('dark', lightOn());
+    function refreshTools() {
+      picture.classList.toggle('dark', selected()?.light === true);
+      picture.classList.toggle('mirroring', selected()?.mirror === true);
+      picture.classList.toggle('night', view.dark === true);
     }
 
     // ---- drawing ------------------------------------------------------------
+    function writingNode(object, layer) {
+      // The painted (back-to-front) writing shows a locked word as a smudge; the true one, inside the mirror, shows its padlock.
+      const painted = object.writing.replace(/\{([\w-]+)\}/g, (_, id) => context.locks?.get(id)?.value ?? '▒▒▒▒▒');
+      const node = element('span', 'writing', layer === writings ? painted : richText(object.writing, context));
+      node.style.left = `${object.x}%`;
+      node.style.top = `${object.y}%`;
+      if (layer === writings) {
+        node.setAttribute('role', 'button');
+        node.setAttribute('aria-label', object.text);
+        node.tabIndex = 0;
+        node.addEventListener('click', () => tapObject(object));
+      }
+      return node;
+    }
+
     function drawObjects() {
-      objectsLayer.replaceChildren(...view.objects.map((id) => {
-        const object = objectById.get(id);
+      const shown = view.objects.map((id) => objectById.get(id));
+      writings.replaceChildren(...shown.filter((object) => object.writing).map((object) => writingNode(object, writings)));
+      trueWritings.replaceChildren(...shown.filter((object) => object.writing).map((object) => writingNode(object, trueWritings)));
+      objectsLayer.replaceChildren(...shown.filter((object) => !object.writing).map((object) => {
         const node = button('scene-object', [element('span', 'icon', object.icon), ...(object.badge ? [element('span', 'badge-number', object.badge)] : [])], () => tapObject(object));
         node.style.left = `${object.x}%`;
         node.style.top = `${object.y}%`;
+        if (object.colour) node.style.setProperty('--colour', object.colour);
+        node.classList.toggle('coloured', Boolean(object.colour));
+        node.dataset.id = object.id;
         node.setAttribute('aria-label', object.text);
         node.title = object.text;
         node.classList.toggle('secret', object.secret === true);
-        node.classList.toggle('has-lock', view.openLocks.some((lockId) => data.locks.find((lock) => lock.id === lockId)?.object === id));
-        if (view.labels[id]) node.append(element('span', 'object-label', view.labels[id]));
+        node.classList.toggle('has-lock', data.locks.some((lock) => lock.object === object.id && view.openLocks.includes(lock.id)));
+        if (view.labels[object.id]) node.append(element('span', 'object-label', text(view.labels[object.id])));
         return node;
       }));
     }
@@ -121,13 +177,16 @@ export const scene = {
         element('span', 'bag-label', `🎒 ${t('scene.bag')}`),
         ...(view.items.length === 0 ? [element('span', 'bag-empty', t('scene.bagEmpty'))] : view.items.map((id) => {
           const item = itemById.get(id);
-          const node = button('scene-item', `${item.icon} ${item.text}`, () => {
+          const node = button('scene-item', [element('span', 'item-icon', item.icon), ` ${item.text}`], () => {
             selectedItem = selectedItem === id ? null : id;
-            refreshTorch();
+            playSound('tap');
+            refreshTools();
             drawBag();
-            if (!selectedItem) saying.textContent = '';
-            else saying.textContent = format(item.light ? 'scene.lightOn' : 'scene.selected', { item: item.text });
+            if (!selectedItem) return;
+            const key = item.light ? 'scene.lightOn' : item.mirror ? 'scene.mirrorOn' : 'scene.selected';
+            say(format(key, { item: item.text }));
           });
+          node.dataset.id = id;
           node.setAttribute('aria-pressed', String(selectedItem === id));
           return node;
         })),
@@ -136,26 +195,34 @@ export const scene = {
 
     let knownNotes = 0;
     function drawNotes() {
-      // A new note opens the notebook by itself: the team needs what is written in it.
-      if (view.notes.length > knownNotes) notebook.open = true;
+      notesList.replaceChildren(...view.notes.map((note, i) => {
+        const line = element('li', i >= knownNotes ? 'new-note' : '', lines(note));
+        const paper = view.papers?.[i];
+        if (paper) line.classList.add(`paper-${paper}`);
+        return line;
+      }));
+      if (view.notes.length > knownNotes) notesList.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
       knownNotes = view.notes.length;
-      notesList.replaceChildren(...view.notes.map((note) => element('li', '', lines(note))));
-      notebook.hidden = view.notes.length === 0;
+      notebook.classList.toggle('empty', view.notes.length === 0);
     }
 
-    function drawSaying() {
-      if (view.say) saying.replaceChildren(text(view.say));
+    /** The ride wakes up with each solved lock: a lamp on its top edge, and a brighter picture. */
+    function drawProgress() {
+      const done = view.solved ? lockCount : view.solvedLocks ?? 0;
+      [...bulbs.children].forEach((bulb, i) => bulb.classList.toggle('on', i < done));
+      const awake = lockCount === 0 ? 1 : done / lockCount;
+      const base = data.background.brightness ?? 1;
+      video.style.setProperty('--brightness', String(base * (DIM_START + (1 - DIM_START) * awake)));
+      video.style.setProperty('--saturate', String(0.55 + 0.45 * awake));
     }
 
-    /** A found inscription appears large on the picture, with a flash. It stays until it is tapped. */
+    /** A found inscription appears large on the picture, with a flash. It stays until it is closed. */
     function showInscription() {
-      if (!view.reveal) {
-        inscription.hidden = true;
-        return;
-      }
+      if (!view.reveal) return;
       const close = button('quiet', t('scene.lockClose'), () => { inscription.hidden = true; });
       inscription.replaceChildren(element('div', 'inscription-text', lines(view.reveal)), close);
       inscription.hidden = false;
+      inscription.classList.toggle('paper-scroll', view.revealPaper === 'scroll');
       inscription.classList.remove('flash');
       void inscription.offsetWidth; // restarts the animation
       inscription.classList.add('flash');
@@ -165,51 +232,52 @@ export const scene = {
       drawObjects();
       drawBag();
       drawNotes();
-      drawSaying();
-      refreshTorch();
+      drawProgress();
+      refreshTools();
+    }
+
+    /** A newly found item flies from where it was tapped into the bag. */
+    function flyToBag(itemId) {
+      const target = bag.querySelector(`[data-id="${itemId}"]`);
+      if (!target || reducedMotion()) return;
+      const from = lastTap ?? (() => { const box = picture.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })();
+      const to = target.getBoundingClientRect();
+      const flyer = element('div', 'scene-flyer', itemById.get(itemId).icon);
+      flyer.style.left = `${from.x}px`;
+      flyer.style.top = `${from.y}px`;
+      document.body.append(flyer);
+      flyer.animate([
+        { translate: '-50% -50%', scale: 2.4, offset: 0 },
+        { translate: `calc(-50% + ${(to.left + to.width / 2 - from.x) / 2}px) calc(-50% + ${(to.top - from.y) / 2 - 80}px)`, scale: 1.8, offset: 0.5 },
+        { translate: `calc(-50% + ${to.left + to.width / 2 - from.x}px) calc(-50% + ${to.top + to.height / 2 - from.y}px)`, scale: 0.7, offset: 1 },
+      ], { duration: FLY_MS, easing: 'ease-in-out' }).finished.then(() => {
+        flyer.remove();
+        target.classList.add('arrived');
+      });
     }
 
     // ---- locks --------------------------------------------------------------
+    let board = null;
+
     function openLockPanel(lock) {
-      const picked = [];
-      const slots = element('div', 'lock-slots');
-      const options = element('div', 'lock-options');
-      const redraw = () => {
-        slots.replaceChildren(...Array.from({ length: lock.length }, (_, i) => {
-          const option = lock.options.find((candidate) => candidate.id === picked[i]);
-          const slot = element('span', 'lock-slot', option ? [option.icon, option.text].filter(Boolean).join(' ') : '?');
-          if (option?.colour) slot.style.setProperty('--colour', option.colour);
-          const label = lock.slotLabels?.[i];
-          return label ? element('div', 'lock-slot-wrap', [element('span', 'lock-slot-label', text(label)), slot]) : slot;
-        }));
-      };
-      lock.options.forEach((option) => {
-        const node = button('lock-option', [option.icon, option.text].filter(Boolean).join(' '), async () => {
-          if (picked.length >= lock.length || picked.includes(option.id) || busy) return;
-          picked.push(option.id);
-          node.disabled = true;
-          redraw();
-          if (picked.length === lock.length) {
-            lockPanel.hidden = true;
-            await step(`l:${lock.id}=${picked.join(',')}`);
-          }
-        });
-        if (option.colour) node.style.setProperty('--colour', option.colour);
-        options.append(node);
-      });
-      const close = button('secondary', t('scene.lockClose'), () => { lockPanel.hidden = true; });
-      const clear = button('secondary', t('scene.lockClear'), () => {
-        picked.length = 0;
-        options.querySelectorAll('button').forEach((node) => { node.disabled = false; });
-        redraw();
+      board = drawBoard(lock, {
+        text,
+        close: () => { lockPanel.hidden = true; board = null; },
+        send: async (values) => {
+          const opened = await step(`l:${lock.id}=${values.join(',')}`);
+          if (opened === false) board?.wrong();
+          return opened;
+        },
       });
       lockPanel.replaceChildren(
         ...(lock.prompt ? [element('div', 'lock-prompt', lines(lock.prompt))] : []),
-        slots, options, element('div', 'lock-actions', [clear, close]),
+        board.element,
+        element('div', 'lock-actions', board.actions),
       );
-      lockPanel.classList.toggle('compact', Boolean(lock.slotLabels));
+      lockPanel.classList.toggle('big', isBigBoard(lock));
+      lockPanel.classList.toggle('compact', !isBigBoard(lock) && Boolean(lock.slotLabels));
       lockPanel.hidden = false;
-      redraw();
+      playSound('whoosh');
     }
 
     // ---- calling a child ----------------------------------------------------
@@ -225,53 +293,101 @@ export const scene = {
       if (chip?.dataset.piece) callFor([chip.dataset.piece]);
     });
 
+    // ---- winning ------------------------------------------------------------
+    function celebrate() {
+      finished = true;
+      lockPanel.hidden = true;
+      picture.classList.add('won');
+      playSound('win');
+      burst();
+      winBanner.replaceChildren(
+        element('div', 'win-title', `✨ ${t('scene.won')} ✨`),
+        ...(view.reward ? [element('div', 'win-reward', [element('small', '', t('scene.reward')), element('b', '', view.reward)])] : []),
+      );
+      winBanner.hidden = false;
+      setTimeout(() => submit(log.join(ACTION_SEPARATOR)), reducedMotion() ? WIN_PAUSE_MS / 2 : WIN_PAUSE_MS);
+    }
+
     // ---- acting -------------------------------------------------------------
     function remember() {
       try { sessionStorage.setItem(storeKey, JSON.stringify(log)); } catch { /* private mode: the scene still works */ }
     }
 
-    /** Sends the whole log plus one new action; keeps it only if the server accepts it. */
+    /** What changed between two views decides the sound and the little animations. */
+    function react(before, action) {
+      const newItems = view.items.filter((id) => !before.items.includes(id));
+      const lockTried = action.startsWith('l:') ? action.slice(2, action.indexOf('=')) : null;
+      const opened = lockTried !== null && !view.openLocks.includes(lockTried);
+      if (view.solved) {
+        if (view.say) say(text(view.say));
+        return opened;
+      }
+      if (lockTried && !opened) playSound('wrong');
+      else if (opened) playSound('unlock');
+      else if (newItems.length > 0) playSound('pick');
+      else if (view.notes.length > before.notes.length || view.reveal) playSound('found');
+      else playSound('tap');
+      newItems.forEach(flyToBag);
+      if (view.say) say(text(view.say), lockTried && !opened ? 'oops' : '');
+      if (opened) lockPanel.hidden = true;
+      // A lock that has just appeared on the object the team tapped (or used an item on) opens its board at once.
+      const fresh = view.openLocks.find((id) => !before.openLocks.includes(id));
+      const actedOn = action.startsWith('t:') ? action.slice(2) : action.startsWith('u:') ? action.slice(2, action.indexOf('+')) : null;
+      if (fresh && lockById.get(fresh)?.object === actedOn) openLockPanel(lockById.get(fresh));
+      if (opened && view.dark && !before.dark) picture.classList.add('lights-out');
+      return lockTried ? opened : true;
+    }
+
+    /** Sends the whole log plus one new action; keeps it only if the server accepts it. @returns {Promise<boolean | null>} */
     async function step(action) {
-      if (busy || finished) return;
+      if (busy || finished) return null;
       busy = true;
       const result = await sceneAct([...log, action].join(ACTION_SEPARATOR));
       busy = false;
       if (!result.ok) {
-        saying.textContent = t('play.error.generic');
-        return;
+        say(t('play.error.generic'), 'oops');
+        return null;
       }
       log.push(action);
       remember();
+      const before = view;
       view = result.view;
       selectedItem = null;
       drawAll();
+      const outcome = react(before, action);
       showInscription();
       callFor(view.call);
-      if (view.solved) {
-        finished = true;
-        picture.classList.add('won');
-        setTimeout(() => submit(log.join(ACTION_SEPARATOR)), WIN_PAUSE_MS);
-      }
+      if (view.solved) celebrate();
+      return outcome;
     }
 
     function tapObject(object) {
+      if (finished) return;
       const lock = data.locks.find((candidate) => candidate.object === object.id && view.openLocks.includes(candidate.id));
       if (selectedItem) step(`u:${object.id}+${selectedItem}`);
       else if (lock) openLockPanel(lock);
       else step(`t:${object.id}`);
     }
 
-    container.replaceChildren(picture, saying, bag, notebook);
+    // ---- on screen ------------------------------------------------------------
+    container.replaceChildren(element('div', 'scene-layout', [picture, element('div', 'scene-side', [saying, bag, notebook])]));
     drawAll();
-    saying.textContent = saying.textContent || t('scene.start');
+    say(text(puzzle.prompt));
+    startMusic(data.music);
 
-    // Coming back to a scene in progress (a refresh): ask the server where the team was.
-    if (log.length > 0) {
+    if (log.length === 0) {
+      // Arriving: the lights flicker twice and the ride sighs to a stop.
+      picture.classList.add('entering');
+      playSound('flicker');
+      setTimeout(() => picture.classList.remove('entering'), ENTER_MS);
+    } else {
+      // Coming back to a scene in progress (a refresh, or after a child's turn): ask the server where the team was.
       sceneAct(log.join(ACTION_SEPARATOR)).then((result) => {
         if (result.ok) {
-          // The last thing found is shown again: a child may just have opened the piece it was waiting for.
           view = result.view;
+          knownNotes = view.notes.length;
           drawAll();
+          if (view.say) say(text(view.say));
           showInscription();
           callFor(view.call);
         } else {

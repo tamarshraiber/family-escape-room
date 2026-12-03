@@ -21,8 +21,8 @@ const TOKENS = /(\{[\w-]+\}|\[[\w-]+\]|\*\*[^*]+\*\*)/g;
 
 /** Collects what a puzzle's texts may point at. @returns {TextContext} */
 export function contextOf(puzzle) {
-  // A scene's items and lock buttons can be named in its texts too.
-  const sceneThings = puzzle.scene ? [...puzzle.scene.items, ...puzzle.scene.locks.flatMap((lock) => lock.options)] : [];
+  // A scene's items and lock buttons can be named in its texts too (a lamp board has no buttons).
+  const sceneThings = puzzle.scene ? [...puzzle.scene.items, ...puzzle.scene.locks.flatMap((lock) => lock.options ?? [])] : [];
   const things = puzzle.options ?? puzzle.items ?? puzzle.dials ?? sceneThings;
   return {
     locks: new Map((puzzle.locks ?? []).map((lock) => [lock.id, lock])),
