@@ -106,7 +106,7 @@ export function createSessionService({ packs, config, manager = createSessionMan
         players: players.map(({ id, role }, i) => (
           role === 'child' ? { id, role, age: setup.children[i].age, level: setup.children[i].level } : { id, role }
         )),
-        hintPolicy: setup.hintPolicy,
+        hintPolicy: setup.hintPolicy ?? config.hints.defaultPolicy,
         durationSeconds: setup.minutes * SECONDS_PER_MINUTE,
         config,
         random,

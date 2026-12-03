@@ -57,7 +57,12 @@ export function createApp({ config, locales, games, sessionService }) {
 
   // Only what the browser needs: never paths, origins or anything secret.
   app.get(`${API_PREFIX}/config`, (req, res) => {
-    res.json({ mediaBaseUrl: config.mediaBaseUrl, defaultLanguage: config.defaultLanguage });
+    // rules: the numbers the instructions window shows, so it always matches the real scoring.
+    res.json({
+      mediaBaseUrl: config.mediaBaseUrl,
+      defaultLanguage: config.defaultLanguage,
+      rules: { scoring: config.scoring, hints: config.hints },
+    });
   });
 
   app.get(`${API_PREFIX}/languages`, (req, res) => {

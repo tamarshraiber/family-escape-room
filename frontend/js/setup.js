@@ -13,11 +13,10 @@ import { initI18n, t } from './i18n.js';
 import { pickTexts } from './hub.js';
 import { renderToolbar } from './toolbar.js';
 
-// Starting values for the hint settings only (people have none). The admin can change them.
-const HINT_DEFAULTS = Object.freeze({ mode: 'on-request', maxHints: 5 });
 // Protects the page from a typo like 1000000 children; far above any real family.
 const MAX_CHILDREN = 30;
-const HINT_MODES = ['off', 'on-request', 'automatic'];
+// The numbers offered in the open list of each count box; any other number can still be typed.
+const COUNT_CHOICES = Object.freeze({ adults: { from: 1, to: 20 }, children: { from: 0, to: 10 } });
 const PLAY_PAGE = 'play.html';
 
 const params = new URLSearchParams(location.search);
@@ -54,6 +53,84 @@ function input(type, value, onInput, attributes = {}) {
   for (const [name, attributeValue] of Object.entries(attributes)) element.setAttribute(name, attributeValue);
   element.addEventListener('input', () => onInput(element.value));
   return element;
+}
+
+/**
+ * A box for a count that does both: tap it to pick from a list that opens, or type any number.
+ * The list is drawn here (not the browser's own), so it can show a few rows and scroll (css/setup.css).
+ * @param {string} id  Names the list, so it must be unique on the page.
+ * @param {{ from: number, to: number }} choices
+ */
+function countInput(id, value, onInput, choices) {
+  const box = input('text', value, onInput, {
+    inputmode: 'numeric', autocomplete: 'off', role: 'combobox', 'aria-controls': id, 'aria-expanded': 'false',
+  });
+  const list = document.createElement('ul');
+  list.className = 'count-list';
+  list.id = id;
+  list.setAttribute('role', 'listbox');
+  list.hidden = true;
+  const options = [];
+  for (let n = choices.from; n <= choices.to; n += 1) {
+    const option = document.createElement('li');
+    option.setAttribute('role', 'option');
+    option.textContent = String(n);
+    option.addEventListener('click', () => pick(option));
+    options.push(option);
+  }
+  list.append(...options);
+  // Keep the focus in the box while clicking the list, so the list is not closed before the click lands.
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  // The list sits inside the field's <label>, which would pass the click on to the box and open the list again.
+  list.addEventListener('click', (event) => event.preventDefault());
+
+  let active = -1;
+  function highlight(index) {
+    options[active]?.classList.remove('active');
+    active = index;
+    const option = options[active];
+    if (!option) return;
+    option.classList.add('active');
+    option.scrollIntoView({ block: 'nearest' });
+  }
+  function open() {
+    list.hidden = false;
+    box.setAttribute('aria-expanded', 'true');
+    const current = options.findIndex((option) => option.textContent === box.value);
+    for (const option of options) option.setAttribute('aria-selected', String(option.textContent === box.value));
+    highlight(current);
+    if (current < 0) list.scrollTop = 0;
+  }
+  function close() {
+    list.hidden = true;
+    box.setAttribute('aria-expanded', 'false');
+  }
+  function pick(option) {
+    box.value = option.textContent;
+    onInput(box.value);
+    close();
+  }
+
+  box.addEventListener('click', () => (list.hidden ? open() : close()));
+  box.addEventListener('blur', close);
+  box.addEventListener('input', close);
+  box.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (list.hidden) open();
+      else highlight(Math.min(Math.max(active + (event.key === 'ArrowDown' ? 1 : -1), 0), options.length - 1));
+    } else if (event.key === 'Enter' && !list.hidden && options[active]) {
+      event.preventDefault(); // pick the number, do not send the form
+      pick(options[active]);
+    } else if (event.key === 'Escape') {
+      close();
+    }
+  });
+
+  const wrapper = document.createElement('span');
+  wrapper.className = 'count-input';
+  wrapper.append(box, list);
+  return wrapper;
 }
 
 /** @param {string} [placeholder] If given, an empty first choice that is selected until the admin picks. */
@@ -133,14 +210,9 @@ function draw() {
     ...(gameFields.length > 0 ? [section(t('setup.game'), ...gameFields)] : []),
     section(
       t('setup.players'),
-      field(t('setup.adults'), input('number', form.adults, (value) => { form.adults = value; }, { min: 1 })),
-      field(t('setup.childCount'), input('number', form.childCount, setChildCount, { min: 0, max: MAX_CHILDREN })),
+      field(t('setup.adults'), countInput('adult-counts', form.adults, (value) => { form.adults = value; }, COUNT_CHOICES.adults)),
+      field(t('setup.childCount'), countInput('child-counts', form.childCount, setChildCount, COUNT_CHOICES.children)),
       childrenElement,
-    ),
-    section(
-      t('setup.hints'),
-      field(t('setup.hintMode'), select(HINT_MODES, form.hintMode, (mode) => t(`hints.mode.${mode}`), (value) => { form.hintMode = value; })),
-      field(t('setup.maxHints'), input('number', form.maxHints, (value) => { form.maxHints = value; }, { min: 0 })),
     ),
     submit,
   );
@@ -150,9 +222,7 @@ function draw() {
 /** Turns the form into the request the backend expects, or returns null if something is missing. */
 function buildRequest() {
   const adults = Number(form.adults);
-  const maxHints = Number(form.maxHints);
   if (form.adults === '' || !Number.isInteger(adults) || adults < 1) return null;
-  if (form.maxHints === '' || !Number.isInteger(maxHints) || maxHints < 0) return null;
 
   const children = form.children.map((child) => ({ name: child.name.trim(), age: Number(child.age) }));
   const complete = children.every(
@@ -166,7 +236,7 @@ function buildRequest() {
     minutes: form.minutes,
     adults,
     children,
-    hintPolicy: { mode: form.hintMode, maxHints },
+    // No hint choice: the server uses its config (hints.defaultPolicy), which the 📖 window explains.
   };
 }
 
@@ -218,8 +288,6 @@ try {
     adults: '',
     childCount: '',
     children: [],
-    hintMode: HINT_DEFAULTS.mode,
-    maxHints: HINT_DEFAULTS.maxHints,
   };
   showTitle();
   draw();

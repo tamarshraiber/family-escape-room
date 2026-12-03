@@ -19,7 +19,11 @@
   "tickSeconds": 1,
   "hints": {
     "autoFirstAfterSeconds": 90,
-    "autoRepeatSeconds": 60
+    "autoRepeatSeconds": 60,
+    "defaultPolicy": {
+      "mode": "on-request",
+      "maxHints": 5
+    }
   },
   "scoring": {
     "puzzleBonus": 100,

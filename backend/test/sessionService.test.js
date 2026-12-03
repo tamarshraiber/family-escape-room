@@ -63,6 +63,13 @@ describe('session service', () => {
     assert.equal(arrival.stopTitle, 'ride.one');
   });
 
+  it("uses the config's hint policy when the setup does not choose one", async () => {
+    const service = await makeSampleService();
+    const { hintPolicy, ...setup } = sampleSetup;
+    const { state } = service.create(setup);
+    assert.deepEqual(state.hintPolicy, { mode: 'on-request', maxHints: 5 });
+  });
+
   it('tick() reports only games in progress, and the countdown moves with the clock', async () => {
     let time = 0;
     const service = await makeSampleService({ now: () => time });

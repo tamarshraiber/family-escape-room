@@ -1,5 +1,5 @@
 /**
- * The same row of buttons on every page: home, sound, less motion and full screen.
+ * The same row of buttons on every page: home, how to play, sound, less motion and full screen.
  * Each page only says where the row goes and whether leaving needs a "yes".
  */
 
@@ -7,6 +7,7 @@ import { isMuted, setMuted } from './audio.js';
 import { button } from './dom.js';
 import { t } from './i18n.js';
 import { isReducedMotion, setReducedMotion } from './motion.js';
+import { openRules } from './rules.js';
 
 const HOME_PAGE = 'index.html';
 
@@ -30,6 +31,7 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
   const homeButton = button(buttonClass, '🏠', () => {
     if (!confirmHome || confirm(t('play.homeConfirm'))) location.href = HOME_PAGE;
   });
+  const rulesButton = button(buttonClass, '📖', openRules);
   const muteButton = button(buttonClass, '', () => {
     setMuted(!isMuted());
     update();
@@ -51,11 +53,12 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
     motionButton.setAttribute('aria-pressed', String(isReducedMotion()));
     describe(motionButton, isReducedMotion() ? 'toolbar.fullMotion' : 'toolbar.reduceMotion');
     describe(homeButton, 'toolbar.home');
+    describe(rulesButton, 'toolbar.rules');
     describe(fullscreenButton, document.fullscreenElement ? 'toolbar.exitFullscreen' : 'toolbar.fullscreen');
   }
 
   // Esc also leaves full screen, so the button's explanation follows the browser, not only the clicks.
   document.addEventListener('fullscreenchange', update);
   update();
-  container.replaceChildren(...(home ? [homeButton] : []), muteButton, motionButton, fullscreenButton);
+  container.replaceChildren(...(home ? [homeButton] : []), rulesButton, muteButton, motionButton, fullscreenButton);
 }

@@ -250,3 +250,75 @@ button:focus-visible {
   animation: none !important;
   transition: none !important;
 }
+
+/* The "how to play" window (js/rules.js): the night-park colours on every page. */
+.rules-dialog {
+  inline-size: min(34rem, calc(100vw - 2rem));
+  max-block-size: calc(100vh - 3rem);
+  padding: 1.4rem 1.6rem;
+  overflow-y: auto;
+  border: 2px solid #ffd166;
+  border-radius: 1.4rem;
+  background: #1b1340;
+  color: #fff7e6;
+  line-height: 1.6;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 55%);
+}
+
+.rules-dialog::backdrop {
+  background: rgb(8 6 25 / 70%);
+}
+
+.rules-dialog h2 {
+  margin-block: 0 0.6rem;
+  color: #ffd166;
+  font-size: 1.6rem;
+}
+
+.rules-section h3 {
+  margin-block: 1rem 0.3rem;
+  color: #ffd166;
+  font-size: 1.15rem;
+}
+
+.rules-section p {
+  margin-block: 0.3rem;
+}
+
+.rules-score {
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-score li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.35rem;
+  border-block-end: 1px dashed rgb(255 209 102 / 30%);
+}
+
+.rules-amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rules-note {
+  opacity: 0.85;
+  font-size: 0.95rem;
+}
+
+.rules-dialog .rules-close {
+  display: block;
+  margin-block-start: 1.2rem;
+  margin-inline: auto;
+  padding: 0.6rem 2.2rem;
+  border: none;
+  border-radius: 999px;
+  background: #ffd166;
+  color: #120f33;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

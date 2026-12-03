@@ -51,13 +51,23 @@
     },
     "tickSeconds": { "description": "How often the server checks automatic hints and sends the live state (countdown) to the screens.", "type": "integer", "minimum": 1 },
     "hints": {
-      "description": "Timing of automatic hints. Whether hints are off, on request or automatic, and how many are allowed, is chosen per game in the admin setup.",
+      "description": "Hint timing, and the hint policy a game gets when its setup does not choose one (the setup screen no longer asks).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["autoFirstAfterSeconds", "autoRepeatSeconds"],
+      "required": ["autoFirstAfterSeconds", "autoRepeatSeconds", "defaultPolicy"],
       "properties": {
         "autoFirstAfterSeconds": { "description": "Seconds on a puzzle before the first automatic hint appears.", "type": "integer", "minimum": 1 },
-        "autoRepeatSeconds": { "description": "Seconds after an automatic hint before the next one appears.", "type": "integer", "minimum": 1 }
+        "autoRepeatSeconds": { "description": "Seconds after an automatic hint before the next one appears.", "type": "integer", "minimum": 1 },
+        "defaultPolicy": {
+          "description": "Off / on request / automatic, and the most hints a whole game may use.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "maxHints"],
+          "properties": {
+            "mode": { "enum": ["off", "on-request", "automatic"] },
+            "maxHints": { "type": "integer", "minimum": 0 }
+          }
+        }
       }
     },
     "scoring": {

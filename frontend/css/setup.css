@@ -58,6 +58,76 @@
   color: rgb(255 247 230 / 55%);
 }
 
+/* A count box: type a number or open its list (js/setup.js countInput). */
+.setup-page .count-input {
+  display: grid;
+}
+
+/* The browser's own arrow is dark and hard to see on the dark box, so a light one is drawn instead
+   (at the box's left in Hebrew); a tap anywhere on the box opens the list. */
+.setup-page .count-input input {
+  padding-inline-end: 2.4rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%),
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position: 1.15rem 50%, 1.5rem 50%;
+  background-size: 0.4rem 0.4rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+[dir='ltr'] .setup-page .count-input input {
+  background-position: calc(100% - 1.5rem) 50%, calc(100% - 1.15rem) 50%;
+}
+
+.setup-page .count-input {
+  position: relative;
+}
+
+/* The list that opens under a count box: white, 6 rows high, scrolls for the rest. */
+.setup-page .count-list {
+  --row: 2.3rem;
+  --rows-shown: 6;
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 0.3rem);
+  inset-inline: 0;
+  max-block-size: calc(var(--row) * var(--rows-shown) + 0.6rem);
+  margin: 0;
+  padding-block: 0.3rem;
+  padding-inline: 0;
+  overflow-y: auto;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #1b1340;
+  list-style: none;
+  font-weight: 500;
+  box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 45%);
+}
+
+.setup-page .count-list li {
+  display: flex;
+  align-items: center;
+  block-size: var(--row);
+  padding-inline: 1rem;
+  cursor: pointer;
+}
+
+.setup-page .count-list li:hover,
+.setup-page .count-list li.active {
+  background: #ffe7a8;
+}
+
+.setup-page .count-list li[aria-selected='true'] {
+  font-weight: 700;
+}
+
+/* Each panel is its own layer (it blurs what is behind it), so the panel with an open list is lifted
+   above the panels after it; otherwise the next panel would cover the list. */
+.setup-page fieldset:has(.count-list:not([hidden])) {
+  position: relative;
+  z-index: 10;
+}
+
 .setup-page .child-row {
   border-block-end: 1px dashed var(--edge);
 }

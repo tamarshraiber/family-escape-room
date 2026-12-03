@@ -31,7 +31,16 @@ describe('HTTP API', () => {
 
   it('exposes only the browser-safe settings', async () => {
     const body = await (await get('/config')).json();
-    assert.deepEqual(body, { mediaBaseUrl: '/media', defaultLanguage: 'he' });
+    assert.deepEqual(Object.keys(body).sort(), ['defaultLanguage', 'mediaBaseUrl', 'rules']);
+    assert.equal(body.mediaBaseUrl, '/media');
+    assert.equal(body.defaultLanguage, 'he');
+  });
+
+  it('gives the instructions the real scoring and hint numbers from the config', async () => {
+    const { rules } = await (await get('/config')).json();
+    assert.equal(rules.scoring.puzzleBonus, 100);
+    assert.deepEqual(rules.scoring.hintCosts, [10, 25, 50]);
+    assert.deepEqual(rules.hints.defaultPolicy, { mode: 'on-request', maxHints: 5 });
   });
 
   it('lists languages without their texts', async () => {
