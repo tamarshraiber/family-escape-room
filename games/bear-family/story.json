@@ -48,7 +48,10 @@
     "id": "control-room",
     "titleKey": "room.title",
     "arrival": { "textKey": "room.arrival" },
-    "departure": { "textKey": "room.departure" }
+    "departure": {
+      "textKey": "room.departure",
+      "media": { "type": "video", "path": "bear-family/control-room-departure.mp4" }
+    }
   },
   "ending": {
     "textKey": "story.ending",
