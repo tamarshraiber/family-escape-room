@@ -6,9 +6,12 @@
  */
 
 import { isMuted, onMuteChange } from './audio.js';
+import { DUCKED_VOLUME, isSpeaking, onSpeakingChange } from './speech.js';
 
 const MASTER_VOLUME = 0.5;
 const MUSIC_VOLUME = 0.045;
+/** How quickly the music fades down and back up around the narrator's words. */
+const DUCK_SECONDS = 0.25;
 /** How far ahead the music is scheduled, and how often the scheduler wakes up. */
 const LOOKAHEAD_SECONDS = 0.5;
 const SCHEDULER_MS = 120;
@@ -19,6 +22,10 @@ const REST = '-';
 
 let context = null;
 let master = null;
+/** The music has its own volume knob, so it can step back while the narrator speaks. */
+let musicBus = null;
+
+const musicLevel = () => (isSpeaking() ? DUCKED_VOLUME : 1);
 
 function audio() {
   if (!context) {
@@ -28,6 +35,9 @@ function audio() {
     master = context.createGain();
     master.gain.value = MASTER_VOLUME;
     master.connect(context.destination);
+    musicBus = context.createGain();
+    musicBus.gain.value = musicLevel();
+    musicBus.connect(master);
   }
   if (context.state === 'suspended') context.resume().catch(() => {});
   return context;
@@ -46,9 +56,9 @@ export function frequencyOf(name) {
 
 /**
  * One note with a soft start and a fading end.
- * @param {{ freq: number, at?: number, start?: number, length?: number, wave?: OscillatorType, volume?: number, slideTo?: number }} note
+ * @param {{ freq: number, at?: number, start?: number, length?: number, wave?: OscillatorType, volume?: number, slideTo?: number, music?: boolean }} note
  */
-function tone({ freq, at, start = 0, length = 0.15, wave = 'sine', volume = 0.2, slideTo }) {
+function tone({ freq, at, start = 0, length = 0.15, wave = 'sine', volume = 0.2, slideTo, music = false }) {
   const ac = audio();
   if (!ac) return;
   const time = (at ?? ac.currentTime) + start;
@@ -60,7 +70,7 @@ function tone({ freq, at, start = 0, length = 0.15, wave = 'sine', volume = 0.2,
   gain.gain.setValueAtTime(0.0001, time);
   gain.gain.exponentialRampToValueAtTime(volume, time + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
-  oscillator.connect(gain).connect(master);
+  oscillator.connect(gain).connect(music ? musicBus : master);
   oscillator.start(time);
   oscillator.stop(time + length + 0.05);
 }
@@ -155,9 +165,9 @@ function playTune() {
       const name = tune.notes[index % tune.notes.length];
       const freq = name === REST ? null : frequencyOf(name);
       if (freq) {
-        tone({ freq, at: nextTime, length: beat * 0.9, wave: tune.wave ?? 'sine', volume: MUSIC_VOLUME });
+        tone({ freq, at: nextTime, length: beat * 0.9, wave: tune.wave ?? 'sine', volume: MUSIC_VOLUME, music: true });
         // A low note on every bar's first beat gives the tune a floor.
-        if (index % NOTES_PER_BAR === 0) tone({ freq: freq / 4, at: nextTime, length: beat * 2.5, volume: MUSIC_VOLUME * 0.9 });
+        if (index % NOTES_PER_BAR === 0) tone({ freq: freq / 4, at: nextTime, length: beat * 2.5, volume: MUSIC_VOLUME * 0.9, music: true });
       }
       nextTime += beat;
       index += 1;
@@ -178,3 +188,8 @@ export function stopMusic() {
 }
 
 onMuteChange((muted) => (muted ? pauseMusic() : playTune()));
+
+onSpeakingChange(() => {
+  if (!context) return; // no sound has been made yet; the music will start at the right level
+  musicBus.gain.setTargetAtTime(musicLevel(), context.currentTime, DUCK_SECONDS / 3);
+});

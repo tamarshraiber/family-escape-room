@@ -1,6 +1,7 @@
 {
   "name": "English",
   "direction": "ltr",
+  "speech": { "lang": "en-US", "rate": 0.95, "pitch": 1 },
   "strings": {
     "app.title": "Family Escape Room",
     "toolbar.home": "Home",

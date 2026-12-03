@@ -108,5 +108,17 @@ describe('validator', () => {
     it('rejects non-text values in strings', () => {
       assert.equal(validate('locale', sample.locale('x', 'ltr', { a: 5 })).valid, false);
     });
+
+    it('accepts an optional voice with a language code, speed and pitch', () => {
+      const locale = { ...sample.locale('x', 'rtl'), speech: { lang: 'he-IL', rate: 0.95, pitch: 1 } };
+      assert.equal(validate('locale', locale).valid, true);
+    });
+
+    it('rejects a voice without a proper language code or with a speed out of range', () => {
+      const base = sample.locale('x', 'rtl');
+      assert.equal(validate('locale', { ...base, speech: { rate: 1 } }).valid, false);
+      assert.equal(validate('locale', { ...base, speech: { lang: 'Hebrew please' } }).valid, false);
+      assert.equal(validate('locale', { ...base, speech: { lang: 'he-IL', rate: 9 } }).valid, false);
+    });
   });
 });

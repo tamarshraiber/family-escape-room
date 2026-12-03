@@ -1,6 +1,7 @@
 {
   "name": "עברית",
   "direction": "rtl",
+  "speech": { "lang": "he-IL", "rate": 0.95, "pitch": 1 },
   "strings": {
     "app.title": "חדר בריחה משפחתי",
     "toolbar.home": "דף הבית",

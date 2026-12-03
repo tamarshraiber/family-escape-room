@@ -17,6 +17,7 @@ import { burst } from '../effects.js';
 import { format, t } from '../i18n.js';
 import { contextOf, richText } from '../richText.js';
 import { playSound, startMusic } from '../sounds.js';
+import { readAloud } from '../readAlong.js';
 import { drawBoard, isBigBoard } from './sceneLocks.js';
 
 /** How long the win is celebrated before the answer is sent. */
@@ -106,6 +107,7 @@ export const scene = {
 
     function say(content, mood = '') {
       sayText.replaceChildren(content);
+      readAloud(sayText);
       saying.dataset.mood = mood;
       saying.classList.remove('pop');
       void saying.offsetWidth; // restarts the animation

@@ -7,6 +7,7 @@
 
 import { isMuted, onMuteChange } from './audio.js';
 import { element, reducedMotion } from './dom.js';
+import { DUCKED_VOLUME, isSpeaking, onSpeakingChange } from './speech.js';
 
 const FADE_MS = 700;
 
@@ -22,6 +23,12 @@ export function createBackdrop(root, urlOf) {
 
   onMuteChange((muted) => {
     if (current?.node instanceof HTMLVideoElement) current.node.muted = muted;
+  });
+
+  // The clip keeps its own sound, but steps back while the narrator speaks.
+  const clipVolume = () => (isSpeaking() ? DUCKED_VOLUME : 1);
+  onSpeakingChange(() => {
+    if (current?.node instanceof HTMLVideoElement) current.node.volume = clipVolume();
   });
 
   function clear() {
@@ -40,6 +47,7 @@ export function createBackdrop(root, urlOf) {
       node.playsInline = true;
       node.preload = 'auto';
       node.muted = isMuted();
+      node.volume = clipVolume();
     } else {
       node.alt = '';
     }

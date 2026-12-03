@@ -1,4 +1,5 @@
 import { fetchApi } from './api.js';
+import { setSpeechLanguage } from './speech.js';
 
 const TEXT_ATTRIBUTE = 'data-i18n';
 
@@ -30,6 +31,7 @@ async function setLanguage(code) {
   strings = locale.strings;
   document.documentElement.lang = code;
   document.documentElement.dir = locale.direction;
+  setSpeechLanguage(locale.speech);
   translatePage();
 }
 

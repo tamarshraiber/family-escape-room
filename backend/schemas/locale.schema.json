@@ -13,6 +13,17 @@
       "minLength": 1
     },
     "direction": { "enum": ["ltr", "rtl"] },
+    "speech": {
+      "description": "How the browser's voice reads this language aloud. Without it the game stays silent in this language.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lang"],
+      "properties": {
+        "lang": { "description": "The voice's language code, e.g. \"he-IL\".", "type": "string", "pattern": "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*$" },
+        "rate": { "description": "Speaking speed; 1 is normal.", "type": "number", "minimum": 0.5, "maximum": 2 },
+        "pitch": { "description": "How high the voice is; 1 is normal.", "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
     "strings": {
       "description": "Text key -> text.",
       "type": "object",

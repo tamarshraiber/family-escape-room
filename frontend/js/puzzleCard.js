@@ -10,6 +10,10 @@ import { playSound } from './sounds.js';
 import { format, t } from './i18n.js';
 import { renderPuzzle } from './puzzles/registry.js';
 import { contextOf, richText } from './richText.js';
+import { readAloud } from './readAlong.js';
+
+/** The child's name is spoken after the "your turn" chime, not over it. */
+const CALL_CHIME_MS = 1300;
 
 function clueList(clues, context) {
   return element('ol', 'clues', clues.map((clue) => ownDirection(element('li', '', element('span', '', richText(clue, context))))));
@@ -100,7 +104,13 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
     if (puzzle.title) body.append(ownDirection(element('h2', 'title', puzzle.title)));
     body.append(ownDirection(element('p', 'prompt', richText(asked.prompt, context))));
   }
-  if (keyTurn) body.append(ownDirection(element('p', 'prompt child-prompt', richText(asked.prompt, {}))));
+  if (keyTurn) {
+    const childPrompt = ownDirection(element('p', 'prompt child-prompt', richText(asked.prompt, {})));
+    body.append(childPrompt);
+    // The child hears their name and question, so a child who cannot read yet knows it is their turn.
+    const callLine = body.querySelector('.child-call p');
+    setTimeout(() => { if (card.isConnected) readAloud(callLine, childPrompt); }, CALL_CHIME_MS);
+  }
   if (!keyTurn && puzzle.clues) body.append(clueList(puzzle.clues, context));
 
   const board = element('div', 'board');

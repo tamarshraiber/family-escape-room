@@ -8,6 +8,14 @@
   --color-error: #c92a2a;
   --space: 1rem;
   --radius: 0.75rem;
+  /* The word the narrator is reading now: a light purple marker with dark letters, readable on light and dark cards. */
+  --color-spoken: #d9c6ff;
+  --color-spoken-text: #2b1d4f;
+}
+
+::highlight(spoken) {
+  background-color: var(--color-spoken);
+  color: var(--color-spoken-text);
 }
 
 * {
