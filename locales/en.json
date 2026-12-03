@@ -3,7 +3,7 @@
   "direction": "ltr",
   "strings": {
     "app.title": "Family Escape Room",
-    "play.home": "Back to the home screen",
+    "toolbar.home": "Home",
     "play.homeConfirm": "Go back to the home screen? The game clock keeps running.",
     "hub.tagline": "Escape rooms for the whole family: adults and children solve together",
     "hub.title": "Choose a game",
@@ -59,8 +59,8 @@
     "play.hint.used": "Hints: {used} of {max}",
     "play.timeLeft": "Riders are waiting",
     "play.timeOver": "Riders waited too long",
-    "play.mute": "Mute",
-    "play.unmute": "Sound on",
+    "toolbar.mute": "Mute",
+    "toolbar.unmute": "Sound on",
     "scene.skip": "Skip",
     "summary.title": "Well done, team!",
     "summary.score": "Family score",
@@ -72,7 +72,7 @@
     "report.line.time-bonus": "Time bonus ({seconds} s left)",
     "report.line.overrun-penalty": "Over time ({minutes} min)",
     "play.begin": "Start solving",
-    "play.fullscreen": "Full screen",
+    "toolbar.fullscreen": "Full screen",
     "scene.play": "Play the clip",
     "card.peek": "Exit",
     "card.back": "Back to the puzzle",
@@ -108,6 +108,9 @@
     "scene.mirrorOn": "You are holding the mirror! Move it over some writing, and tap it once it reads right",
     "scene.won": "The ride is awake!",
     "scene.reward": "Code digit",
-    "scene.lockTry": "Try"
+    "scene.lockTry": "Try",
+    "toolbar.reduceMotion": "Less motion",
+    "toolbar.fullMotion": "Full motion",
+    "toolbar.exitFullscreen": "Exit full screen"
   }
 }

@@ -37,26 +37,64 @@ body {
   gap: var(--space);
 }
 
-.language-picker {
+/* The row of home / sound / motion / full-screen buttons (js/toolbar.js). */
+.toolbar {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.language-picker button {
-  padding-block: 0.4rem;
-  padding-inline: 0.9rem;
+.toolbar button.tool {
+  display: grid;
+  place-items: center;
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  padding: 0;
   border: 2px solid var(--color-accent);
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: transparent;
   color: var(--color-accent);
   font: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-.language-picker button[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+/* The explanation bubble under a toolbar button (text from data-tip, js/toolbar.js).
+   It hangs toward the page's middle (inline-end edge), because the toolbar sits at a screen edge. */
+.toolbar button {
+  position: relative;
+}
+
+.toolbar button[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: 16rem;
+  padding-block: 0.45rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #ffd166;
+  border-radius: 0.7rem;
+  background: #1b1340;
+  color: #fff8e7;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: start;
+  white-space: normal;
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 40%);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.toolbar button[data-tip]:hover::after,
+.toolbar button[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 .status {
@@ -119,7 +157,7 @@ body {
 }
 
 .button:focus-visible,
-.language-picker button:focus-visible {
+.toolbar button:focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 2px;
 }
@@ -207,9 +245,8 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
+/* Less motion: set by js/motion.js from the toolbar button (it starts from the computer's setting). */
+[data-motion='reduce'] * {
+  animation: none !important;
+  transition: none !important;
 }

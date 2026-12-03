@@ -145,17 +145,6 @@ body.play {
   box-shadow: 0 0 0.6rem 0.15rem var(--coral);
 }
 
-.play .language-picker button {
-  padding-block: 0.1rem;
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.play .language-picker button[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--night);
-}
-
 .connection {
   position: fixed;
   z-index: 4;

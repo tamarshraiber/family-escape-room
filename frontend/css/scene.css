@@ -954,35 +954,34 @@
 }
 
 /* ---- reduced motion: the same puzzles, without the movement --------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  .play .puzzle-card,
-  .scene-picture.entering video,
-  .bulb.on,
-  .scene-say.pop .say-bubble,
-  .scene-say.pop .say-avatar,
-  .play button.scene-item.arrived .item-icon,
-  .scene-notes li.new-note,
-  .scene-picture.lights-out .scene-darkness,
-  .scene-lock,
-  .lock-slot.filled,
-  .seat.waiting,
-  .scene-picture.won video,
-  .scene-win,
-  .win-reward b,
-  .play .child-turn .child-call,
-  .child-turn .child-prompt,
-  .play .child-turn button.choice,
-  .child-turn .answer-form,
-  .child-star {
-    animation: none;
-  }
+/* Less motion (js/motion.js). */
+[data-motion='reduce'] .play .puzzle-card,
+[data-motion='reduce'] .scene-picture.entering video,
+[data-motion='reduce'] .bulb.on,
+[data-motion='reduce'] .scene-say.pop .say-bubble,
+[data-motion='reduce'] .scene-say.pop .say-avatar,
+[data-motion='reduce'] .play button.scene-item.arrived .item-icon,
+[data-motion='reduce'] .scene-notes li.new-note,
+[data-motion='reduce'] .scene-picture.lights-out .scene-darkness,
+[data-motion='reduce'] .scene-lock,
+[data-motion='reduce'] .lock-slot.filled,
+[data-motion='reduce'] .seat.waiting,
+[data-motion='reduce'] .scene-picture.won video,
+[data-motion='reduce'] .scene-win,
+[data-motion='reduce'] .win-reward b,
+[data-motion='reduce'] .play .child-turn .child-call,
+[data-motion='reduce'] .child-turn .child-prompt,
+[data-motion='reduce'] .play .child-turn button.choice,
+[data-motion='reduce'] .child-turn .answer-form,
+[data-motion='reduce'] .child-star {
+  animation: none;
+}
 
-  .scene-picture video,
-  .rings-inner,
-  .rings-mark,
-  .bulb {
-    transition: none;
-  }
+[data-motion='reduce'] .scene-picture video,
+[data-motion='reduce'] .rings-inner,
+[data-motion='reduce'] .rings-mark,
+[data-motion='reduce'] .bulb {
+  transition: none;
 }
 
 /* The layer of things to tap lets clicks through to the writing under it; only the things themselves catch them. */

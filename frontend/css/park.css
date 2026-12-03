@@ -87,14 +87,14 @@ body.park::after {
   font-size: 1.5rem;
 }
 
-.park .language-picker button {
+.park .toolbar button.tool {
   border-color: var(--gold);
+  background: rgb(0 0 0 / 25%);
   color: var(--gold);
 }
 
-.park .language-picker button[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--night);
+.park .toolbar button.tool:hover {
+  background: rgb(255 209 102 / 18%);
 }
 
 /* The connection line only matters when something is wrong. */
@@ -119,6 +119,4 @@ body.park::after {
   to { rotate: 360deg; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .park-logo { animation: none; }
-}
+[data-motion='reduce'] .park-logo { animation: none; }

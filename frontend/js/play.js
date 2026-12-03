@@ -7,17 +7,16 @@
 
 import { BACKEND_URL } from '../config.js';
 import { fetchApi } from './api.js';
-import { isMuted, setMuted } from './audio.js';
 import { createBackdrop } from './backdrop.js';
 import { button, element } from './dom.js';
 import { format, initI18n, t } from './i18n.js';
-import { renderLanguagePicker } from './languagePicker.js';
 import { mediaUrl } from './media.js';
 import { buildPuzzleCard } from './puzzleCard.js';
 import { playScene } from './scenePlayer.js';
 import { stopMusic } from './sounds.js';
 import { renderSummary } from './summary.js';
 import { connectSocket, EVENTS, send } from './socket.js';
+import { renderToolbar } from './toolbar.js';
 
 const SECONDS_PER_MINUTE = 60;
 const SCENE_PHASES = ['intro', 'arrival', 'departure', 'ending'];
@@ -30,11 +29,7 @@ const stopElement = document.getElementById('stop-info');
 const progressElement = document.getElementById('progress');
 const hintCounterElement = document.getElementById('hint-counter');
 const connectionElement = document.getElementById('connection');
-const muteButton = document.getElementById('mute-button');
-const fullscreenButton = document.getElementById('fullscreen-button');
-const homeButton = document.getElementById('home-button');
-const HOME_PAGE = 'index.html';
-const pickerElement = document.getElementById('language-picker');
+const toolbarElement = document.getElementById('toolbar');
 
 let socket = null;
 let state = null;
@@ -84,17 +79,6 @@ function updateTopBar() {
   const { mode, maxHints } = state.hintPolicy;
   hintCounterElement.textContent = mode === 'off' ? '' : `💡 ${format('play.hint.used', { used: state.hintsUsed, max: maxHints })}`;
   hintCounterElement.hidden = mode === 'off';
-}
-
-function updateButtons() {
-  muteButton.textContent = isMuted() ? '🔇' : '🔊';
-  muteButton.setAttribute('aria-label', t(isMuted() ? 'play.unmute' : 'play.mute'));
-  muteButton.title = muteButton.getAttribute('aria-label');
-  muteButton.setAttribute('aria-pressed', String(isMuted()));
-  fullscreenButton.setAttribute('aria-label', t('play.fullscreen'));
-  fullscreenButton.title = t('play.fullscreen');
-  homeButton.setAttribute('aria-label', t('play.home'));
-  homeButton.title = t('play.home');
 }
 
 // ---- the main area -------------------------------------------------------
@@ -191,30 +175,12 @@ async function join() {
 
 try {
   if (!SESSION_ID) throw new Error('no session in the address');
-  const { languages, current } = await initI18n();
+  // No language switch during a game (owner's decision): the page keeps the language chosen before it started.
+  await initI18n();
   ({ mediaBaseUrl } = await fetchApi('/api/config'));
   backdrop = createBackdrop(backdropElement, (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path));
-  renderLanguagePicker(pickerElement, languages, current, () => {
-    // Only the interface language changes; the story keeps the language chosen at setup.
-    updateButtons();
-    if (state) {
-      viewKey = '';
-      render(state);
-    }
-  });
-  updateButtons();
-  muteButton.addEventListener('click', () => {
-    setMuted(!isMuted());
-    updateButtons();
-  });
-  homeButton.addEventListener('click', () => {
-    // The clock belongs to the game on the server and keeps running, so leaving needs a deliberate yes.
-    if (confirm(t('play.homeConfirm'))) location.href = HOME_PAGE;
-  });
-  fullscreenButton.addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen?.();
-  });
+  // The clock belongs to the game on the server and keeps running, so leaving needs a deliberate yes.
+  renderToolbar(toolbarElement, { confirmHome: true, buttonClass: 'pill icon' });
 
   socket = await connectSocket();
   socket.on('connect', () => {

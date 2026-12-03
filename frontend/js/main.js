@@ -1,21 +1,17 @@
 import { fetchApi } from './api.js';
 import { initI18n, t } from './i18n.js';
-import { renderLanguagePicker } from './languagePicker.js';
 import { renderHub } from './hub.js';
+import { renderToolbar } from './toolbar.js';
 
 const statusElement = document.getElementById('status');
-const pickerElement = document.getElementById('language-picker');
+const toolbarElement = document.getElementById('toolbar');
 const hubElement = document.getElementById('hub');
 
-let statusKey = 'status.connecting';
-let statusState = 'pending';
 let games = [];
 let mediaBaseUrl = '';
 let currentLanguage = '';
 
 function showStatus(key, state) {
-  statusKey = key;
-  statusState = state;
   statusElement.textContent = t(key);
   statusElement.dataset.state = state;
 }
@@ -25,13 +21,10 @@ function showHub() {
 }
 
 try {
-  const { languages, current } = await initI18n();
+  const { current } = await initI18n();
   currentLanguage = current;
-  renderLanguagePicker(pickerElement, languages, current, (code) => {
-    currentLanguage = code;
-    showStatus(statusKey, statusState);
-    showHub();
-  });
+  // This is the home page, so the row has no home button.
+  renderToolbar(toolbarElement, { home: false });
   showStatus('status.connecting', 'pending');
   const config = await fetchApi('/api/config');
   mediaBaseUrl = config.mediaBaseUrl;

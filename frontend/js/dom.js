@@ -26,4 +26,5 @@ export function ownDirection(node) {
   return node;
 }
 
-export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The toolbar's switch, which starts from the computer's own setting.
+export { isReducedMotion as reducedMotion } from './motion.js';

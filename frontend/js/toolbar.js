@@ -1,0 +1,61 @@
+/**
+ * The same row of buttons on every page: home, sound, less motion and full screen.
+ * Each page only says where the row goes and whether leaving needs a "yes".
+ */
+
+import { isMuted, setMuted } from './audio.js';
+import { button } from './dom.js';
+import { t } from './i18n.js';
+import { isReducedMotion, setReducedMotion } from './motion.js';
+
+const HOME_PAGE = 'index.html';
+
+/**
+ * Text for screen readers and the bubble shown on hover (drawn by CSS from data-tip).
+ * No `title`: the browser's own tooltip is slow to appear and would show a second time.
+ */
+function describe(node, key) {
+  node.setAttribute('aria-label', t(key));
+  node.dataset.tip = t(key);
+}
+
+/**
+ * @param {HTMLElement} container
+ * @param {{ home?: boolean, confirmHome?: boolean, buttonClass?: string }} [options]
+ *   home: show the home button (the home page itself has none);
+ *   confirmHome: ask before leaving, because a running game's clock keeps going;
+ *   buttonClass: the look of the buttons on this page.
+ */
+export function renderToolbar(container, { home = true, confirmHome = false, buttonClass = 'tool' } = {}) {
+  const homeButton = button(buttonClass, '🏠', () => {
+    if (!confirmHome || confirm(t('play.homeConfirm'))) location.href = HOME_PAGE;
+  });
+  const muteButton = button(buttonClass, '', () => {
+    setMuted(!isMuted());
+    update();
+  });
+  const motionButton = button(buttonClass, '', () => {
+    setReducedMotion(!isReducedMotion());
+    update();
+  });
+  const fullscreenButton = button(buttonClass, '⛶', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  });
+
+  function update() {
+    muteButton.textContent = isMuted() ? '🔇' : '🔊';
+    muteButton.setAttribute('aria-pressed', String(isMuted()));
+    describe(muteButton, isMuted() ? 'toolbar.unmute' : 'toolbar.mute');
+    motionButton.textContent = isReducedMotion() ? '🐢' : '✨';
+    motionButton.setAttribute('aria-pressed', String(isReducedMotion()));
+    describe(motionButton, isReducedMotion() ? 'toolbar.fullMotion' : 'toolbar.reduceMotion');
+    describe(homeButton, 'toolbar.home');
+    describe(fullscreenButton, document.fullscreenElement ? 'toolbar.exitFullscreen' : 'toolbar.fullscreen');
+  }
+
+  // Esc also leaves full screen, so the button's explanation follows the browser, not only the clicks.
+  document.addEventListener('fullscreenchange', update);
+  update();
+  container.replaceChildren(...(home ? [homeButton] : []), muteButton, motionButton, fullscreenButton);
+}

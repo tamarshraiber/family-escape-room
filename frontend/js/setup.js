@@ -10,8 +10,8 @@
 
 import { ApiError, fetchApi, postApi } from './api.js';
 import { initI18n, t } from './i18n.js';
-import { renderLanguagePicker } from './languagePicker.js';
 import { pickTexts } from './hub.js';
+import { renderToolbar } from './toolbar.js';
 
 // Starting values for the hint settings only (people have none). The admin can change them.
 const HINT_DEFAULTS = Object.freeze({ mode: 'on-request', maxHints: 5 });
@@ -23,7 +23,7 @@ const PLAY_PAGE = 'play.html';
 const params = new URLSearchParams(location.search);
 const formElement = document.getElementById('setup-form');
 const titleElement = document.getElementById('game-title');
-const pickerElement = document.getElementById('language-picker');
+const toolbarElement = document.getElementById('toolbar');
 const errorElement = document.getElementById('setup-error');
 
 /** A child the admin has not filled in yet: nothing is preselected. */
@@ -117,15 +117,20 @@ function draw() {
   submit.textContent = t('setup.start');
   submit.disabled = submitting;
 
+  // A choice with a single option is not a choice: it is left out, and the form keeps that one value.
+  const gameFields = [];
+  if (game.languages.length > 1) {
+    gameFields.push(field(t('setup.language'), select(game.languages, form.language, (code) => code.toUpperCase(), (value) => { form.language = value; })));
+  }
+  if (game.lengths.length > 1) {
+    gameFields.push(field(
+      t('setup.length'),
+      select(game.lengths.map((length) => length.minutes), form.minutes, (minutes) => `${minutes} ${t('setup.minutesUnit')}`, (value) => { form.minutes = Number(value); }),
+    ));
+  }
+
   formElement.replaceChildren(
-    section(
-      t('setup.game'),
-      field(t('setup.language'), select(game.languages, form.language, (code) => code.toUpperCase(), (value) => { form.language = value; })),
-      field(
-        t('setup.length'),
-        select(game.lengths.map((length) => length.minutes), form.minutes, (minutes) => `${minutes} ${t('setup.minutesUnit')}`, (value) => { form.minutes = Number(value); }),
-      ),
-    ),
+    ...(gameFields.length > 0 ? [section(t('setup.game'), ...gameFields)] : []),
     section(
       t('setup.players'),
       field(t('setup.adults'), input('number', form.adults, (value) => { form.adults = value; }, { min: 1 })),
@@ -200,8 +205,9 @@ function showTitle() {
 }
 
 try {
-  const { languages, current } = await initI18n();
+  const { current } = await initI18n();
   uiLanguage = current;
+  renderToolbar(toolbarElement);
   const games = await fetchApi('/api/games');
   game = games.find((entry) => entry.id === params.get('game'));
   if (!game || !game.playable) throw new Error('unknown or unplayable game');
@@ -215,11 +221,6 @@ try {
     hintMode: HINT_DEFAULTS.mode,
     maxHints: HINT_DEFAULTS.maxHints,
   };
-  renderLanguagePicker(pickerElement, languages, current, (code) => {
-    uiLanguage = code;
-    showTitle();
-    draw();
-  });
   showTitle();
   draw();
 } catch {

@@ -12,6 +12,8 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 
 **PLAN5 (escape-room scenes), current work, not committed yet.** Bumper cars (`cars-scene`, digit 2: colour-stain chain on a colour pad, mirror that flips the wall writing, fuse, lamp board), roller coaster (`coaster-scene`, digit 4: torn note, track switches with a riding cart, dark tunnel with the flashlight) and ferris wheel (`wheel-scene`, digit 9: cubs on the cabins, two turning rings) are built as scenes and replace the old puzzles of those rides in `plan.json`. New: lock kinds `lights`, displays `rings` / `switches` / `seats` / `torn`, scene `dark`, `reward` (digit sent only after the win), `music`; frontend `js/puzzles/sceneLocks.js`, `css/scene.css`, `js/sounds.js`. 202 tests pass (7 new scene tests). **Not yet played in a browser** after these changes. **Owner's decisions (2026-12-03):** no yellow ribbons; the control room stays as it is; no bag that carries items between rides and no park map for now (focus on the puzzles; maybe a flashlight reused later). Carousel stays as it is.
 
+**Toolbar and language (2026-12-03):** every screen has the same buttons (home, mute, less motion, full screen; `js/toolbar.js`, `js/motion.js`); all language buttons removed (Hebrew only for now), the setup screen hides choices with one option; game length 45 minutes confirmed. Screens checked in headless Chrome (hub, setup, lobby); the buttons were not clicked there.
+
 **Owner's review changes (2026-12-03), not played in a browser yet:**
 - **Carousel:** tapping a horse shows only its saddle symbol, not the rider. A new 📜 riders' note (logic: שקדי in the middle, תותי between שוקו and שקדי, דבשי after שקדי and next to אגוזי, אגוזי at an end) tells who rides where; the key is under שוקו's horse only after the sign and the note are read. The music-box lid now asks: horse {c}, the rider between שוקו and שקדי, the horse of the key (still 🌸 ⭐ 🌙).
 - **All combination boards** (carousel levers and music box, the cars' colour pad): any option can go into any slot in any order (pick a slot, then an option; tap a picked slot again to empty it), then a "נסו" button checks.
@@ -36,6 +38,9 @@ Earlier: the 4 real rides and the control room are playable in Hebrew with the o
 - [ ] **Stage 7 – Summary and polish:** per-child and team summary, RTL/reduced-motion/mute/skip checks, mixed-age playtest.
 - [ ] **Stage 8 – Deploy:** Render or Fly.io, play from a second device.
 - [ ] **Later:** stages for multiple computers (room code), then everyone vs. everyone.
+
+## Future features (not now)
+- **English as a game language** (owner, 2026-12-03: postponed, it is a bigger job). Translate every scene, note and child question, and design English versions of the letter puzzles (the secret word ביחד, the bears' names). Then add `en` to the game's manifest; the setup screen shows the language choice again by itself once a game has more than one language (nice flag buttons were proposed for it).
 
 ## Stage 1 rebuild – file checklist
 Built together, each file explained in plain words.

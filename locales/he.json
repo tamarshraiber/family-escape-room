@@ -3,7 +3,7 @@
   "direction": "rtl",
   "strings": {
     "app.title": "חדר בריחה משפחתי",
-    "play.home": "חזרה למסך הבית",
+    "toolbar.home": "דף הבית",
     "play.homeConfirm": "לחזור למסך הבית? השעון של המשחק ממשיך לרוץ.",
     "hub.tagline": "חדרי בריחה למשפחה כולה: מבוגרים וילדים פותרים יחד",
     "hub.title": "בחרו משחק",
@@ -59,8 +59,8 @@
     "play.hint.used": "רמזים: {used} מתוך {max}",
     "play.timeLeft": "הנוסעים מחכים",
     "play.timeOver": "הנוסעים חיכו יותר מדי",
-    "play.mute": "השתקה",
-    "play.unmute": "הפעלת קול",
+    "toolbar.mute": "השתקה",
+    "toolbar.unmute": "הפעלת קול",
     "scene.skip": "דילוג",
     "summary.title": "כל הכבוד לצוות!",
     "summary.score": "ניקוד המשפחה",
@@ -72,7 +72,7 @@
     "report.line.time-bonus": "בונוס זמן (נשארו {seconds} שניות)",
     "report.line.overrun-penalty": "חריגה בזמן ({minutes} דקות)",
     "play.begin": "מתחילים לפתור",
-    "play.fullscreen": "מסך מלא",
+    "toolbar.fullscreen": "מסך מלא",
     "scene.play": "הפעלת הסרטון",
     "card.peek": "יציאה",
     "card.back": "חזרה לחידה",
@@ -108,6 +108,9 @@
     "scene.mirrorOn": "המראה בידיים! הזיזו אותה מעל כתובת, וכשהיא קריאה לחצו עליה",
     "scene.won": "המתקן התעורר!",
     "scene.reward": "ספרת הקוד",
-    "scene.lockTry": "נסו"
+    "scene.lockTry": "נסו",
+    "toolbar.reduceMotion": "הפחתת תנועה",
+    "toolbar.fullMotion": "החזרת תנועה",
+    "toolbar.exitFullscreen": "יציאה ממסך מלא"
   }
 }

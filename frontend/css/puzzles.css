@@ -779,9 +779,13 @@
   50% { transform: scale(1.12); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lights-board .lamp { transition: none; }
-  .lights-board.won .lamp { animation: none; }
+/* Less motion (js/motion.js). */
+[data-motion='reduce'] .lights-board .lamp {
+  transition: none;
+}
+
+[data-motion='reduce'] .lights-board.won .lamp {
+  animation: none;
 }
 
 /* ---- scene puzzles (digital escape-room scenes) --------------------------------- */
@@ -980,8 +984,9 @@
   50% { box-shadow: 0 0 1.1rem #ffd45a; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .play button.scene-object { animation: none; }
+/* Less motion (js/motion.js). */
+[data-motion='reduce'] .play button.scene-object {
+  animation: none;
 }
 
 /* ---- scene extras: torch, name tags, found inscriptions ------------------------------ */
@@ -1100,10 +1105,14 @@
   100% { scale: 1; filter: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .play button.scene-object.secret,
-  .scene-inscription.flash { animation: none; }
-  .scene-darkness { transition: none; }
+/* Less motion (js/motion.js). */
+[data-motion='reduce'] .play button.scene-object.secret,
+[data-motion='reduce'] .scene-inscription.flash {
+  animation: none;
+}
+
+[data-motion='reduce'] .scene-darkness {
+  transition: none;
 }
 
 /* A lock with slot labels is small and sits at the top, so the horses and their name tags stay visible below it. */

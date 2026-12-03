@@ -63,10 +63,8 @@
 }
 
 .hub-page .button:focus-visible,
-.hub-page .language-picker button:focus-visible {
+.hub-page .toolbar button:focus-visible {
   outline: 3px solid var(--cream);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hub-page .card { transition: none; }
-}
+[data-motion='reduce'] .hub-page .card { transition: none; }

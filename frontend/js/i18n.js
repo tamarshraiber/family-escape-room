@@ -1,6 +1,5 @@
 import { fetchApi } from './api.js';
 
-const LANGUAGE_STORAGE_KEY = 'language';
 const TEXT_ATTRIBUTE = 'data-i18n';
 
 let strings = {};
@@ -22,43 +21,26 @@ export function translatePage() {
   }
 }
 
-function readSavedLanguage() {
-  try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  } catch {
-    return null; // storage can be blocked (private window); the page works without it
-  }
-}
-
-function saveLanguage(code) {
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-  } catch {
-    // ignore: remembering the language is only a convenience
-  }
-}
-
 /**
  * Loads a language from the backend and applies its texts and text direction to the page.
  * @param {string} code
  */
-export async function setLanguage(code) {
+async function setLanguage(code) {
   const locale = await fetchApi(`/api/locales/${encodeURIComponent(code)}`);
   strings = locale.strings;
   document.documentElement.lang = code;
   document.documentElement.dir = locale.direction;
-  saveLanguage(code);
   translatePage();
 }
 
 /**
- * Starts the page in the saved language, or the backend's default.
- * @returns {Promise<{ languages: { code: string, name: string, direction: string }[], current: string }>}
+ * Starts the page in the backend's default language. There is no language switch for
+ * now (owner's decision: the game exists in Hebrew only, so a choice would be no choice);
+ * English is a future feature in STEP.md.
+ * @returns {Promise<{ current: string }>}
  */
 export async function initI18n() {
-  const [languages, { defaultLanguage }] = await Promise.all([fetchApi('/api/languages'), fetchApi('/api/config')]);
-  const saved = readSavedLanguage();
-  const current = languages.some((language) => language.code === saved) ? saved : defaultLanguage;
-  await setLanguage(current);
-  return { languages, current };
+  const { defaultLanguage } = await fetchApi('/api/config');
+  await setLanguage(defaultLanguage);
+  return { current: defaultLanguage };
 }
