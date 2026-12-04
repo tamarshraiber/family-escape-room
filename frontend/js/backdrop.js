@@ -89,20 +89,21 @@ export function createBackdrop(root, urlOf) {
    * Plays the clips one after the other and stays on the last frame.
    * @param {{ type: string, path: string }[]} list
    * @param {object} events
-   * @param {() => void} events.onEnd                      Nothing more will move.
+   * @param {(played: boolean) => void} events.onEnd       Nothing more will move. `played`: at least one clip
+   *   really ran to its end (false when every file was missing, so there was nothing to watch).
    * @param {(start: () => void) => void} events.onBlocked Playing needs a tap (reduced motion, or the browser refused).
-   * @returns {{ skipToEnd: () => void }}
    */
   function play(list, { onEnd, onBlocked }) {
     playback.abort();
     playback = new AbortController();
     const { signal } = playback;
     let ended = false;
+    let played = false;
 
     const end = () => {
       if (ended || signal.aborted) return;
       ended = true;
-      onEnd();
+      onEnd(played);
     };
 
     function playFrom(index, autoplay) {
@@ -124,7 +125,10 @@ export function createBackdrop(root, urlOf) {
         return;
       }
       const video = entry.node;
-      video.addEventListener('ended', next, { once: true, signal });
+      video.addEventListener('ended', () => {
+        played = true;
+        next();
+      }, { once: true, signal });
       const start = () => video.play().catch(() => {
         // Browsers refuse sound without a tap (for example after reloading the page): try silently.
         if (signal.aborted) return;
@@ -137,29 +141,6 @@ export function createBackdrop(root, urlOf) {
 
     if (list.length === 0) queueMicrotask(end);
     else playFrom(0, !reducedMotion());
-
-    return {
-      skipToEnd() {
-        playback.abort();
-        const last = list.at(-1);
-        if (last) {
-          const { node } = load(last);
-          if (node instanceof HTMLVideoElement) {
-            const jump = () => {
-              node.pause();
-              node.currentTime = node.duration;
-            };
-            node.style.setProperty('--brightness', '1');
-            if (node.readyState > 0) jump();
-            else node.addEventListener('loadedmetadata', jump, { once: true });
-          }
-        }
-        if (!ended) {
-          ended = true;
-          onEnd();
-        }
-      },
-    };
   }
 
   clear();

@@ -1,27 +1,29 @@
 /**
  * One cinematic moment (intro, arrival, departure, ending): the caption and
- * buttons over the backdrop. Everything is skippable, obeys the mute switch,
- * and with reduced motion a clip does not start by itself. A scene without
- * media (or whose file cannot be loaded) shows its text over the night sky.
+ * buttons over the backdrop. The text shows and is read while the clip plays,
+ * and when the clip ends the game moves on by itself (after the narrator
+ * finishes), so nobody waits for a button. Everything is skippable, obeys the
+ * mute switch, and with reduced motion a clip does not start by itself. A scene
+ * without media (or whose files cannot be loaded) shows its text over the night
+ * sky with a continue button, since there was no clip to watch while reading.
  */
 
 import { button, element, ownDirection } from './dom.js';
 import { t } from './i18n.js';
 import { richText } from './richText.js';
 import { readAloud } from './readAlong.js';
-import { stopSpeaking } from './speech.js';
+import { isSpeaking, onSpeakingChange, stopSpeaking } from './speech.js';
 
 /**
  * How each moment behaves.
  * - arrival: the ride stands still; one button starts the puzzles.
- * - intro: the story is told while the clips play; skipping leaves the scene.
- * - departure / ending: the clip plays alone; skipping jumps to its end, where the text appears.
+ * - intro / departure / ending: the clips play under the text; skipping leaves the scene.
  */
 const STYLES = {
   arrival: { still: true, button: 'play.begin' },
-  intro: { skipLeaves: true },
-  departure: { revealAtEnd: true, cardClass: 'reward' },
-  ending: { revealAtEnd: true },
+  intro: {},
+  departure: { cardClass: 'reward' },
+  ending: {},
 };
 
 /**
@@ -43,56 +45,49 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
   container.replaceChildren(box);
 
   let finished = false;
-  let playing = !style.still;
-  let controls = null;
-  let textRead = false;
-
-  /** The text is read once, when it first shows on the screen. */
-  function readOnce() {
-    if (textRead) return;
-    textRead = true;
-    readAloud(caption);
-  }
+  /** Stops waiting for the narrator, if the scene is waiting for it. */
+  let stopWaiting = () => {};
 
   function leave() {
     if (finished) return;
     finished = true;
+    stopWaiting();
     action.disabled = true;
     stopSpeaking(); // a skipped moment stops talking too
     onDone();
   }
 
-  function showEnd() {
-    playing = false;
+  /** The clip is over: move on once the narrator has finished the text. */
+  function leaveWhenQuiet() {
+    if (!isSpeaking()) {
+      leave();
+      return;
+    }
+    stopWaiting = onSpeakingChange((speaking) => { if (!speaking) leave(); });
+  }
+
+  /** Nothing was watched (no clip, or a still): the family reads at its own pace and taps on. */
+  function showContinue() {
     extra.replaceChildren();
-    box.classList.remove('hidden-text');
-    readOnce();
     action.textContent = t(style.button ?? 'play.continue');
     action.focus({ preventScroll: true });
   }
 
-  action.addEventListener('click', () => {
-    if (playing && !style.skipLeaves) controls.skipToEnd();
-    else leave();
-  });
+  action.addEventListener('click', leave);
+  readAloud(caption);
 
   if (style.still) {
     backdrop.showStill(still);
-    showEnd();
+    showContinue();
     return;
   }
   action.textContent = t('scene.skip');
-  if (style.revealAtEnd && scene.media.length > 0) box.classList.add('hidden-text');
-  else readOnce(); // the story is told while the clips play
   action.focus({ preventScroll: true });
-  controls = backdrop.play(scene.media, {
-    onEnd: showEnd,
+  backdrop.play(scene.media, {
+    onEnd: (played) => (played ? leaveWhenQuiet() : showContinue()),
     onBlocked(start) {
-      box.classList.remove('hidden-text');
-      readOnce();
       extra.replaceChildren(button('quiet', `▶ ${t('scene.play')}`, () => {
         extra.replaceChildren();
-        if (style.revealAtEnd) box.classList.add('hidden-text');
         start();
       }));
     },

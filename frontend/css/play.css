@@ -242,20 +242,7 @@ body.play {
   text-wrap: balance;
 }
 
-/* While the clip plays alone, only the skip button stays. */
-.scene-card.hidden-text {
-  inline-size: auto;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-.scene-card.hidden-text .scene-text {
-  display: none;
-}
-
-.scene-card.reward:not(.hidden-text) {
+.scene-card.reward {
   border: 3px solid var(--gold);
   box-shadow: 0 0 2.5rem rgb(255 209 102 / 55%);
 }
