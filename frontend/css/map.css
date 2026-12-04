@@ -1,0 +1,294 @@
+/*
+ * The park map window (js/parkMap.js): the stops on a path, the journey log beside
+ * it, and a solved stop shown again. Logical properties only, so Hebrew and English
+ * both work. The stops are placed by the story's x / y (percent of the map, from its
+ * left edge like a picture, so the physical left / top set in parkMap.js are right here).
+ */
+
+.map-dialog {
+  inline-size: min(84rem, calc(100vw - 2rem));
+  block-size: min(52rem, calc(100dvh - 2rem));
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  border-radius: 1.4rem;
+  background: #1b1340;
+  color: var(--cream);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 55%);
+}
+
+.map-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-dialog::backdrop {
+  background: rgb(8 6 25 / 70%);
+}
+
+.map-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.2rem;
+  border-block-end: 1px solid var(--edge);
+}
+
+.map-head h2 {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.5rem;
+}
+
+.map-close,
+.map-back {
+  padding: 0.45rem 1.2rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: rgb(255 209 102 / 12%);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-close:hover,
+.map-back:hover {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.map-body {
+  flex: 1;
+  min-block-size: 0;
+  padding: 1rem 1.2rem;
+  overflow: auto;
+}
+
+/* ---- the map and the journey log beside it ---------------------------------- */
+.map-layout {
+  display: flex;
+  gap: 1rem;
+  block-size: 100%;
+}
+
+.park-map {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: center;
+  inline-size: 100%;
+  max-block-size: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  /* A night park of its own until the owner's picture arrives (story.json "map"). */
+  background:
+    radial-gradient(circle at 20% 20%, rgb(255 209 102 / 22%), transparent 18%),
+    radial-gradient(circle at 80% 15%, rgb(142 78 198 / 40%), transparent 30%),
+    radial-gradient(ellipse at 50% 120%, rgb(46 125 50 / 55%), transparent 60%),
+    linear-gradient(#211a5c, #0e0b2b);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 3rem rgb(0 0 0 / 50%);
+}
+
+/* Stars, only on the drawn map. */
+.park-map:not(.has-picture)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--gold) 1px, transparent 1.5px);
+  background-size: 6rem 4.5rem;
+  opacity: 0.35;
+}
+
+.map-path {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.map-path line {
+  stroke: rgb(255 247 230 / 35%);
+  stroke-width: 6;
+  stroke-dasharray: 2 14;
+  stroke-linecap: round;
+}
+
+.map-path line.walked {
+  stroke: var(--gold);
+  filter: drop-shadow(0 0 4px var(--gold));
+}
+
+.map-stop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.map-stop .stop-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 4.6rem;
+  block-size: 4.6rem;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  background: rgb(20 16 52 / 85%);
+  font-size: 2.5rem;
+  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 45%);
+  transition: scale 0.2s;
+}
+
+.map-stop .stop-name {
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(20 16 52 / 85%);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-stop .stop-mark {
+  position: absolute;
+  inset-block-start: -0.3rem;
+  inset-inline-end: -0.3rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.map-stop.done .stop-mark {
+  background: #51cf66;
+}
+
+.map-stop:not(:disabled):hover .stop-icon,
+.map-stop:focus-visible .stop-icon {
+  scale: 1.12;
+}
+
+.map-stop.now .stop-icon {
+  animation: map-here 1.6s ease-in-out infinite;
+}
+
+.map-stop:disabled {
+  cursor: not-allowed;
+}
+
+.map-stop:disabled .stop-icon {
+  border-color: rgb(255 247 230 / 35%);
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.map-stop:disabled .stop-mark {
+  background: rgb(255 247 230 / 55%);
+}
+
+@keyframes map-here {
+  50% { box-shadow: 0 0 0 0.6rem rgb(255 209 102 / 35%), 0 0 2rem var(--gold); }
+}
+
+.journey-log {
+  flex: 0 0 18rem;
+  overflow: auto;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 5%);
+  scrollbar-width: thin;
+}
+
+.journey-log h2 {
+  margin-block: 0 0.6rem;
+  color: var(--gold);
+  font-size: 1.2rem;
+}
+
+.log-stop h3 {
+  margin-block: 0.8rem 0.3rem;
+  font-size: 1.05rem;
+}
+
+.log-stop ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  line-height: 1.5;
+}
+
+.log-empty {
+  opacity: 0.8;
+}
+
+@media (max-aspect-ratio: 4 / 3) {
+  .map-layout {
+    flex-direction: column;
+  }
+
+  .journey-log {
+    flex-basis: auto;
+  }
+}
+
+/* ---- a solved stop, looked at again ------------------------------------------ */
+.map-review {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.review-part {
+  align-self: stretch;
+}
+
+.review-scene {
+  block-size: min(38rem, calc(100dvh - 12rem));
+  container-type: size;
+}
+
+/* A won scene has a full notebook: the side column scrolls instead of squeezing the bear's bubble over it. */
+.review-scene .scene-side > * {
+  flex-shrink: 0;
+}
+
+.review-puzzle {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 5%);
+  font-size: 1.1rem;
+}
+
+.review-puzzle h3 {
+  margin-block-start: 0;
+  color: var(--gold);
+}
+
+.review-solved {
+  margin-block-end: 0;
+  color: #51cf66;
+  font-weight: 700;
+}
+
+.review-journal {
+  margin-block: 0.6rem 0;
+  font-weight: 600;
+}

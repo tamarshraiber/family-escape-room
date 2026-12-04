@@ -10,6 +10,11 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 ## Current stage
 **Stages 1-3 are done; Stages 5 (puzzle design) and 6 (real content) are in progress.**
 
+**Session 2026-12-04 (later), committed and pushed:**
+- **Child age:** the age box opens a scrolling list 3-10; ages outside 3-10 are refused on the setup screen (with the reason) and by the server. Committed and pushed (`2324e3b`).
+- **Clips:** every clip shows and reads its text while it plays and moves on by itself when it ends (after the narrator); "skip" leaves at once; a missing clip keeps a continue button. Committed and pushed (`7c069b3`).
+- **Park map (built, committed and pushed):** 🗺️ button → map with the stops, journey log, and solved stops opened again to look at (see PROJECT_NOTES "Park map"). Files: new `frontend/js/parkMap.js`, `frontend/css/map.css`, `backend/schemas/review-intent.schema.json`, `backend/test/parkMap.test.js`; changes in `gameSession.js` (stops' status, winning answers, `review()`), `sessionService.js`, `gameIntents.js`, `registerSockets.js`, `story.schema.json`, `story.json` (icons and places), `puzzles/scene.js` (look-only mode), `play.js`, `play.html`, `socket.js`, `toolbar.js`, locale files. 212 tests pass. Checked in headless Chrome: carousel solved → map (✓ / 📍 / 🔒, journey log) → carousel shown as won (11 objects, 5 notes, digit 7) → "we are here" returns to the game; phone size; no page errors. The control room's look-again card (not a scene) was checked by tests only. **Waiting for:** the owner's Leonardo map picture (then set `map.image` and move the x / y in `story.json`).
+
 **PLAN5 (escape-room scenes), committed and pushed.** Bumper cars (`cars-scene`, digit 2: colour-stain chain on a colour pad, mirror that flips the wall writing, fuse, lamp board), roller coaster (`coaster-scene`, digit 4: torn note, track switches with a riding cart, dark tunnel with the flashlight) and ferris wheel (`wheel-scene`, digit 9: cubs on the cabins, two turning rings) are built as scenes and replace the old puzzles of those rides in `plan.json`. New: lock kinds `lights`, displays `rings` / `switches` / `seats` / `torn`, scene `dark`, `reward` (digit sent only after the win), `music`; frontend `js/puzzles/sceneLocks.js`, `css/scene.css`, `js/sounds.js`. 202 tests pass (7 new scene tests). **Not yet played in a browser** after these changes. **Owner's decisions (2026-12-03):** no yellow ribbons; the control room stays as it is; no bag that carries items between rides and no park map for now (focus on the puzzles; maybe a flashlight reused later). Carousel stays as it is.
 
 **How-to-play window and hints (2026-12-03, committed and pushed as `1dc6804`):** 📖 button on every screen opens the instructions (scoring and hints with the real numbers from the config); hints section removed from setup (config `hints.defaultPolicy`: on request, 5); count boxes for adults/children with a white list that scrolls (6 rows). 205 tests pass; checked in headless Chrome. `PLAN1/2/4/5.pdf` stay out of git (only `PLAN3.pdf` is tracked).
@@ -95,7 +100,9 @@ Built in small parts, each approved first and explained in plain words. Details 
 - [x] 6. Scene player and audio (skip, mute, reduced motion): `js/scenePlayer.js`, `js/backdrop.js`, `js/audio.js`. Reduced motion checked with the real clips.
 
 ## Next session – start here
-**First: the owner's answer on the 🗣️ auto-read button and the "read at the first click" fix** (see "Narrator and read-along marker" above); build only after a go-ahead. Then the owner listens to the narrator and the purple marker in a real game (`node tools/dev.mjs`, intro → a scene → a child's turn).
+**Park map:** the owner opens it in a real game (restart `node tools/dev.mjs` first) and gives feedback; when the Leonardo map picture is ready, put it in `story.json` → `map.image` and move each stop's x / y onto it.
+
+**Then: the owner's answer on the 🗣️ auto-read button and the "read at the first click" fix** (see "Narrator and read-along marker" above); build only after a go-ahead. Then the owner listens to the narrator and the purple marker in a real game (`node tools/dev.mjs`, intro → a scene → a child's turn).
 
 **Play-test the carousel changes, the free-order combination boards, the scroll note, the new control room** and **the three new PLAN5 scenes** (bumper cars, roller coaster, ferris wheel) in the browser (restart `node tools/dev.mjs` first), fix what breaks, then the owner plays them and gives feedback. Then commit (only when the owner asks).
 

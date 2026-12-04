@@ -14,6 +14,7 @@ export const EVENTS = Object.freeze({
   HINT: 'game:hint',
   SCENE: 'game:scene',
   CALL: 'game:call',
+  REVIEW: 'game:review',
   STATE: 'game:state',
 });
 
@@ -56,12 +57,21 @@ export function registerSockets(io, intents, service) {
     onIntent(EVENTS.ANSWER, (sessionId, payload) => intents.answer(sessionId, payload));
     onIntent(EVENTS.HINT, (sessionId) => intents.hint(sessionId));
     onIntent(EVENTS.CALL, (sessionId, payload) => intents.callChild(sessionId, payload));
-    // A scene step changes nothing for the other screens, so only the sender is answered.
-    socket.on(EVENTS.SCENE, (payload, ack) => {
-      const { sessionId } = socket.data;
-      const result = sessionId ? intents.scene(sessionId, payload) : { ok: false, error: ERRORS.NOT_ALLOWED, message: 'Join a session first' };
-      if (typeof ack === 'function') ack(result);
-    });
+    /**
+     * Wraps one event that changes nothing for the other screens, so only the sender is answered.
+     * @param {string} event
+     * @param {(sessionId: string, payload: any) => any} handler
+     */
+    function onQuestion(event, handler) {
+      socket.on(event, (payload, ack) => {
+        const { sessionId } = socket.data;
+        const result = sessionId ? handler(sessionId, payload) : { ok: false, error: ERRORS.NOT_ALLOWED, message: 'Join a session first' };
+        if (typeof ack === 'function') ack(result);
+      });
+    }
+
+    onQuestion(EVENTS.SCENE, (sessionId, payload) => intents.scene(sessionId, payload));
+    onQuestion(EVENTS.REVIEW, (sessionId, payload) => intents.review(sessionId, payload));
   });
 
   return {

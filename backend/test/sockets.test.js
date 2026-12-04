@@ -44,6 +44,18 @@ describe('game intents', () => {
     assert.equal(intents.start('nope').error, 'unknown-session');
   });
 
+  it('answers a map review only for a solved stop, and only to the one who asked', async () => {
+    const { io, service, sessionId } = await setup();
+    const socket = io.connect();
+    socket.call(EVENTS.JOIN, { sessionId });
+    assert.equal(socket.call(EVENTS.REVIEW, { stopId: 'Bad Id' }).error, 'invalid-request');
+    service.get(sessionId).start();
+    const sentBefore = io.sent.length;
+    const refused = socket.call(EVENTS.REVIEW, { stopId: service.stateOf(sessionId).stops[0].id });
+    assert.equal(refused.error, 'not-allowed'); // not solved yet
+    assert.equal(io.sent.length, sentBefore, 'a review is not pushed to the room');
+  });
+
   it('turns engine refusals into failed results instead of crashing', async () => {
     const service = await makeSampleService();
     const intents = createGameIntents(service);

@@ -42,8 +42,9 @@ export const scene = {
    * @param {(path: string) => string} [helpers.mediaUrl]
    * @param {(log: string) => Promise<{ ok: boolean, view?: any }>} [helpers.sceneAct]
    * @param {(pieceId: string) => Promise<unknown>} [helpers.callChild]  Asks the server to call a child for a locked piece.
+   * @param {any} [helpers.review]  A solved scene opened from the park map: the screen as the team won it, to look at only.
    */
-  render(container, puzzle, submit, { context = contextOf(puzzle), mediaUrl, sceneAct, callChild } = {}) {
+  render(container, puzzle, submit, { context = contextOf(puzzle), mediaUrl, sceneAct, callChild, review } = {}) {
     const data = puzzle.scene;
     const storeKey = `scene:${new URLSearchParams(location.search).get('session')}:${puzzle.id}`;
     const objectById = new Map(data.objects.map((object) => [object.id, object]));
@@ -53,7 +54,9 @@ export const scene = {
 
     /** @type {string[]} */
     let log = [];
-    try { log = JSON.parse(sessionStorage.getItem(storeKey) ?? '[]'); } catch { log = []; }
+    if (!review) {
+      try { log = JSON.parse(sessionStorage.getItem(storeKey) ?? '[]'); } catch { log = []; }
+    }
     let view = {
       objects: data.objects.filter((object) => !object.hidden).map((object) => object.id),
       items: [], notes: [], openLocks: [], labels: {}, say: '', reveal: '', solved: false, solvedLocks: 0, dark: false,
@@ -180,6 +183,7 @@ export const scene = {
         ...(view.items.length === 0 ? [element('span', 'bag-empty', t('scene.bagEmpty'))] : view.items.map((id) => {
           const item = itemById.get(id);
           const node = button('scene-item', [element('span', 'item-icon', item.icon), ` ${item.text}`], () => {
+            if (finished) return;
             selectedItem = selectedItem === id ? null : id;
             playSound('tap');
             refreshTools();
@@ -296,17 +300,21 @@ export const scene = {
     });
 
     // ---- winning ------------------------------------------------------------
-    function celebrate() {
+    function showWon() {
       finished = true;
       lockPanel.hidden = true;
       picture.classList.add('won');
-      playSound('win');
-      burst();
       winBanner.replaceChildren(
         element('div', 'win-title', `✨ ${t('scene.won')} ✨`),
         ...(view.reward ? [element('div', 'win-reward', [element('small', '', t('scene.reward')), element('b', '', view.reward)])] : []),
       );
       winBanner.hidden = false;
+    }
+
+    function celebrate() {
+      showWon();
+      playSound('win');
+      burst();
       setTimeout(() => submit(log.join(ACTION_SEPARATOR)), reducedMotion() ? WIN_PAUSE_MS / 2 : WIN_PAUSE_MS);
     }
 
@@ -373,6 +381,17 @@ export const scene = {
 
     // ---- on screen ------------------------------------------------------------
     container.replaceChildren(element('div', 'scene-layout', [picture, element('div', 'scene-side', [saying, bag, notebook])]));
+
+    if (review) {
+      // Looking back from the map: the scene as it was won, with nothing to tap and no tune of its own.
+      view = review;
+      knownNotes = view.notes.length;
+      drawAll();
+      showWon();
+      say(text(view.say || puzzle.prompt));
+      return;
+    }
+
     drawAll();
     say(text(puzzle.prompt));
     startMusic(data.music);

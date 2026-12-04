@@ -91,8 +91,10 @@ export function createGameSession({
   let openedPieces = new Set();
   /** The group puzzle's hints, kept while a child's question is on screen. */
   let stashedHints = [];
-  /** @type {string[]} Notes of the solved puzzles, for the journey log. */
+  /** @type {{ stopIndex: number, text: string }[]} Notes of the solved puzzles, for the journey log. */
   const journal = [];
+  /** The winning answer of every solved group puzzle, by puzzle id, so a solved stop can be shown again from the map. */
+  const winningAnswers = new Map();
   /** @type {{ hintNumber: number, text: string }[]} */
   let shownHints = [];
   /** @type {number | null} Frozen when the game finishes so the report never changes afterwards. */
@@ -190,9 +192,20 @@ export function createGameSession({
     return result;
   }
 
-  /** The puzzle's locked pieces: a value is included only once the piece is open. */
-  function publicLocks(question) {
-    const closed = new Set(closedKeys().map((key) => key.pieceId));
+  /** The stops in play order: done, the one the players are at now, or still ahead. */
+  function stopStatus(index) {
+    const atStops = [PHASES.ARRIVAL, PHASES.PUZZLE, PHASES.DEPARTURE].includes(phase);
+    const pastAll = [PHASES.ENDING, PHASES.FINISHED].includes(phase);
+    if (pastAll || index < stopIndex || (index === stopIndex && phase === PHASES.DEPARTURE)) return 'done';
+    if (atStops && index === stopIndex) return 'now';
+    return 'ahead';
+  }
+
+  /**
+   * The puzzle's locked pieces: a value is included only once the piece is open.
+   * @param {Set<string>} [closed]  The pieces still closed; by default those of the puzzle on screen.
+   */
+  function publicLocks(question, closed = new Set(closedKeys().map((key) => key.pieceId))) {
     return Object.entries(question.pieces ?? {}).map(([pieceId, { label, piece }]) => ({
       id: pieceId,
       label,
@@ -272,7 +285,8 @@ export function createGameSession({
         return { correct };
       }
       score.recordPuzzleSolved(question.id);
-      if (question.journal) journal.push(question.journal);
+      winningAnswers.set(question.id, answer);
+      if (question.journal) journal.push({ stopIndex, text: question.journal });
       puzzleIndex += 1;
       if (puzzleIndex < currentStop().puzzles.length) beginPuzzle();
       else enter(PHASES.DEPARTURE);
@@ -333,7 +347,15 @@ export function createGameSession({
         state.stopNumber = stopIndex + 1;
         state.stopCount = stops.length;
       }
-      if (phase !== PHASES.LOBBY) state.journal = [...journal];
+      if (phase !== PHASES.LOBBY) {
+        state.journal = journal.map((entry) => entry.text);
+        // The park map: where the players have been, where they are, and the journey log of each stop.
+        state.stops = stops.map((stop, index) => ({
+          id: stop.id,
+          status: stopStatus(index),
+          journal: journal.filter((entry) => entry.stopIndex === index).map((entry) => entry.text),
+        }));
+      }
       if (phase === PHASES.PUZZLE) {
         const { question } = currentPuzzle();
         state.puzzle = { ...registry.toPublic(question), locks: publicLocks(question) };
@@ -352,6 +374,28 @@ export function createGameSession({
       }
       if (phase === PHASES.FINISHED) state.summary = this.getSummary();
       return state;
+    },
+
+    /**
+     * A solved stop, to look at again from the park map: each puzzle as the browser may see it,
+     * with every piece open, and for a scene the screen as the team left it when they won.
+     * Changes nothing, so it costs nothing. The winning answer itself never leaves the server.
+     * @param {string} stopId
+     */
+    review(stopId) {
+      const index = stops.findIndex((stop) => stop.id === stopId);
+      if (index < 0) throw new Error(`Unknown stop "${stopId}"`);
+      if (stopStatus(index) !== 'done') throw new Error(`Stop "${stopId}" is not solved yet`);
+      return {
+        stopId,
+        puzzles: stops[index].puzzles.map(({ question }) => {
+          const shown = { question: { ...registry.toPublic(question), locks: publicLocks(question, new Set()) } };
+          // Only scenes are played in steps; their winning log rebuilds the screen they ended on.
+          if (registry.get(question.type).act) shown.view = registry.act(question, winningAnswers.get(question.id)).view;
+          if (question.journal) shown.journal = question.journal;
+          return shown;
+        }),
+      };
     },
 
     /** The itemized family report and the per-player stats. Only after the game is over. */

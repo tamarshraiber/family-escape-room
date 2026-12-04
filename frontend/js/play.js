@@ -11,12 +11,13 @@ import { createBackdrop } from './backdrop.js';
 import { button, element } from './dom.js';
 import { format, initI18n, t } from './i18n.js';
 import { mediaUrl } from './media.js';
+import { openParkMap } from './parkMap.js';
 import { buildPuzzleCard } from './puzzleCard.js';
 import { playScene } from './scenePlayer.js';
 import { stopMusic } from './sounds.js';
 import { renderSummary } from './summary.js';
 import { connectSocket, EVENTS, send } from './socket.js';
-import { renderToolbar } from './toolbar.js';
+import { describeButton, renderToolbar } from './toolbar.js';
 
 const SECONDS_PER_MINUTE = 60;
 const SCENE_PHASES = ['intro', 'arrival', 'departure', 'ending'];
@@ -30,6 +31,7 @@ const progressElement = document.getElementById('progress');
 const hintCounterElement = document.getElementById('hint-counter');
 const connectionElement = document.getElementById('connection');
 const toolbarElement = document.getElementById('toolbar');
+const mapButton = document.getElementById('map-button');
 
 let socket = null;
 let state = null;
@@ -79,6 +81,17 @@ function updateTopBar() {
   const { mode, maxHints } = state.hintPolicy;
   hintCounterElement.textContent = mode === 'off' ? '' : `💡 ${format('play.hint.used', { used: state.hintsUsed, max: maxHints })}`;
   hintCounterElement.hidden = mode === 'off';
+  // The park map exists once the game has started and until it is over.
+  mapButton.hidden = !state.stops || state.phase === 'finished';
+}
+
+function openMap() {
+  openParkMap({
+    stops: state.stops,
+    mapImage: state.mapImage,
+    mediaUrl: (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path),
+    review: (stopId) => send(socket, EVENTS.REVIEW, { stopId }),
+  });
 }
 
 // ---- the main area -------------------------------------------------------
@@ -181,6 +194,8 @@ try {
   backdrop = createBackdrop(backdropElement, (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path));
   // The clock belongs to the game on the server and keeps running, so leaving needs a deliberate yes.
   renderToolbar(toolbarElement, { confirmHome: true, buttonClass: 'pill icon' });
+  describeButton(mapButton, 'map.open');
+  mapButton.addEventListener('click', openMap);
 
   socket = await connectSocket();
   socket.on('connect', () => {

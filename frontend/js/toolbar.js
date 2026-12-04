@@ -15,7 +15,7 @@ const HOME_PAGE = 'index.html';
  * Text for screen readers and the bubble shown on hover (drawn by CSS from data-tip).
  * No `title`: the browser's own tooltip is slow to appear and would show a second time.
  */
-function describe(node, key) {
+export function describeButton(node, key) {
   node.setAttribute('aria-label', t(key));
   node.dataset.tip = t(key);
 }
@@ -48,13 +48,13 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
   function update() {
     muteButton.textContent = isMuted() ? '🔇' : '🔊';
     muteButton.setAttribute('aria-pressed', String(isMuted()));
-    describe(muteButton, isMuted() ? 'toolbar.unmute' : 'toolbar.mute');
+    describeButton(muteButton, isMuted() ? 'toolbar.unmute' : 'toolbar.mute');
     motionButton.textContent = isReducedMotion() ? '🐢' : '✨';
     motionButton.setAttribute('aria-pressed', String(isReducedMotion()));
-    describe(motionButton, isReducedMotion() ? 'toolbar.fullMotion' : 'toolbar.reduceMotion');
-    describe(homeButton, 'toolbar.home');
-    describe(rulesButton, 'toolbar.rules');
-    describe(fullscreenButton, document.fullscreenElement ? 'toolbar.exitFullscreen' : 'toolbar.fullscreen');
+    describeButton(motionButton, isReducedMotion() ? 'toolbar.fullMotion' : 'toolbar.reduceMotion');
+    describeButton(homeButton, 'toolbar.home');
+    describeButton(rulesButton, 'toolbar.rules');
+    describeButton(fullscreenButton, document.fullscreenElement ? 'toolbar.exitFullscreen' : 'toolbar.fullscreen');
   }
 
   // Esc also leaves full screen, so the button's explanation follows the browser, not only the clicks.

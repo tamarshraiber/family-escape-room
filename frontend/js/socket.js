@@ -16,6 +16,7 @@ export const EVENTS = Object.freeze({
   HINT: 'game:hint',
   SCENE: 'game:scene',
   CALL: 'game:call',
+  REVIEW: 'game:review',
   STATE: 'game:state',
 });
 

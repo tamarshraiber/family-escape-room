@@ -12,6 +12,9 @@ import { validate } from '../validation/validator.js';
 
 const SECONDS_PER_MINUTE = 60;
 
+/** A ride or the control room, by id, as the story describes it. */
+const storyStopOf = (story, stopId) => [...story.rides, story.controlRoom].find((candidate) => candidate.id === stopId);
+
 /** The setup request is wrong; the message is safe to show to the admin. */
 export class SetupError extends Error {}
 
@@ -48,9 +51,18 @@ export function createSessionService({ packs, config, manager = createSessionMan
     const strings = pack.locales[language].strings;
     const text = (key) => strings[key] ?? key;
     const story = pack.story;
-    const stop = [...story.rides, story.controlRoom].find((candidate) => candidate.id === state.stopId);
+    const storyStop = (stopId) => storyStopOf(story, stopId);
+    const stop = storyStop(state.stopId);
     const extra = {};
     if (stop) extra.stopTitle = text(stop.titleKey);
+    // The park map: each stop's name and its spot (icon and place) from the story.
+    if (state.stops) {
+      extra.stops = state.stops.map((entry) => {
+        const { titleKey, map } = storyStop(entry.id);
+        return { ...entry, title: text(titleKey), ...(map ? { spot: { ...map } } : {}) };
+      });
+      if (story.map?.image) extra.mapImage = { ...story.map.image };
+    }
 
     /** @type {{ textKey: string, media?: any } | undefined} */
     let scene;
@@ -119,9 +131,24 @@ export function createSessionService({ packs, config, manager = createSessionMan
     return { sessionId: session.id, players, state: stateOf(session.id) };
   }
 
+  /**
+   * A solved stop to look at again from the park map, with its title.
+   * @param {string} id
+   * @param {string} stopId
+   */
+  function review(id, stopId) {
+    const session = manager.get(id);
+    if (!session) return undefined;
+    const { pack, language } = metaBySession.get(id);
+    const shown = session.review(stopId);
+    const { titleKey } = storyStopOf(pack.story, stopId);
+    return { ...shown, title: pack.locales[language].strings[titleKey] ?? titleKey };
+  }
+
   return {
     create,
     stateOf,
+    review,
     get: (id) => manager.get(id),
 
     /**

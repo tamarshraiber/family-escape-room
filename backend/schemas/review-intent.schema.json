@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "review-intent.schema.json",
+  "title": "Review intent",
+  "description": "Socket event: the players tapped a solved stop on the park map and want to look at its puzzles again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stopId"
+  ],
+  "properties": {
+    "stopId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 60
+    }
+  }
+}

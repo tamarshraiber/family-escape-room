@@ -15,9 +15,28 @@
       "items": { "$ref": "#/definitions/stop" }
     },
     "controlRoom": { "$ref": "#/definitions/stop" },
-    "ending": { "$ref": "#/definitions/scene" }
+    "ending": { "$ref": "#/definitions/scene" },
+    "map": {
+      "description": "The park map the players open during the game. Without an image the screen draws the stops on a plain night-park background.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": { "$ref": "#/definitions/media" }
+      }
+    }
   },
   "definitions": {
+    "mapSpot": {
+      "description": "Where a stop sits on the park map, in percent of the map's width (x) and height (y), and its icon.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["icon", "x", "y"],
+      "properties": {
+        "icon": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "x": { "type": "number", "minimum": 0, "maximum": 100 },
+        "y": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
     "scene": {
       "description": "One cinematic moment: a text plus an optional clip or image. Without media the player shows a placeholder card.",
       "type": "object",
@@ -66,7 +85,8 @@
         "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
         "titleKey": { "type": "string", "minLength": 1 },
         "arrival": { "$ref": "#/definitions/scene" },
-        "departure": { "$ref": "#/definitions/scene" }
+        "departure": { "$ref": "#/definitions/scene" },
+        "map": { "$ref": "#/definitions/mapSpot" }
       }
     }
   }

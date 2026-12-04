@@ -60,5 +60,17 @@ export function createGameIntents(service) {
     },
 
     hint: (sessionId) => run(sessionId, (session) => session.requestHint()),
+
+    /** A solved stop, tapped on the park map. Changes nothing in the game. */
+    review(sessionId, payload) {
+      const { valid, errors } = validate('review-intent', payload);
+      if (!valid) return fail(ERRORS.INVALID, errors.join('; '));
+      if (!service.get(sessionId)) return fail(ERRORS.UNKNOWN_SESSION, `Unknown session "${sessionId}"`);
+      try {
+        return { ok: true, review: service.review(sessionId, payload.stopId) };
+      } catch (error) {
+        return fail(ERRORS.NOT_ALLOWED, error.message);
+      }
+    },
   };
 }
