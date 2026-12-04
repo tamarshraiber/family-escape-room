@@ -32,6 +32,17 @@ const DIM_START = 0.5;
 /** A thing this close (in % of the picture) to the top shows its explanation below it, and this close to a side, toward the middle, so the picture's edge never cuts it. */
 const TIP_TOP_EDGE = 25;
 const TIP_SIDE_EDGE = 18;
+/** A team that has done nothing for this long gets a gentle nudge: the things it has not checked yet pulse. */
+const NUDGE_AFTER_MS = 30000;
+/** How long the things pulse. */
+const NUDGE_SHOW_MS = 4000;
+
+/** The object an action was done to (a tap, or an item used on it), or null for a lock try. */
+function actedOn(action) {
+  if (action.startsWith('t:')) return action.slice(2);
+  if (action.startsWith('u:')) return action.slice(2, action.indexOf('+'));
+  return null;
+}
 
 /**
  * The explanation bubble on hover, drawn by CSS from data-tip. No `title`: the
@@ -173,6 +184,8 @@ export const scene = {
 
     function drawObjects() {
       const shown = view.objects.map((id) => objectById.get(id));
+      // What the team has already looked at gets a small tick and stops glowing, so what is left stands out.
+      const checked = new Set(log.map(actedOn));
       writings.replaceChildren(...shown.filter((object) => object.writing).map((object) => writingNode(object, writings)));
       trueWritings.replaceChildren(...shown.filter((object) => object.writing).map((object) => writingNode(object, trueWritings)));
       objectsLayer.replaceChildren(...shown.filter((object) => !object.writing).map((object) => {
@@ -185,7 +198,10 @@ export const scene = {
         node.setAttribute('aria-label', object.text);
         describeObject(node, object);
         node.classList.toggle('secret', object.secret === true);
-        node.classList.toggle('has-lock', data.locks.some((lock) => lock.object === object.id && view.openLocks.includes(lock.id)));
+        const hasLock = data.locks.some((lock) => lock.object === object.id && view.openLocks.includes(lock.id));
+        node.classList.toggle('has-lock', hasLock);
+        // A thing with a lock still waiting is not done, however often it was tapped.
+        node.classList.toggle('checked', checked.has(object.id) && !hasLock);
         if (view.labels[object.id]) node.append(element('span', 'object-label', text(view.labels[object.id])));
         return node;
       }));
@@ -316,6 +332,7 @@ export const scene = {
     // ---- winning ------------------------------------------------------------
     function showWon() {
       finished = true;
+      clearTimeout(nudgeTimer);
       lockPanel.hidden = true;
       picture.classList.add('won');
       winBanner.replaceChildren(
@@ -356,8 +373,8 @@ export const scene = {
       if (opened) lockPanel.hidden = true;
       // A lock that has just appeared on the object the team tapped (or used an item on) opens its board at once.
       const fresh = view.openLocks.find((id) => !before.openLocks.includes(id));
-      const actedOn = action.startsWith('t:') ? action.slice(2) : action.startsWith('u:') ? action.slice(2, action.indexOf('+')) : null;
-      if (fresh && lockById.get(fresh)?.object === actedOn) openLockPanel(lockById.get(fresh));
+      const target = actedOn(action);
+      if (fresh && lockById.get(fresh)?.object === target) openLockPanel(lockById.get(fresh));
       if (opened && view.dark && !before.dark) picture.classList.add('lights-out');
       return lockTried ? opened : true;
     }
@@ -376,7 +393,9 @@ export const scene = {
       remember();
       const before = view;
       view = result.view;
-      selectedItem = null;
+      // A tool (torch, mirror) stays in hand to look at one thing after another; anything else is put back after one use.
+      const tool = selected()?.light === true || selected()?.mirror === true;
+      if (!tool || !view.items.includes(selectedItem)) selectedItem = null;
       drawAll();
       const outcome = react(before, action);
       showInscription();
@@ -391,6 +410,33 @@ export const scene = {
       if (selectedItem) step(`u:${object.id}+${selectedItem}`);
       else if (lock) openLockPanel(lock);
       else step(`t:${object.id}`);
+    }
+
+    // ---- a nudge when the team is stuck ------------------------------------------
+    // Not a hint (it costs nothing and tells nothing): after a quiet while, the things not checked yet pulse,
+    // and the bear adds one line under what it said. Any tap or key starts the quiet while again.
+    let nudgeTimer = 0;
+    let nudged = false;
+
+    function nudge() {
+      if (finished || !picture.isConnected) return;
+      nudgeTimer = setTimeout(nudge, NUDGE_AFTER_MS);
+      if (!lockPanel.hidden || busy) return;
+      const waiting = [...objectsLayer.querySelectorAll('button.scene-object:not(.checked):not(.secret)')];
+      waiting.forEach((node) => node.classList.add('nudge'));
+      setTimeout(() => waiting.forEach((node) => node.classList.remove('nudge')), NUDGE_SHOW_MS);
+      if (nudged) return;
+      nudged = true;
+      const key = waiting.length > 0 ? 'scene.nudgeLook' : view.items.length > 0 ? 'scene.nudgeBag' : 'scene.nudgeAgain';
+      sayText.append(element('div', 'say-nudge', t(key)));
+    }
+
+    function restartNudge() {
+      clearTimeout(nudgeTimer);
+      nudged = false;
+      sayText.querySelector('.say-nudge')?.remove();
+      objectsLayer.querySelectorAll('.nudge').forEach((node) => node.classList.remove('nudge'));
+      if (!finished) nudgeTimer = setTimeout(nudge, NUDGE_AFTER_MS);
     }
 
     // ---- on screen ------------------------------------------------------------
@@ -409,6 +455,9 @@ export const scene = {
     drawAll();
     say(text(puzzle.prompt));
     startMusic(data.music);
+    container.addEventListener('pointerdown', restartNudge);
+    container.addEventListener('keydown', restartNudge);
+    restartNudge();
 
     if (log.length === 0) {
       // Arriving: the lights flicker twice and the ride sighs to a stop.
