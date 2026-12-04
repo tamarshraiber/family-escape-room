@@ -264,11 +264,6 @@
   container-type: size;
 }
 
-/* A won scene has a full notebook: the side column scrolls instead of squeezing the bear's bubble over it. */
-.review-scene .scene-side > * {
-  flex-shrink: 0;
-}
-
 .review-puzzle {
   padding: 1rem 1.2rem;
   border: 1px solid var(--edge);

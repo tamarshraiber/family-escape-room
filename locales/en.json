@@ -75,7 +75,7 @@
     "lock.label": "Locked piece",
     "lock.preview": "The team puzzle",
     "lock.opening": "Opening piece {label} ({n} of {total})",
-    "order.help": "Tap an item or drag it to a place. Tap it again to take it back.",
+    "order.help": "Tap an item, then its place, in any order, or drag it there. Tap a placed item to take it back.",
     "order.reset": "Start over",
     "order.place": "Place {n}",
     "dials.up": "Up",

@@ -407,6 +407,9 @@
             "on": "use",
             "object": "dust",
             "item": "flashlight",
+            "hide": [
+              "dust"
+            ],
             "say": "רק אבק וקורי עכביש ישנים. חפשו מקום אחר."
           },
           {

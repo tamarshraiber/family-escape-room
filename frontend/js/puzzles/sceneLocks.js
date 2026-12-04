@@ -10,11 +10,10 @@
 import { button, element, reducedMotion } from '../dom.js';
 import { t } from '../i18n.js';
 import { playSound } from '../sounds.js';
+import { draggable } from './drag.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const DEGREES = 360;
-/** Pointer travel (px) before a press becomes a drag. */
-const DRAG_THRESHOLD = 6;
 /** Milliseconds per unit of track the cart rides. */
 const CART_MS_PER_UNIT = 9;
 /** How far a torn edge cuts into a scrap, in percent of its width. */
@@ -48,51 +47,17 @@ function closeButton(helpers) {
   return button('secondary', t('scene.lockClose'), () => helpers.close());
 }
 
-/**
- * Lets a chip be dragged onto a drop target ([data-drop] inside `area`), or picked
- * with a click and placed with a second click, which also works on touch screens.
- */
-function draggable(chip, area, { onPick, onDrop }) {
-  chip.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
-    const startX = event.clientX;
-    const startY = event.clientY;
-    let dragging = false;
-    chip.setPointerCapture(event.pointerId);
-    const move = (moveEvent) => {
-      const dx = moveEvent.clientX - startX;
-      const dy = moveEvent.clientY - startY;
-      if (!dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-      dragging = true;
-      chip.classList.add('dragging');
-      chip.style.translate = `${dx}px ${dy}px`;
-    };
-    const up = (upEvent) => {
-      chip.removeEventListener('pointermove', move);
-      chip.removeEventListener('pointerup', up);
-      chip.classList.remove('dragging');
-      chip.style.translate = '';
-      if (!dragging) {
-        onPick();
-        return;
-      }
-      chip.style.visibility = 'hidden';
-      const below = document.elementFromPoint(upEvent.clientX, upEvent.clientY);
-      chip.style.visibility = '';
-      const target = below?.closest('[data-drop]');
-      if (target && area.contains(target)) onDrop(target);
-    };
-    chip.addEventListener('pointermove', move);
-    chip.addEventListener('pointerup', up);
-  });
-}
-
 // ---- buttons into slots (the default) --------------------------------------------------
 
+/** The drop target value that stands for the row of options (dropping there empties a slot). */
+const OPTIONS_DROP = 'options';
+
 /**
- * The team fills the slots in any order: pick a slot (the first empty one is picked
- * for them), then an option. An option already in another slot moves; tapping a
- * picked, filled slot empties it. The try button sends once every slot is filled.
+ * The team fills the slots in any order: drag an option to any slot, or pick a slot
+ * (the first empty one is picked for them) and then an option. An option already in
+ * another slot moves; dragging a filled slot onto another swaps them, and dragging
+ * it back to the options empties it, as does tapping a picked, filled slot. The try
+ * button sends once every slot is filled.
  * @param {BoardHelpers} helpers
  */
 function buttonsBoard(lock, helpers) {
@@ -102,6 +67,7 @@ function buttonsBoard(lock, helpers) {
   const coloured = lock.options.every((option) => option.colour);
   const slots = element('div', 'lock-slots');
   const options = element('div', coloured ? 'lock-options pad' : 'lock-options');
+  options.dataset.drop = OPTIONS_DROP;
   const board = element('div', 'lock-board', [slots, options]);
   const tryButton = button('primary', lock.action ?? t('scene.lockTry'), async () => {
     if (picked.every(Boolean)) await helpers.send([...picked]);
@@ -116,6 +82,17 @@ function buttonsBoard(lock, helpers) {
     return from;
   };
 
+  /** Puts an option in a slot (null: back to the options); whatever stood there swaps into its old slot. */
+  const drop = (id, target) => {
+    const was = picked.indexOf(id);
+    if (was !== -1) picked[was] = target === null ? null : picked[target];
+    if (target !== null) picked[target] = id;
+    if (picked[chosen]) chosen = nextEmpty(chosen);
+    playSound('whoosh');
+    redraw();
+  };
+  const dropTarget = (target) => (target.dataset.drop === OPTIONS_DROP ? null : Number(target.dataset.drop));
+
   const redraw = () => {
     slots.replaceChildren(...picked.map((id, i) => {
       const option = lock.options.find((candidate) => candidate.id === id);
@@ -126,7 +103,9 @@ function buttonsBoard(lock, helpers) {
         playSound('click');
         redraw();
       });
+      slot.dataset.drop = String(i);
       if (option?.colour) slot.style.setProperty('--colour', option.colour);
+      if (id) draggable(slot, board, { onDrop: (target) => drop(id, dropTarget(target)) });
       const label = lock.slotLabels?.[i];
       return label ? element('div', 'lock-slot-wrap', [element('span', 'lock-slot-label', helpers.text(label)), slot]) : slot;
     }));
@@ -150,6 +129,7 @@ function buttonsBoard(lock, helpers) {
     });
     node.dataset.option = option.id;
     if (option.colour) node.style.setProperty('--colour', option.colour);
+    draggable(node, board, { onDrop: (target) => drop(option.id, dropTarget(target)) });
     options.append(node);
   });
   redraw();

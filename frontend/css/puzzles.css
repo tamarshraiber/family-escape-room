@@ -434,7 +434,27 @@
   font-weight: 700;
   line-height: 1.2;
   cursor: grab;
+  touch-action: none;
+  user-select: none;
   animation: arrive 0.25s ease-out;
+}
+
+.play button.item.selected {
+  outline: 3px solid #7ee0ff;
+  scale: 1.08;
+}
+
+.play button.item.dragging {
+  position: relative;
+  z-index: 10;
+  scale: 1.12;
+  cursor: grabbing;
+}
+
+/* An item is waiting: every place can take it. */
+.place.waiting {
+  cursor: pointer;
+  animation: scene-glow 1.4s ease-in-out infinite;
 }
 
 .place button.item {
@@ -780,6 +800,11 @@
 }
 
 /* Less motion (js/motion.js). */
+[data-motion='reduce'] .place.waiting {
+  animation: none;
+  border-style: solid;
+}
+
 [data-motion='reduce'] .lights-board .lamp {
   transition: none;
 }
@@ -939,6 +964,9 @@
   border: 2px solid #7ee0ff;
   border-radius: 1rem;
   background: rgb(11 10 28 / 92%);
+  /* The picture cuts off whatever sticks out, so a long lock scrolls inside it instead of losing its buttons. */
+  max-block-size: 92%;
+  overflow: auto;
 }
 
 .scene-lock[hidden] {
@@ -973,6 +1001,21 @@
   font: inherit;
   font-size: 1.25rem;
   cursor: pointer;
+}
+
+/* Options and filled slots can be dragged to any slot, with a finger too. */
+.play button.lock-option,
+.play button.lock-slot.filled {
+  touch-action: none;
+  user-select: none;
+}
+
+.play button.lock-option.dragging,
+.play button.lock-slot.dragging {
+  position: relative;
+  z-index: 10;
+  scale: 1.12;
+  cursor: grabbing;
 }
 
 .play button.lock-option:disabled {
@@ -1046,18 +1089,94 @@
   display: grid;
 }
 
+/*
+ * The explanation bubble when the pointer rests on a thing (text from data-tip,
+ * js/puzzles/scene.js), dressed like the toolbar's bubbles. It sits above the
+ * thing, so a name tag under it stays readable; near the top it hangs below,
+ * and near a side it leans toward the middle. Its x and y are the picture's own
+ * (physical) left and top, so `left`/`right` are used here on purpose.
+ */
+.play button.scene-object[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  inset-block-end: calc(100% + 0.6rem);
+  left: 50%;
+  translate: -50% 0.3rem;
+  inline-size: max-content;
+  max-inline-size: 14rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--gold);
+  border-radius: 0.8rem;
+  background: rgb(27 19 64 / 96%);
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 50%);
+  color: var(--cream);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease-out, translate 0.15s ease-out, visibility 0.15s;
+}
+
+/* The thing under the pointer rises above its neighbours, so no other thing covers its bubble. */
+.play button.scene-object:hover,
+.play button.scene-object:focus-visible {
+  z-index: 4;
+}
+
+.play button.scene-object[data-tip]:hover::after,
+.play button.scene-object[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+}
+
+.play button.scene-object[data-tip-below]::after {
+  inset-block: calc(100% + 0.6rem) auto;
+}
+
+/* With a name tag under it, a bubble that hangs below goes under the tag. */
+.play button.scene-object[data-tip-below]:has(.object-label)::after {
+  inset-block-start: calc(100% + 3rem);
+}
+
+.play button.scene-object[data-tip-side='left']::after,
+.play button.scene-object[data-tip-side='left']:hover::after,
+.play button.scene-object[data-tip-side='left']:focus-visible::after {
+  left: 0;
+  translate: 0 0;
+}
+
+.play button.scene-object[data-tip-side='right']::after,
+.play button.scene-object[data-tip-side='right']:hover::after,
+.play button.scene-object[data-tip-side='right']:focus-visible::after {
+  left: auto;
+  right: 0;
+  translate: 0 0;
+}
+
+/* A name tag under the thing, dressed like the bag's buttons. */
 .scene-object .object-label {
   position: absolute;
   inset-block-start: 100%;
-  inset-inline-start: 50%;
-  translate: -50% 0.15rem;
-  padding: 0.05rem 0.55rem;
+  /* Centring is the same in both directions: a physical `left` with -50% (a logical start would push it sideways in Hebrew). */
+  left: 50%;
+  translate: -50% 0.7rem;
+  padding: 0.2rem 0.75rem;
+  border: 2px solid var(--gold);
   border-radius: 999px;
-  background: var(--gold);
-  color: var(--night);
-  font-size: 1rem;
-  font-weight: 700;
+  background: rgb(20 16 47 / 88%);
+  box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 45%);
+  color: var(--cream);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .scene-inscription {
@@ -1078,6 +1197,9 @@
   font-weight: 600;
   text-align: center;
   line-height: 1.6;
+  /* Long writing scrolls inside the picture, so its close button never falls off the edge. */
+  max-block-size: 90%;
+  overflow: auto;
 }
 
 .scene-inscription[hidden] {

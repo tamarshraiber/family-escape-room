@@ -29,6 +29,20 @@ const ACTION_SEPARATOR = ';';
 const OFF_SCREEN = '-999px';
 /** The picture starts dim and reaches its full brightness when the last lock opens. */
 const DIM_START = 0.5;
+/** A thing this close (in % of the picture) to the top shows its explanation below it, and this close to a side, toward the middle, so the picture's edge never cuts it. */
+const TIP_TOP_EDGE = 25;
+const TIP_SIDE_EDGE = 18;
+
+/**
+ * The explanation bubble on hover, drawn by CSS from data-tip. No `title`: the
+ * browser's own tooltip is plain, slow to appear and would show a second time.
+ */
+function describeObject(node, object) {
+  node.dataset.tip = object.text;
+  if (object.y < TIP_TOP_EDGE) node.dataset.tipBelow = '';
+  if (object.x < TIP_SIDE_EDGE) node.dataset.tipSide = 'left';
+  else if (object.x > 100 - TIP_SIDE_EDGE) node.dataset.tipSide = 'right';
+}
 
 export const scene = {
   type: 'scene',
@@ -169,7 +183,7 @@ export const scene = {
         node.classList.toggle('coloured', Boolean(object.colour));
         node.dataset.id = object.id;
         node.setAttribute('aria-label', object.text);
-        node.title = object.text;
+        describeObject(node, object);
         node.classList.toggle('secret', object.secret === true);
         node.classList.toggle('has-lock', data.locks.some((lock) => lock.object === object.id && view.openLocks.includes(lock.id)));
         if (view.labels[object.id]) node.append(element('span', 'object-label', text(view.labels[object.id])));

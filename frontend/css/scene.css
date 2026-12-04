@@ -93,6 +93,42 @@
   scrollbar-width: thin;
 }
 
+/*
+ * Nothing in the column may cover anything else, and the bag (the torch, the
+ * mirror) must always be in sight right under the bear. So no box is squeezed
+ * over another: a long bubble is capped and scrolls inside itself, and the
+ * notebook and hints below the bag give up their room (scrolling inside) first.
+ * Only if even that does not fit does the whole column scroll.
+ */
+.scene-side > * {
+  flex-shrink: 0;
+}
+
+.scene-side > .scene-say,
+.scene-side > .scene-notes,
+.scene-side > .hints {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.scene-side > .scene-say {
+  max-block-size: 40%;
+}
+
+.scene-side > .scene-notes,
+.scene-side > .hints {
+  flex-shrink: 1;
+}
+
+/* Squeezed, the notebook still shows its heading and a line; a hint still shows itself. */
+.scene-side > .scene-notes {
+  min-block-size: 4.5rem;
+}
+
+.scene-side > .hints:not(:empty) {
+  min-block-size: 3rem;
+}
+
 @container (max-aspect-ratio: 4 / 3) {
   .scene-layout {
     flex-direction: column;
