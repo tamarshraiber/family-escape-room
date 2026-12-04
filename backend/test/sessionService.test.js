@@ -37,6 +37,8 @@ describe('session service', () => {
     bad({ language: 'fr' }, /no language "fr"/);
     bad({ minutes: 7 }, /7-minute/);
     bad({ children: [{ name: '', age: 8, level: 'easy' }] }, /Invalid setup/);
+    bad({ children: [{ name: 'Noa', age: 11 }] }, /Invalid setup/); // the children's puzzles are for ages 3-10
+    bad({ children: [{ name: 'Noa', age: 2 }] }, /Invalid setup/);
     bad({ hintPolicy: { mode: 'sometimes', maxHints: 1 } }, /Invalid setup/);
     bad({ adults: 0 }, /Invalid setup/); // at least one adult
   });

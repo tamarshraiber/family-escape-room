@@ -9,14 +9,18 @@
  */
 
 import { ApiError, fetchApi, postApi } from './api.js';
-import { initI18n, t } from './i18n.js';
+import { format, initI18n, t } from './i18n.js';
 import { pickTexts } from './hub.js';
 import { renderToolbar } from './toolbar.js';
 
 // Protects the page from a typo like 1000000 children; far above any real family.
 const MAX_CHILDREN = 30;
 // The numbers offered in the open list of each count box; any other number can still be typed.
-const COUNT_CHOICES = Object.freeze({ adults: { from: 1, to: 20 }, children: { from: 0, to: 10 } });
+const COUNT_CHOICES = Object.freeze({
+  adults: { from: 1, to: 20 },
+  children: { from: 0, to: 10 },
+  childAge: { from: 3, to: 10 },
+});
 const PLAY_PAGE = 'play.html';
 
 const params = new URLSearchParams(location.search);
@@ -56,7 +60,7 @@ function input(type, value, onInput, attributes = {}) {
 }
 
 /**
- * A box for a count that does both: tap it to pick from a list that opens, or type any number.
+ * A box for a number (a count or a child's age) that does both: tap it to pick from a list that opens, or type any number.
  * The list is drawn here (not the browser's own), so it can show a few rows and scroll (css/setup.css).
  * @param {string} id  Names the list, so it must be unique on the page.
  * @param {{ from: number, to: number }} choices
@@ -167,7 +171,7 @@ function buildChildRow(child, index) {
   row.className = 'child-row';
   row.append(
     field(`${t('setup.childName')} ${index + 1}`, input('text', child.name, (value) => { child.name = value; }, { maxlength: 50 })),
-    field(t('setup.childAge'), input('number', child.age, (value) => { child.age = value; }, { min: 1 })),
+    field(t('setup.childAge'), countInput(`child-age-${index}`, child.age, (value) => { child.age = value; }, COUNT_CHOICES.childAge)),
   );
   return row;
 }
@@ -250,6 +254,11 @@ formElement.addEventListener('submit', async (event) => {
   // Say exactly why a fractional age is refused, instead of the general "incomplete" message.
   if (form.children.some((child) => child.age !== '' && !Number.isInteger(Number(child.age)))) {
     showError(t('setup.error.ageWhole'));
+    return;
+  }
+  const ages = COUNT_CHOICES.childAge;
+  if (form.children.some((child) => child.age !== '' && (Number(child.age) < ages.from || Number(child.age) > ages.to))) {
+    showError(format('setup.error.ageRange', ages));
     return;
   }
   const request = buildRequest();

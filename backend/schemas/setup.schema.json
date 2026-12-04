@@ -20,7 +20,7 @@
         "required": ["name", "age"],
         "properties": {
           "name": { "type": "string", "minLength": 1, "maxLength": 50 },
-          "age": { "type": "integer", "minimum": 1 },
+          "age": { "description": "The children's puzzles are built for ages 3 to 10 (same range as the setup screen's list).", "type": "integer", "minimum": 3, "maximum": 10 },
           "level": { "description": "Optional and no longer asked on the setup screen; a child without one counts as medium.", "enum": ["easy", "medium", "hard"] }
         }
       }

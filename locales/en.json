@@ -26,6 +26,7 @@
     "setup.childName": "Child name",
     "setup.childAge": "Age (enter a whole number)",
     "setup.error.ageWhole": "The age must be a whole number (for example 4, not 3.5). Please round the age.",
+    "setup.error.ageRange": "The game suits children aged {from} to {to}, because the children's puzzles were built for these ages. Please pick an age from the list.",
     "setup.start": "Start",
     "setup.error.incomplete": "You need at least one adult, and a name, age and level for every child. The other fields are whole numbers.",
     "setup.error.failed": "Cannot start the game.",
