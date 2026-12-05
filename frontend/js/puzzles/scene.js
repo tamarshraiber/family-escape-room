@@ -219,6 +219,10 @@ export const scene = {
             refreshTools();
             drawBag();
             if (!selectedItem) return;
+            if (item.selectSay) {
+              say(item.selectSay);
+              return;
+            }
             const key = item.light ? 'scene.lightOn' : item.mirror ? 'scene.mirrorOn' : 'scene.selected';
             say(format(key, { item: item.text }));
           });

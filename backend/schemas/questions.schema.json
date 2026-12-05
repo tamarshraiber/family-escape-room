@@ -278,7 +278,8 @@
                         "icon": { "type": "string", "minLength": 1 },
                         "text": { "type": "string", "minLength": 1 },
                         "light": { "description": "Selected, it turns the cursor into a flashlight that lights only a circle of the dark picture.", "type": "boolean" },
-                        "mirror": { "description": "Selected, it turns the cursor into a mirror frame: writing inside it reads the right way round.", "type": "boolean" }
+                        "mirror": { "description": "Selected, it turns the cursor into a mirror frame: writing inside it reads the right way round.", "type": "boolean" },
+                        "selectSay": { "description": "Said when the item is selected, in place of the general message, for a scene that needs its own instruction.", "type": "string", "minLength": 1 }
                       }
                     }
                   },
