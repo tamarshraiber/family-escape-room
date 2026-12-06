@@ -2,7 +2,9 @@
   "intro": {
     "textKey": "story.intro",
     "media": [
-      { "type": "video", "path": "bear-family/intro-park.mp4" },
+      { "type": "video", "path": "bear-family/intro-park-1.mp4" },
+      { "type": "video", "path": "bear-family/intro-park-2.mp4" },
+      { "type": "video", "path": "bear-family/intro-park-3.mp4" },
       { "type": "video", "path": "bear-family/intro-blackout.mp4" }
     ]
   },
@@ -60,6 +62,9 @@
   },
   "ending": {
     "textKey": "story.ending",
-    "media": { "type": "video", "path": "bear-family/ending.mp4" }
+    "media": [
+      { "type": "video", "path": "bear-family/control-room.mp4" },
+      { "type": "video", "path": "bear-family/ending.mp4" }
+    ]
   }
 }
