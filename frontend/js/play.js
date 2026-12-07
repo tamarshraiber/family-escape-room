@@ -10,7 +10,7 @@ import { fetchApi } from './api.js';
 import { createBackdrop } from './backdrop.js';
 import { button, element } from './dom.js';
 import { format, initI18n, t } from './i18n.js';
-import { mediaUrl } from './media.js';
+import { baseFor, mediaUrl } from './media.js';
 import { openParkMap } from './parkMap.js';
 import { buildPuzzleCard } from './puzzleCard.js';
 import { playScene } from './scenePlayer.js';
@@ -37,7 +37,8 @@ let socket = null;
 let state = null;
 let backdrop = null;
 /** Where media lives (from the backend config); known once start-up has asked for it. */
-let mediaBaseUrl = '';
+let mediaConfig = { mediaBaseUrl: '' };
+const urlOf = (path) => mediaUrl(BACKEND_URL, baseFor(mediaConfig, path), path);
 /** What the main area currently shows; it is redrawn only when this changes. */
 let viewKey = '';
 /** The puzzle card on screen, whose hints change while it stays. */
@@ -89,7 +90,7 @@ function openMap() {
   openParkMap({
     stops: state.stops,
     mapImage: state.mapImage,
-    mediaUrl: (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path),
+    mediaUrl: urlOf,
     review: (stopId) => send(socket, EVENTS.REVIEW, { stopId }),
   });
 }
@@ -140,7 +141,7 @@ function drawPuzzle() {
     justOpened: newlyOpened(),
     answer: (value) => send(socket, EVENTS.ANSWER, { answer: value }),
     requestHint: () => send(socket, EVENTS.HINT),
-    mediaUrl: (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path),
+    mediaUrl: urlOf,
     callChild: (pieceId) => send(socket, EVENTS.CALL, { pieceId }),
     sceneAct: (log) => send(socket, EVENTS.SCENE, { log }).then((result) => ({ ok: result.ok, view: result.view })),
   });
@@ -190,8 +191,8 @@ try {
   if (!SESSION_ID) throw new Error('no session in the address');
   // No language switch during a game (owner's decision): the page keeps the language chosen before it started.
   await initI18n();
-  ({ mediaBaseUrl } = await fetchApi('/api/config'));
-  backdrop = createBackdrop(backdropElement, (path) => mediaUrl(BACKEND_URL, mediaBaseUrl, path));
+  mediaConfig = await fetchApi('/api/config');
+  backdrop = createBackdrop(backdropElement, urlOf);
   // The clock belongs to the game on the server and keeps running, so leaving needs a deliberate yes.
   renderToolbar(toolbarElement, { confirmHome: true, buttonClass: 'pill icon' });
   describeButton(mapButton, 'map.open');

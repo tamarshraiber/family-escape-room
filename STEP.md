@@ -109,6 +109,8 @@ Built in small parts, each approved first and explained in plain words. Details 
 ## Next session – start here
 **Park map picture added (2026-12-07, not committed):** `images/map.jpg` copied to `images/media/bear-family/map.jpg`, set in `story.json` with the stops moved onto it (control room = the bottom-right pink tent). **Cloud:** upload it too, and note that a `MEDIA_BASE_URL` ending in `/video/upload` will not serve an image.
 
+**Images on the live site (2026-12-07):** the map is uploaded to Cloudinary. Pictures use the optional `IMAGE_BASE_URL` (Render: `https://res.cloudinary.com/hdpkbraw/image/upload`); videos keep `MEDIA_BASE_URL`, which is already set on Render. The live site is open.
+
 **Park map:** the owner opens it in a real game (restart `node tools/dev.mjs` first) and gives feedback; when the Leonardo map picture is ready, put it in `story.json` → `map.image` and move each stop's x / y onto it.
 
 **Then: the owner's answer on the 🗣️ auto-read button and the "read at the first click" fix** (see "Narrator and read-along marker" above); build only after a go-ahead. Then the owner listens to the narrator and the purple marker in a real game (`node tools/dev.mjs`, intro → a scene → a child's turn).

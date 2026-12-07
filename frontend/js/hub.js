@@ -5,7 +5,7 @@
 
 import { BACKEND_URL } from '../config.js';
 import { t } from './i18n.js';
-import { mediaUrl } from './media.js';
+import { baseFor, mediaUrl } from './media.js';
 
 const SETUP_PAGE = 'setup.html';
 
@@ -17,19 +17,19 @@ export function pickTexts(game, language) {
 /**
  * @param {HTMLElement} container
  * @param {any[]} games  From GET /api/games.
- * @param {{ language: string, mediaBaseUrl: string }} options
+ * @param {{ language: string, mediaConfig: object }} options
  */
-export function renderHub(container, games, { language, mediaBaseUrl }) {
+export function renderHub(container, games, { language, mediaConfig }) {
   if (games.length === 0) {
     const empty = document.createElement('p');
     empty.textContent = t('hub.empty');
     container.replaceChildren(empty);
     return;
   }
-  container.replaceChildren(...games.map((game) => buildCard(game, language, mediaBaseUrl)));
+  container.replaceChildren(...games.map((game) => buildCard(game, language, mediaConfig)));
 }
 
-function buildCard(game, language, mediaBaseUrl) {
+function buildCard(game, language, mediaConfig) {
   const { title, description } = pickTexts(game, language);
   const card = document.createElement('article');
   card.className = 'card';
@@ -37,7 +37,7 @@ function buildCard(game, language, mediaBaseUrl) {
   if (game.thumbnail) {
     const image = document.createElement('img');
     image.className = 'card-cover';
-    image.src = mediaUrl(BACKEND_URL, mediaBaseUrl, game.thumbnail);
+    image.src = mediaUrl(BACKEND_URL, baseFor(mediaConfig, game.thumbnail), game.thumbnail);
     image.alt = ''; // decorative: the title is right below it
     card.append(image);
   }

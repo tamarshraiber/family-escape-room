@@ -8,7 +8,7 @@ const toolbarElement = document.getElementById('toolbar');
 const hubElement = document.getElementById('hub');
 
 let games = [];
-let mediaBaseUrl = '';
+let mediaConfig = { mediaBaseUrl: '' };
 let currentLanguage = '';
 
 function showStatus(key, state) {
@@ -17,7 +17,7 @@ function showStatus(key, state) {
 }
 
 function showHub() {
-  renderHub(hubElement, games, { language: currentLanguage, mediaBaseUrl });
+  renderHub(hubElement, games, { language: currentLanguage, mediaConfig });
 }
 
 try {
@@ -27,7 +27,7 @@ try {
   renderToolbar(toolbarElement, { home: false });
   showStatus('status.connecting', 'pending');
   const config = await fetchApi('/api/config');
-  mediaBaseUrl = config.mediaBaseUrl;
+  mediaConfig = config;
   games = await fetchApi('/api/games');
   showStatus('status.connected', 'ok');
   showHub();

@@ -11,6 +11,7 @@ const ENV_OVERRIDES = {
   PORT: { key: 'port', parse: Number },
   CORS_ORIGINS: { key: 'corsOrigins', parse: (value) => value.split(',').map((item) => item.trim()) },
   MEDIA_BASE_URL: { key: 'mediaBaseUrl', parse: String },
+  IMAGE_BASE_URL: { key: 'imageBaseUrl', parse: String },
   MEDIA_DIR: { key: 'mediaDir', parse: String },
   GAMES_DIR: { key: 'gamesDir', parse: String },
   LOCALES_DIR: { key: 'localesDir', parse: String },
@@ -25,6 +26,7 @@ const PATH_KEYS = ['gamesDir', 'localesDir', 'mediaDir'];
  * @property {number} port
  * @property {string[]} corsOrigins
  * @property {string} mediaBaseUrl
+ * @property {string} [imageBaseUrl]
  * @property {string} mediaDir
  * @property {import('../engine/childKeys.js').ChildKeySettings} childKeys
  * @property {string} gamesDir

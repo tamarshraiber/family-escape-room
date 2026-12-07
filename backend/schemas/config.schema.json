@@ -19,6 +19,7 @@
       "type": "string",
       "minLength": 1
     },
+    "imageBaseUrl": { "description": "Where pictures live, when it differs from mediaBaseUrl (a CDN with a separate address for images).", "type": "string", "minLength": 1 },
     "mediaDir": { "description": "Folder this server serves media from when mediaBaseUrl is a path.", "type": "string", "minLength": 1 },
     "childKeys": {
       "description": "Which version of a child-key question a child gets.",

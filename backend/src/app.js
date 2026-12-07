@@ -60,6 +60,7 @@ export function createApp({ config, locales, games, sessionService }) {
     // rules: the numbers the instructions window shows, so it always matches the real scoring.
     res.json({
       mediaBaseUrl: config.mediaBaseUrl,
+      imageBaseUrl: config.imageBaseUrl,
       defaultLanguage: config.defaultLanguage,
       rules: { scoring: config.scoring, hints: config.hints },
     });
