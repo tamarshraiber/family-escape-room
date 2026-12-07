@@ -93,7 +93,12 @@ export function openParkMap({ stops, mapImage, mediaUrl, review }) {
     const map = element('div', 'park-map');
     if (mapImage) {
       map.classList.add('has-picture');
-      map.style.backgroundImage = `url("${mediaUrl(mapImage.path)}")`;
+      const url = mediaUrl(mapImage.path);
+      map.style.backgroundImage = `url("${url}")`;
+      // The stops are placed in percent of the picture, so the map takes its shape.
+      const picture = new Image();
+      picture.onload = () => { map.style.aspectRatio = `${picture.naturalWidth} / ${picture.naturalHeight}`; };
+      picture.src = url;
     }
     map.append(pathLine(stops), ...stops.map((stop, i) => {
       const place = placeOf(stop, i, stops.length);

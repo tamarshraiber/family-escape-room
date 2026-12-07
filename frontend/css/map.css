@@ -202,6 +202,12 @@
   background: rgb(255 247 230 / 55%);
 }
 
+/* Locked stops stay readable over the bright picture. */
+.has-picture .map-stop:disabled,
+.has-picture .map-stop:disabled .stop-icon {
+  opacity: 0.95;
+}
+
 @keyframes map-here {
   50% { box-shadow: 0 0 0 0.6rem rgb(255 209 102 / 35%), 0 0 2rem var(--gold); }
 }

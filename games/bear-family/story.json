@@ -1,4 +1,5 @@
 {
+  "map": { "image": { "type": "image", "path": "bear-family/map.jpg" } },
   "intro": {
     "textKey": "story.intro",
     "media": [
@@ -12,7 +13,7 @@
     {
       "id": "carousel",
       "titleKey": "ride.carousel.title",
-      "map": { "icon": "🎠", "x": 80, "y": 76 },
+      "map": { "icon": "🎠", "x": 16, "y": 34 },
       "arrival": { "textKey": "ride.carousel.arrival" },
       "departure": {
         "textKey": "ride.carousel.departure",
@@ -22,7 +23,7 @@
     {
       "id": "bumper-cars",
       "titleKey": "ride.cars.title",
-      "map": { "icon": "🚗", "x": 50, "y": 82 },
+      "map": { "icon": "🚗", "x": 48, "y": 27 },
       "arrival": { "textKey": "ride.cars.arrival" },
       "departure": {
         "textKey": "ride.cars.departure",
@@ -32,7 +33,7 @@
     {
       "id": "roller-coaster",
       "titleKey": "ride.coaster.title",
-      "map": { "icon": "🎢", "x": 20, "y": 62 },
+      "map": { "icon": "🎢", "x": 24, "y": 74 },
       "arrival": { "textKey": "ride.coaster.arrival" },
       "departure": {
         "textKey": "ride.coaster.departure",
@@ -42,7 +43,7 @@
     {
       "id": "ferris-wheel",
       "titleKey": "ride.wheel.title",
-      "map": { "icon": "🎡", "x": 36, "y": 26 },
+      "map": { "icon": "🎡", "x": 82, "y": 34 },
       "arrival": { "textKey": "ride.wheel.arrival" },
       "departure": {
         "textKey": "ride.wheel.departure",
@@ -53,7 +54,7 @@
   "controlRoom": {
     "id": "control-room",
     "titleKey": "room.title",
-    "map": { "icon": "🏚️", "x": 74, "y": 22 },
+    "map": { "icon": "🏚️", "x": 76, "y": 74 },
     "arrival": { "textKey": "room.arrival" },
     "departure": {
       "textKey": "room.departure",
