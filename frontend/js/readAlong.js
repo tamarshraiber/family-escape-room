@@ -49,6 +49,15 @@ function rangeInside(element, start, end) {
   return null;
 }
 
+/** Which of the elements holds this position of their joined text. */
+function indexAt(elements, position) {
+  let offset = 0;
+  return elements.findIndex((element) => {
+    offset += element.textContent.length + JOINER.length;
+    return position < offset;
+  });
+}
+
 function mark(range) {
   if (!canMark) return;
   if (range) CSS.highlights.set(HIGHLIGHT_NAME, new Highlight(range));
@@ -60,7 +69,18 @@ function mark(range) {
  * @param {...(Element | null | undefined)} elements
  */
 export function readAloud(...elements) {
-  const shown = elements.filter(Boolean);
-  const text = shown.map((element) => element.textContent).join(JOINER);
-  speak(text, (place) => mark(place && rangeOf(shown, place.start, place.end)));
+  readInTurn(elements.filter(Boolean));
+}
+
+/**
+ * Like readAloud, and also tells which element is being read, for texts shown one at a time.
+ * @param {Element[]} elements
+ * @param {(index: number) => void} [onElement]
+ */
+export function readInTurn(elements, onElement) {
+  const text = elements.map((element) => element.textContent).join(JOINER);
+  speak(text, (place) => {
+    if (place) onElement?.(indexAt(elements, place.start));
+    mark(place && rangeOf(elements, place.start, place.end));
+  });
 }

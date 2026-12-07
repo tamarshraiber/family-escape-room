@@ -237,18 +237,35 @@ body.play {
 .scene-text {
   margin: 0;
   white-space: pre-line;
-  /* A story page: it scrolls inside the card, so the picture and the button stay in sight. */
-  max-block-size: 38dvh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  font-size: 1.25rem;
-  line-height: 1.6;
-  text-wrap: pretty;
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-wrap: balance;
 }
 
-.scene-card.reward {
-  border: 3px solid var(--gold);
-  box-shadow: 0 0 2.5rem rgb(255 209 102 / 55%);
+/* The story during clips: words on the picture itself, with only a soft shade for reading. */
+.story-card {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem 0.8rem;
+  background: linear-gradient(transparent, rgb(8 6 25 / 75%));
+  pointer-events: auto;
+  text-align: center;
+}
+
+.story-card .scene-text {
+  max-inline-size: 60rem;
+  cursor: pointer;
+  text-shadow: 0 0 0.4rem #000, 0 0.1rem 0.2rem #000;
+}
+
+.story-line {
+  margin: 0;
+  line-height: 1.5;
 }
 
 /* ---- buttons --------------------------------------------------------------- */

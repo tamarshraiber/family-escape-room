@@ -1,5 +1,5 @@
 /**
- * One cinematic moment (intro, arrival, departure, ending): the caption and
+ * One cinematic moment (intro, arrival, departure, ending): the story lines and
  * buttons over the backdrop. The text shows and is read while the clip plays,
  * and if the narrator is still reading when the clip ends, the game moves on by
  * itself once it finishes; otherwise a continue button gives time to read. Everything is skippable, obeys the
@@ -8,10 +8,9 @@
  * sky with a continue button, since there was no clip to watch while reading.
  */
 
-import { button, element, ownDirection } from './dom.js';
+import { button, element } from './dom.js';
 import { t } from './i18n.js';
-import { richText } from './richText.js';
-import { readAloud } from './readAlong.js';
+import { storyLines } from './storyLines.js';
 import { isSpeaking, onSpeakingChange, stopSpeaking } from './speech.js';
 
 /**
@@ -22,7 +21,7 @@ import { isSpeaking, onSpeakingChange, stopSpeaking } from './speech.js';
 const STYLES = {
   arrival: { still: true, button: 'play.begin' },
   intro: {},
-  departure: { cardClass: 'reward' },
+  departure: {},
   ending: {},
 };
 
@@ -37,11 +36,10 @@ const STYLES = {
  */
 export function playScene(container, backdrop, { phase, scene, still, onDone }) {
   const style = STYLES[phase];
-  const caption = ownDirection(element('p', 'scene-text', richText(scene.text)));
+  const story = storyLines(scene.text);
   const extra = element('div', 'scene-extra');
   const action = button('primary');
-  const box = element('div', 'panel scene-card', [caption, element('div', 'board-actions', [extra, action])]);
-  if (style.cardClass) box.classList.add(style.cardClass);
+  const box = element('div', 'story-card', [story.node, element('div', 'board-actions', [extra, action])]);
   container.replaceChildren(box);
 
   let finished = false;
@@ -52,6 +50,7 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
     if (finished) return;
     finished = true;
     stopWaiting();
+    story.stop();
     action.disabled = true;
     stopSpeaking(); // a skipped moment stops talking too
     onDone();
@@ -74,7 +73,7 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
   }
 
   action.addEventListener('click', leave);
-  readAloud(caption);
+  story.start();
 
   if (style.still) {
     backdrop.showStill(still);
