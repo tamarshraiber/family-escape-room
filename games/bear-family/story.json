@@ -1,13 +1,9 @@
 {
   "map": { "image": { "type": "image", "path": "bear-family/map.jpg" } },
+  "music": { "story": "bear-family/music/happy.mp3", "puzzles": "bear-family/music/background.mp3" },
   "intro": {
     "textKey": "story.intro",
-    "media": [
-      { "type": "video", "path": "bear-family/intro-park-1.mp4" },
-      { "type": "video", "path": "bear-family/intro-park-2.mp4" },
-      { "type": "video", "path": "bear-family/intro-park-3.mp4" },
-      { "type": "video", "path": "bear-family/intro-blackout.mp4" }
-    ]
+    "media": { "type": "video", "path": "bear-family/intro-park.mp4" }
   },
   "rides": [
     {

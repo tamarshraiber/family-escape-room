@@ -1,9 +1,9 @@
 /**
- * The same row of buttons on every page: home, how to play, sound, less motion and full screen.
+ * The same row of buttons on every page: home, how to play, music, narrator, less motion and full screen.
  * Each page only says where the row goes and whether leaving needs a "yes".
  */
 
-import { isMuted, setMuted } from './audio.js';
+import { isMuted, isNarratorMuted, setMuted, setNarratorMuted } from './audio.js';
 import { button } from './dom.js';
 import { t } from './i18n.js';
 import { isReducedMotion, setReducedMotion } from './motion.js';
@@ -36,6 +36,10 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
     setMuted(!isMuted());
     update();
   });
+  const narratorButton = button(buttonClass, '', () => {
+    setNarratorMuted(!isNarratorMuted());
+    update();
+  });
   const motionButton = button(buttonClass, '', () => {
     setReducedMotion(!isReducedMotion());
     update();
@@ -46,9 +50,12 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
   });
 
   function update() {
-    muteButton.textContent = isMuted() ? '🔇' : '🔊';
+    muteButton.textContent = isMuted() ? '🔇' : '🎵';
     muteButton.setAttribute('aria-pressed', String(isMuted()));
     describeButton(muteButton, isMuted() ? 'toolbar.unmute' : 'toolbar.mute');
+    narratorButton.textContent = isNarratorMuted() ? '🤐' : '🗣️';
+    narratorButton.setAttribute('aria-pressed', String(isNarratorMuted()));
+    describeButton(narratorButton, isNarratorMuted() ? 'toolbar.narratorOn' : 'toolbar.narratorOff');
     motionButton.textContent = isReducedMotion() ? '🐢' : '✨';
     motionButton.setAttribute('aria-pressed', String(isReducedMotion()));
     describeButton(motionButton, isReducedMotion() ? 'toolbar.fullMotion' : 'toolbar.reduceMotion');
@@ -60,5 +67,5 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
   // Esc also leaves full screen, so the button's explanation follows the browser, not only the clicks.
   document.addEventListener('fullscreenchange', update);
   update();
-  container.replaceChildren(...(home ? [homeButton] : []), rulesButton, muteButton, motionButton, fullscreenButton);
+  container.replaceChildren(...(home ? [homeButton] : []), rulesButton, muteButton, narratorButton, motionButton, fullscreenButton);
 }

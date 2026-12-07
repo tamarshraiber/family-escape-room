@@ -1,37 +1,42 @@
 /**
- * Sound settings shared by every page. For now it only holds the mute switch,
- * which the scene player obeys; real sound effects and music will use the same switch.
+ * Sound settings shared by every page: two separate switches, one for the music
+ * (with the effects and the clips' sound) and one for the narrator's voice.
+ * Each choice is remembered in the browser.
  */
 
-const MUTE_STORAGE_KEY = 'muted';
-
-/** @type {Set<(muted: boolean) => void>} */
-const listeners = new Set();
-
-function readSaved() {
+/** @param {string} storageKey */
+function createSwitch(storageKey) {
+  /** @type {Set<(muted: boolean) => void>} */
+  const listeners = new Set();
+  let muted = false;
   try {
-    return localStorage.getItem(MUTE_STORAGE_KEY) === 'true';
+    muted = localStorage.getItem(storageKey) === 'true';
   } catch {
-    return false; // storage can be blocked; sound simply starts on
+    // storage can be blocked; sound simply starts on
   }
+
+  return {
+    isMuted: () => muted,
+    setMuted(value) {
+      muted = value;
+      try {
+        localStorage.setItem(storageKey, String(value));
+      } catch {
+        // ignore: remembering the choice is only a convenience
+      }
+      for (const listener of listeners) listener(muted);
+    },
+    /** @returns {() => void} a function that stops listening */
+    onChange(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
 }
 
-let muted = readSaved();
-
-export const isMuted = () => muted;
-
-export function setMuted(value) {
-  muted = value;
-  try {
-    localStorage.setItem(MUTE_STORAGE_KEY, String(value));
-  } catch {
-    // ignore: remembering the choice is only a convenience
-  }
-  for (const listener of listeners) listener(muted);
-}
-
-/** @returns {() => void} a function that stops listening */
-export function onMuteChange(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const { isMuted, setMuted, onChange: onMuteChange } = createSwitch('muted');
+export const {
+  isMuted: isNarratorMuted,
+  setMuted: setNarratorMuted,
+  onChange: onNarratorMuteChange,
+} = createSwitch('narratorMuted');

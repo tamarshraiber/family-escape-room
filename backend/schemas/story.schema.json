@@ -16,6 +16,15 @@
     },
     "controlRoom": { "$ref": "#/definitions/stop" },
     "ending": { "$ref": "#/definitions/scene" },
+    "music": {
+      "description": "Looping background music files (relative media paths): one for the story moments, one behind the puzzles.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "story": { "type": "string", "pattern": "^(?![a-z]+:|/)" },
+        "puzzles": { "type": "string", "pattern": "^(?![a-z]+:|/)" }
+      }
+    },
     "map": {
       "description": "The park map the players open during the game. Without an image the screen draws the stops on a plain night-park background.",
       "type": "object",

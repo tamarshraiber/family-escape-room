@@ -11,10 +11,12 @@ import { createBackdrop } from './backdrop.js';
 import { button, element } from './dom.js';
 import { format, initI18n, t } from './i18n.js';
 import { baseFor, mediaUrl } from './media.js';
+import { playTrack } from './musicFiles.js';
 import { openParkMap } from './parkMap.js';
 import { buildPuzzleCard } from './puzzleCard.js';
+import { openRules } from './rules.js';
 import { playScene } from './scenePlayer.js';
-import { stopMusic } from './sounds.js';
+import { stopMusic, useMusicFiles } from './sounds.js';
 import { renderSummary } from './summary.js';
 import { connectSocket, EVENTS, send } from './socket.js';
 import { describeButton, renderToolbar } from './toolbar.js';
@@ -101,7 +103,14 @@ function drawMessage(key) {
   stageElement.replaceChildren(element('div', 'panel scene-card', element('p', 'scene-text', t(key))));
 }
 
+/** The instructions open by themselves once, before the game starts. */
+let rulesShown = false;
+
 function drawLobby() {
+  if (!rulesShown) {
+    rulesShown = true;
+    openRules();
+  }
   const children = state.players.filter((player) => player.role === 'child');
   const adults = state.players.filter((player) => player.role === 'adult');
   const chips = element('ul', 'players', [
@@ -155,6 +164,13 @@ function drawFinished() {
   stageElement.replaceChildren(panel);
 }
 
+/** The calm track behind the puzzles, the happy one everywhere else. */
+function updateMusic() {
+  const path = state.music?.[state.phase === 'puzzle' ? 'puzzles' : 'story'];
+  useMusicFiles(Boolean(state.music?.puzzles));
+  playTrack(path ? urlOf(path) : '');
+}
+
 /** Draws the newest state. */
 function render(newState) {
   state = newState;
@@ -169,6 +185,7 @@ function render(newState) {
   card = null;
   // A ride's tune belongs to its scene; the scene starts it again when it is drawn.
   stopMusic();
+  updateMusic();
 
   if (state.phase === 'lobby') drawLobby();
   else if (SCENE_PHASES.includes(state.phase)) drawScene();

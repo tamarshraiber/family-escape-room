@@ -1,13 +1,13 @@
 /**
  * The narrator's voice: the browser's own speech, in the page's language.
- * It obeys the mute button, a new sentence stops the one before, and when the
+ * It obeys its own on/off button, a new sentence stops the one before, and when the
  * computer has no voice for the language nothing is read (a Hebrew text in an
  * English voice would be gibberish). Others can listen for "speaking now" to
  * turn their own sound down meanwhile, and the caller of speak() can follow
  * which word is being read (see readAlong.js).
  */
 
-import { isMuted, onMuteChange } from './audio.js';
+import { isNarratorMuted, onNarratorMuteChange } from './audio.js';
 
 /** How loud the music and the clips stay while the narrator speaks (1 = unchanged). */
 export const DUCKED_VOLUME = 0.3;
@@ -124,7 +124,7 @@ export function stopSpeaking() {
  */
 export function speak(text, onPlace) {
   stopSpeaking();
-  if (!synth || !settings || isMuted()) return;
+  if (!synth || !settings || isNarratorMuted()) return;
   const clean = withoutEmoji(text);
   const sentences = sentencesOf(text);
   if (sentences.length === 0) return;
@@ -177,4 +177,4 @@ export function onSpeakingChange(listener) {
 
 export const isSpeaking = () => speaking;
 
-onMuteChange((muted) => { if (muted) stopSpeaking(); });
+onNarratorMuteChange((muted) => { if (muted) stopSpeaking(); });

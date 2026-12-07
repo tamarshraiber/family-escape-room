@@ -175,10 +175,16 @@ function playTune() {
   }, SCHEDULER_MS);
 }
 
+/** A game with music files plays those instead of the synthesizer's tunes. */
+let hasMusicFiles = false;
+export function useMusicFiles(value) {
+  hasMusicFiles = value;
+}
+
 /** Starts a ride's tune in a loop (replacing any other). */
 export function startMusic(newTune) {
   pauseMusic();
-  tune = newTune ?? null;
+  tune = hasMusicFiles ? null : newTune ?? null;
   if (!isMuted()) playTune();
 }
 

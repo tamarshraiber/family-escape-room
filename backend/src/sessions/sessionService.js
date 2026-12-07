@@ -55,6 +55,7 @@ export function createSessionService({ packs, config, manager = createSessionMan
     const stop = storyStop(state.stopId);
     const extra = {};
     if (stop) extra.stopTitle = text(stop.titleKey);
+    if (story.music) extra.music = { ...story.music };
     // The park map: each stop's name and its spot (icon and place) from the story.
     if (state.stops) {
       extra.stops = state.stops.map((entry) => {

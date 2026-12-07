@@ -115,6 +115,12 @@ Built in small parts, each approved first and explained in plain words. Details 
 
 **Story like a book (2026-12-07, pushed):** during clips the text has no card; one short paragraph at a time sits at the bottom of the picture (`js/storyLines.js`), following the narrator, or turning at a reading pace; a tap turns it.
 
+**Instructions and sound buttons (2026-12-07, not committed):** the how-to-play window opens by itself in the lobby before a game; music (with effects and clip sound) and the narrator have separate toolbar buttons.
+
+**One intro clip (2026-12-07, not committed):** the intro is now `bear-family/intro-park.mp4` (33 s). Upload it to Cloudinary before pushing. Story text length is under review.
+
+**Music files (2026-12-07, not committed):** `music/happy.mp3` (story moments, lobby, summary) and `music/background.mp3` (puzzles), set in `story.json` → `music`; they replace the synthesized tunes. Upload to Cloudinary as `bear-family/music/happy` and `bear-family/music/background`.
+
 **Park map:** the owner opens it in a real game (restart `node tools/dev.mjs` first) and gives feedback; when the Leonardo map picture is ready, put it in `story.json` → `map.image` and move each stop's x / y onto it.
 
 **Then: the owner's answer on the 🗣️ auto-read button and the "read at the first click" fix** (see "Narrator and read-along marker" above); build only after a go-ahead. Then the owner listens to the narrator and the purple marker in a real game (`node tools/dev.mjs`, intro → a scene → a child's turn).
