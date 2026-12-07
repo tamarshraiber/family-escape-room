@@ -8,6 +8,16 @@ First mode: everyone vs. the computer on one shared screen (~15 adults + 5 child
 4 rides (carousel, bumper cars, roller coaster, ferris wheel), then the control room. Media (video clips, images) is supplied by the owner; placeholders until then.
 
 ## Current stage
+**Sessions 2026-12-07/08, all pushed. The live site is open.**
+- **Map:** the park picture with the stops on the rides (control room = the bottom-right pink tent).
+- **Live media:** Cloudinary `hdpkbraw`; Render has `MEDIA_BASE_URL` (…/video/upload, also for MP3) and `IMAGE_BASE_URL` (…/image/upload).
+- **Story:** rewritten as a children's story matched to the clips, then shortened after each stop; the daughter is לולה, the son טודלי, Plaude is found asleep. `STORY.pdf` (local, not in git) is the review copy.
+- **Story display:** no card; one short paragraph at a time at the bottom of the picture (`js/storyLines.js`).
+- **Sound:** one intro clip (`intro-park`); music files `music/happy` (story) and `music/background` (puzzles); separate music and narrator buttons.
+- **Lobby:** the how-to-play window opens by itself.
+- **Bumper cars lamps:** clearer paid hint (no free tip: it gave the answer away).
+- **Open:** connect the new ending clip `bear-family/end` (uploaded, not connected: replace only `ending`, or also `control-room`?); `control-room-departure` is not on Cloudinary; NetFree approval of the links; a full play-through on the live site (none of the above was played in a real game by Claude); child questions are repetitive (a draft of new ones was offered).
+
 **Stages 1-3 are done; Stages 5 (puzzle design) and 6 (real content) are in progress.**
 
 **Session 2026-12-06, videos uploaded to Cloudinary (no code or story files changed):**
@@ -108,18 +118,6 @@ Built in small parts, each approved first and explained in plain words. Details 
 
 ## Next session – start here
 **Park map picture added (2026-12-07, not committed):** `images/map.jpg` copied to `images/media/bear-family/map.jpg`, set in `story.json` with the stops moved onto it (control room = the bottom-right pink tent). **Cloud:** upload it too, and note that a `MEDIA_BASE_URL` ending in `/video/upload` will not serve an image.
-
-**Images on the live site (2026-12-07):** the map is uploaded to Cloudinary. Pictures use the optional `IMAGE_BASE_URL` (Render: `https://res.cloudinary.com/hdpkbraw/image/upload`); videos keep `MEDIA_BASE_URL`, which is already set on Render. The live site is open.
-
-**Longer story texts (2026-12-07, approved by the owner and pushed):** all story texts rewritten as a children's story that matches the clips (same clue cards and digits); the daughter is לולה, the son טודלי, and Plaude is found asleep. The story card scrolls; after a clip, the game moves on by itself only if the narrator is still reading, otherwise a continue button waits.
-
-**Story like a book (2026-12-07, pushed):** during clips the text has no card; one short paragraph at a time sits at the bottom of the picture (`js/storyLines.js`), following the narrator, or turning at a reading pace; a tap turns it.
-
-**Instructions and sound buttons (2026-12-07, not committed):** the how-to-play window opens by itself in the lobby before a game; music (with effects and clip sound) and the narrator have separate toolbar buttons.
-
-**One intro clip (2026-12-07, not committed):** the intro is now `bear-family/intro-park.mp4` (33 s). Upload it to Cloudinary before pushing. Story text length is under review.
-
-**Music files (2026-12-07, not committed):** `music/happy.mp3` (story moments, lobby, summary) and `music/background.mp3` (puzzles), set in `story.json` → `music`; they replace the synthesized tunes. Upload to Cloudinary as `bear-family/music/happy` and `bear-family/music/background`.
 
 **Park map:** the owner opens it in a real game (restart `node tools/dev.mjs` first) and gives feedback; when the Leonardo map picture is ready, put it in `story.json` → `map.image` and move each stop's x / y onto it.
 
