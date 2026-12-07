@@ -237,9 +237,13 @@ body.play {
 .scene-text {
   margin: 0;
   white-space: pre-line;
-  font-size: 1.45rem;
-  font-weight: 700;
-  text-wrap: balance;
+  /* A story page: it scrolls inside the card, so the picture and the button stay in sight. */
+  max-block-size: 38dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .scene-card.reward {

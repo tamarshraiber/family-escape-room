@@ -111,6 +111,8 @@ Built in small parts, each approved first and explained in plain words. Details 
 
 **Images on the live site (2026-12-07):** the map is uploaded to Cloudinary. Pictures use the optional `IMAGE_BASE_URL` (Render: `https://res.cloudinary.com/hdpkbraw/image/upload`); videos keep `MEDIA_BASE_URL`, which is already set on Render. The live site is open.
 
+**Longer story texts (2026-12-07, approved by the owner and pushed):** all story texts rewritten as a children's story that matches the clips (same clue cards and digits); the daughter is לולה, the son טודלי, and Plaude is found asleep. The story card scrolls; after a clip, the game moves on by itself only if the narrator is still reading, otherwise a continue button waits.
+
 **Park map:** the owner opens it in a real game (restart `node tools/dev.mjs` first) and gives feedback; when the Leonardo map picture is ready, put it in `story.json` → `map.image` and move each stop's x / y onto it.
 
 **Then: the owner's answer on the 🗣️ auto-read button and the "read at the first click" fix** (see "Narrator and read-along marker" above); build only after a go-ahead. Then the owner listens to the narrator and the purple marker in a real game (`node tools/dev.mjs`, intro → a scene → a child's turn).

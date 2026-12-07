@@ -1,8 +1,8 @@
 /**
  * One cinematic moment (intro, arrival, departure, ending): the caption and
  * buttons over the backdrop. The text shows and is read while the clip plays,
- * and when the clip ends the game moves on by itself (after the narrator
- * finishes), so nobody waits for a button. Everything is skippable, obeys the
+ * and if the narrator is still reading when the clip ends, the game moves on by
+ * itself once it finishes; otherwise a continue button gives time to read. Everything is skippable, obeys the
  * mute switch, and with reduced motion a clip does not start by itself. A scene
  * without media (or whose files cannot be loaded) shows its text over the night
  * sky with a continue button, since there was no clip to watch while reading.
@@ -57,10 +57,10 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
     onDone();
   }
 
-  /** The clip is over: move on once the narrator has finished the text. */
+  /** The clip is over: move on once the narrator finishes; with nobody reading, wait for a tap. */
   function leaveWhenQuiet() {
     if (!isSpeaking()) {
-      leave();
+      showContinue();
       return;
     }
     stopWaiting = onSpeakingChange((speaking) => { if (!speaking) leave(); });
