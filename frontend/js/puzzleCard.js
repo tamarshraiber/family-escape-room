@@ -158,7 +158,7 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
     else {
       // The same log as on the park map, with the clue cards. A puzzle that needs it shows it open, above its board.
       const needed = puzzle.display?.showJournal === true;
-      const log = journalSection((state.stops ?? []).flatMap((stop) => stop.journal), needed);
+      const log = journalSection((state.stops ?? []).filter((stop) => stop.journal.length > 0).map((stop) => `**${stop.title}** · ${stop.journal.at(-1)}`), needed);
       body.append(hintList);
       if (needed) board.before(log);
       else body.append(log);

@@ -414,47 +414,37 @@ body.play {
   }
 }
 
-/* The clue card of a solved ride (js/clueCard.js): a gold-framed ticket of the night park, in the middle of the screen. */
+/* The clue card of a solved ride (js/clueCard.js): a clear card in a gold frame, so the clip shows through. */
 .clue-card {
   position: fixed;
   z-index: 30;
-  inset-block-start: 22vh;
+  inset-block-start: 24vh;
   inset-inline: 0;
   margin-inline: auto;
-  inline-size: min(28rem, 88vw);
-  padding: 1.4rem 1.8rem 1.6rem;
+  inline-size: min(15rem, 70vw);
+  padding: 1rem 1.2rem 1.2rem;
   border: 3px solid #ffd166;
   border-radius: 1.4rem;
-  outline: 1px solid rgb(255 209 102 / 60%);
-  outline-offset: -0.6rem;
-  background: radial-gradient(circle at 50% 0%, #4b2a7d, #1b1340 70%);
+  background: rgb(27 19 64 / 20%);
   color: #fff8e7;
   font: inherit;
-  font-size: 1.2rem;
-  line-height: 1.6;
-  white-space: pre-line;
-  box-shadow: 0 0 2.5rem rgb(255 209 102 / 55%), 0 1.2rem 3rem rgb(0 0 0 / 55%);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-shadow: 0 0 0.5rem #000, 0 0.1rem 0.2rem #000;
+  box-shadow: 0 0 1.8rem rgb(255 209 102 / 55%);
   cursor: pointer;
   animation: clue-card-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
 .clue-card p {
-  margin: 0.4rem 0 0;
+  margin: 0;
 }
 
 .clue-card strong {
-  display: inline-block;
-  margin-block-start: 0.6rem;
-  padding: 0.2rem 1.2rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffe29a, #f4b63f);
-  color: #1b1340;
-}
-
-.clue-icon {
-  font-size: 1.4rem;
+  display: block;
   color: #ffd166;
-  letter-spacing: 0.6rem;
+  font-size: 4.5rem;
+  line-height: 1.1;
 }
 
 @keyframes clue-card-in {

@@ -17,7 +17,7 @@ const FLY_MS = 900;
  * @returns {() => void} puts the card away now (the moment was skipped)
  */
 export function showClueCard(text, target) {
-  const card = button('clue-card', [element('span', 'clue-icon', '✦🔎✦'), ownDirection(element('p', '', richText(text)))], () => putAway());
+  const card = button('clue-card', [ownDirection(element('p', '', richText(text)))], () => putAway());
   let shown = false;
   let gone = false;
   let timer = setTimeout(() => {
