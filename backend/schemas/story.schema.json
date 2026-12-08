@@ -57,6 +57,11 @@
           "type": "string",
           "minLength": 1
         },
+        "cardKey": {
+          "description": "A clue card shown over the scene (not read aloud) and kept in the journey log.",
+          "type": "string",
+          "minLength": 1
+        },
         "lineStarts": {
           "description": "Holds a text line back until this second of the clip: one number per line from the first; later lines follow freely.",
           "type": "array",

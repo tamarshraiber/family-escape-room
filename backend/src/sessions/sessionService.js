@@ -59,8 +59,10 @@ export function createSessionService({ packs, config, manager = createSessionMan
     // The park map: each stop's name and its spot (icon and place) from the story.
     if (state.stops) {
       extra.stops = state.stops.map((entry) => {
-        const { titleKey, map } = storyStop(entry.id);
-        return { ...entry, title: text(titleKey), ...(map ? { spot: { ...map } } : {}) };
+        const { titleKey, map, departure } = storyStop(entry.id);
+        // A solved stop's clue card is part of its journey log.
+        const card = entry.status === 'done' && departure.cardKey ? [text(departure.cardKey)] : [];
+        return { ...entry, journal: [...entry.journal, ...card], title: text(titleKey), ...(map ? { spot: { ...map } } : {}) };
       });
       if (story.map?.image) extra.mapImage = { ...story.map.image };
     }
@@ -72,6 +74,7 @@ export function createSessionService({ packs, config, manager = createSessionMan
     else if (state.phase === PHASES.ARRIVAL) scene = stop.arrival;
     else if (state.phase === PHASES.DEPARTURE) scene = stop.departure;
     if (scene) extra.scene = { text: text(scene.textKey), media: mediaList(scene), lineStarts: scene.lineStarts };
+    if (scene?.cardKey) extra.scene.card = text(scene.cardKey);
     // A stalled ride is the first frame of its departure clip, so the screen has it behind the arrival and the puzzles.
     // The lobby waits on the opening's first frame, and the summary stays on the ending.
     let still;

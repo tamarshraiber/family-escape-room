@@ -53,7 +53,7 @@ function journeyLog(stops) {
     ? [element('p', 'log-empty', t('journal.empty'))]
     : solved.map((stop) => element('section', 'log-stop', [
       element('h3', '', `${stop.spot?.icon ?? '⭐'} ${stop.title}`),
-      element('ul', '', stop.journal.map((line) => ownDirection(element('li', '', line)))),
+      element('ul', '', stop.journal.map((line) => ownDirection(element('li', '', richText(line))))),
     ]));
   return element('aside', 'journey-log', [element('h2', '', `📖 ${t('journal.title')}`), ...content]);
 }

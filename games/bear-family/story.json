@@ -3,7 +3,7 @@
   "music": { "story": "bear-family/music/happy.mp3", "puzzles": "bear-family/music/background.mp3" },
   "intro": {
     "textKey": "story.intro",
-    "lineStarts": [0, 0, 0, 0, 0, 15, 17],
+    "lineStarts": [0, 0, 0, 0, 0, 15, 18.5],
     "media": { "type": "video", "path": "bear-family/intro-park.mp4" }
   },
   "rides": [
@@ -14,6 +14,7 @@
       "arrival": { "textKey": "ride.carousel.arrival" },
       "departure": {
         "textKey": "ride.carousel.departure",
+        "cardKey": "ride.carousel.card",
         "media": { "type": "video", "path": "bear-family/carousel.mp4", "stillBrightness": 2.2 }
       }
     },
@@ -24,6 +25,7 @@
       "arrival": { "textKey": "ride.cars.arrival" },
       "departure": {
         "textKey": "ride.cars.departure",
+        "cardKey": "ride.cars.card",
         "media": { "type": "video", "path": "bear-family/bumper-cars.mp4", "stillBrightness": 1.35 }
       }
     },
@@ -34,6 +36,7 @@
       "arrival": { "textKey": "ride.coaster.arrival" },
       "departure": {
         "textKey": "ride.coaster.departure",
+        "cardKey": "ride.coaster.card",
         "media": { "type": "video", "path": "bear-family/roller-coaster.mp4" }
       }
     },
@@ -44,6 +47,7 @@
       "arrival": { "textKey": "ride.wheel.arrival" },
       "departure": {
         "textKey": "ride.wheel.departure",
+        "cardKey": "ride.wheel.card",
         "media": { "type": "video", "path": "bear-family/ferris-wheel.mp4" }
       }
     }

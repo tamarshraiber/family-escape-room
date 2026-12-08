@@ -413,3 +413,32 @@ body.play {
     font-size: 0.9rem;
   }
 }
+
+/* The clue card of a solved ride (js/clueCard.js). */
+.clue-card {
+  position: fixed;
+  z-index: 30;
+  inset-block-start: 18vh;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: min(30rem, 90vw);
+  padding: 1.2rem 1.5rem;
+  border: 3px solid #b98a3a;
+  border-radius: 1rem;
+  background: #fff3d1;
+  color: #3a2a10;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 50%);
+  cursor: pointer;
+}
+
+.clue-card p {
+  margin: 0.4rem 0 0;
+}
+
+.clue-icon {
+  font-size: 2rem;
+}

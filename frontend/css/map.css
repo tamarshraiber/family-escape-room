@@ -239,6 +239,10 @@
   line-height: 1.5;
 }
 
+.log-stop li {
+  white-space: pre-line;
+}
+
 .log-empty {
   opacity: 0.8;
 }

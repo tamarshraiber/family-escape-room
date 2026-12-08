@@ -10,6 +10,7 @@
 
 import { button, element } from './dom.js';
 import { t } from './i18n.js';
+import { showClueCard } from './clueCard.js';
 import { storyLines } from './storyLines.js';
 import { isSpeaking, onSpeakingChange, stopSpeaking } from './speech.js';
 
@@ -43,6 +44,7 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
   container.replaceChildren(box);
 
   let finished = false;
+  const putCardAway = scene.card ? showClueCard(scene.card, document.getElementById('map-button')) : () => {};
   /** Stops waiting for the narrator, if the scene is waiting for it. */
   let stopWaiting = () => {};
 
@@ -51,6 +53,7 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
     finished = true;
     stopWaiting();
     story.stop();
+    putCardAway();
     action.disabled = true;
     stopSpeaking(); // a skipped moment stops talking too
     onDone();
