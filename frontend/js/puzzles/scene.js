@@ -397,9 +397,11 @@ export const scene = {
       remember();
       const before = view;
       view = result.view;
-      // A tool (torch, mirror) stays in hand to look at one thing after another; anything else is put back after one use.
+      // A tool (torch, mirror) stays in hand while the team is still looking, and is put away by itself
+      // once it has found something (a writing or an item). Anything else is put back after one use.
       const tool = selected()?.light === true || selected()?.mirror === true;
-      if (!tool || !view.items.includes(selectedItem)) selectedItem = null;
+      const found = Boolean(view.reveal) || view.items.some((id) => !before.items.includes(id));
+      if (!tool || found || !view.items.includes(selectedItem)) selectedItem = null;
       drawAll();
       const outcome = react(before, action);
       showInscription();
