@@ -58,15 +58,11 @@
     "map": { "icon": "🏚️", "x": 76, "y": 74 },
     "arrival": { "textKey": "room.arrival" },
     "departure": {
-      "textKey": "room.departure",
-      "media": { "type": "video", "path": "bear-family/control-room-departure.mp4" }
+      "textKey": "room.departure"
     }
   },
   "ending": {
     "textKey": "story.ending",
-    "media": [
-      { "type": "video", "path": "bear-family/control-room.mp4" },
-      { "type": "video", "path": "bear-family/ending.mp4" }
-    ]
+    "media": { "type": "video", "path": "bear-family/end.mp4" }
   }
 }

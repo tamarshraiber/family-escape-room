@@ -1,13 +1,14 @@
 /**
- * A clue card found at the end of a ride: it appears over the picture, waits to be
- * read, then flies into the map button, where the journey log keeps it.
+ * A clue card found at the end of a ride: it appears over the picture, shows for a
+ * moment, then flies into the map button, where the journey log keeps it.
  */
 
 import { button, element, ownDirection, reducedMotion } from './dom.js';
 import { richText } from './richText.js';
 
 const APPEAR_AFTER_MS = 2000;
-const STAY_MS = 7000;
+/** Half a second to be seen, after it has popped in. */
+const STAY_MS = 950;
 const FLY_MS = 900;
 
 /**
@@ -16,7 +17,7 @@ const FLY_MS = 900;
  * @returns {() => void} puts the card away now (the moment was skipped)
  */
 export function showClueCard(text, target) {
-  const card = button('clue-card', [element('span', 'clue-icon', '🔎'), ownDirection(element('p', '', richText(text)))], () => putAway());
+  const card = button('clue-card', [element('span', 'clue-icon', '✦🔎✦'), ownDirection(element('p', '', richText(text)))], () => putAway());
   let shown = false;
   let gone = false;
   let timer = setTimeout(() => {
