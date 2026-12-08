@@ -1095,3 +1095,23 @@
   border-color: #ffd45a;
   box-shadow: 0 0 0.9rem #ffd45a;
 }
+
+/* A note in many pieces: short paper strips, three to a row. */
+.torn-board.strips .torn-row {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.4rem;
+}
+
+.torn-board.strips .torn-slot,
+.torn-board.strips .torn-scrap {
+  inline-size: min(12rem, 27vw);
+  block-size: 4.2rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.5rem;
+  font-size: clamp(0.75rem, 2vw, 1rem);
+}
+
+.torn-board.strips .torn-tray {
+  min-block-size: 4.8rem;
+}

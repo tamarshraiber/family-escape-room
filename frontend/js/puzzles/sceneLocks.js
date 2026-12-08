@@ -475,6 +475,8 @@ function tornBoard(lock, helpers) {
   const tray = element('div', 'torn-tray');
   tray.dataset.drop = 'tray';
   const area = element('div', 'lock-board torn-board', [row, tray]);
+  // Many pieces do not fit on one line: they become short strips in rows.
+  area.classList.toggle('strips', lock.length > 3);
   const rtl = document.documentElement.dir === 'rtl';
 
   const slots = placed.map((_, i) => {

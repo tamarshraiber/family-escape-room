@@ -39,6 +39,8 @@ let speaking = false;
 let reportsWords = false;
 /** @type {Follower | null} */
 let follower = null;
+/** The text of this moment, read again if the narrator is switched back on. @type {{ text: string, onPlace?: Follower } | null} */
+let latest = null;
 
 /** @type {Set<(speaking: boolean) => void>} */
 const listeners = new Set();
@@ -106,8 +108,13 @@ export function setSpeechLanguage(speech) {
   voice = chooseVoice();
 }
 
-/** Stops whatever is being read. */
+/** Stops whatever is being read, for good: the moment it belongs to is over. */
 export function stopSpeaking() {
+  latest = null;
+  silence();
+}
+
+function silence() {
   currentId += 1;
   waiting = null;
   synth?.cancel();
@@ -123,7 +130,8 @@ export function stopSpeaking() {
  * @param {Follower} [onPlace]  Told which word is being read (or which sentence, when the voice does not report words).
  */
 export function speak(text, onPlace) {
-  stopSpeaking();
+  silence();
+  latest = { text, onPlace };
   if (!synth || !settings || isNarratorMuted()) return;
   const clean = withoutEmoji(text);
   const sentences = sentencesOf(text);
@@ -177,4 +185,7 @@ export function onSpeakingChange(listener) {
 
 export const isSpeaking = () => speaking;
 
-onNarratorMuteChange((muted) => { if (muted) stopSpeaking(); });
+onNarratorMuteChange((muted) => {
+  if (muted) silence();
+  else if (latest) speak(latest.text, latest.onPlace);
+});
