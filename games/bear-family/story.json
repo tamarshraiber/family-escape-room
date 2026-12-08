@@ -63,6 +63,7 @@
   },
   "ending": {
     "textKey": "story.ending",
+    "lineStarts": [0, 7, 10, 13, 16, 18.5],
     "media": { "type": "video", "path": "bear-family/end.mp4" }
   }
 }

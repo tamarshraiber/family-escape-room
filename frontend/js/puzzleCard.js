@@ -30,7 +30,7 @@ function lockedPreview(puzzle, context) {
 
 function journalSection(entries, openAtStart) {
   const list = entries.length > 0
-    ? element('ul', '', entries.map((entry) => ownDirection(element('li', '', entry))))
+    ? element('ul', '', entries.map((entry) => ownDirection(element('li', '', richText(entry)))))
     : element('p', '', t('journal.empty'));
   const details = element('details', 'journal', [element('summary', '', `📖 ${t('journal.title')}`), list]);
   details.open = openAtStart;
@@ -155,7 +155,14 @@ export function buildPuzzleCard(state, { answer, requestHint, nameOf, justOpened
     // In a scene the hints appear beside the picture, under the notebook.
     const side = board.querySelector('.scene-side');
     if (side) side.append(hintList);
-    else body.append(hintList, journalSection(state.journal ?? [], puzzle.display?.showJournal === true));
+    else {
+      // The same log as on the park map, with the clue cards. A puzzle that needs it shows it open, above its board.
+      const needed = puzzle.display?.showJournal === true;
+      const log = journalSection((state.stops ?? []).flatMap((stop) => stop.journal), needed);
+      body.append(hintList);
+      if (needed) board.before(log);
+      else body.append(log);
+    }
   }
 
   card.append(head, body);

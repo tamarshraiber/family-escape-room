@@ -1319,3 +1319,8 @@
   padding: 0.2rem 0.7rem;
   font-size: 1.4rem;
 }
+
+/* A clue card keeps its two lines in the log. */
+.journal li {
+  white-space: pre-line;
+}
