@@ -1,5 +1,5 @@
 /**
- * The same row of buttons on every page: home, how to play, music, narrator, less motion and full screen.
+ * The same row of buttons on every page: home, how to play, music, music volume, narrator, less motion and full screen.
  * Each page only says where the row goes and whether leaving needs a "yes".
  */
 
@@ -8,6 +8,7 @@ import { button } from './dom.js';
 import { t } from './i18n.js';
 import { isReducedMotion, setReducedMotion } from './motion.js';
 import { openRules } from './rules.js';
+import { createVolumeControl } from './volumeControl.js';
 
 const HOME_PAGE = 'index.html';
 
@@ -36,6 +37,7 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
     setMuted(!isMuted());
     update();
   });
+  const volume = createVolumeControl(buttonClass, () => update());
   const narratorButton = button(buttonClass, '', () => {
     setNarratorMuted(!isNarratorMuted());
     update();
@@ -53,6 +55,8 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
     muteButton.textContent = isMuted() ? '🔇' : '🎵';
     muteButton.setAttribute('aria-pressed', String(isMuted()));
     describeButton(muteButton, isMuted() ? 'toolbar.unmute' : 'toolbar.mute');
+    describeButton(volume.button, 'toolbar.volume');
+    volume.update();
     narratorButton.textContent = isNarratorMuted() ? '🤐' : '🗣️';
     narratorButton.setAttribute('aria-pressed', String(isNarratorMuted()));
     describeButton(narratorButton, isNarratorMuted() ? 'toolbar.narratorOn' : 'toolbar.narratorOff');
@@ -67,5 +71,5 @@ export function renderToolbar(container, { home = true, confirmHome = false, but
   // Esc also leaves full screen, so the button's explanation follows the browser, not only the clicks.
   document.addEventListener('fullscreenchange', update);
   update();
-  container.replaceChildren(...(home ? [homeButton] : []), rulesButton, muteButton, narratorButton, motionButton, fullscreenButton);
+  container.replaceChildren(...(home ? [homeButton] : []), rulesButton, muteButton, volume.element, narratorButton, motionButton, fullscreenButton);
 }

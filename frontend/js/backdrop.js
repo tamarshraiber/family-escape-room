@@ -91,9 +91,10 @@ export function createBackdrop(root, urlOf) {
    * @param {object} events
    * @param {(played: boolean) => void} events.onEnd       Nothing more will move. `played`: at least one clip
    *   really ran to its end (false when every file was missing, so there was nothing to watch).
+   * @param {(seconds: number) => void} [events.onTime]    How far into the running clip we are.
    * @param {(start: () => void) => void} events.onBlocked Playing needs a tap (reduced motion, or the browser refused).
    */
-  function play(list, { onEnd, onBlocked }) {
+  function play(list, { onEnd, onTime, onBlocked }) {
     playback.abort();
     playback = new AbortController();
     const { signal } = playback;
@@ -125,6 +126,7 @@ export function createBackdrop(root, urlOf) {
         return;
       }
       const video = entry.node;
+      video.addEventListener('timeupdate', () => onTime?.(video.currentTime), { signal });
       video.addEventListener('ended', () => {
         played = true;
         next();

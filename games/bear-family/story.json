@@ -3,6 +3,7 @@
   "music": { "story": "bear-family/music/happy.mp3", "puzzles": "bear-family/music/background.mp3" },
   "intro": {
     "textKey": "story.intro",
+    "lineStarts": [0, 0, 0, 0, 0, 15, 17],
     "media": { "type": "video", "path": "bear-family/intro-park.mp4" }
   },
   "rides": [

@@ -105,6 +105,48 @@ body {
   visibility: visible;
 }
 
+/* The music volume: a small box with a slider under its button (js/volumeControl.js). */
+.volume-control {
+  position: relative;
+}
+
+.volume-panel {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #ffd166;
+  border-radius: 0.7rem;
+  background: #1b1340;
+  color: #fff8e7;
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 40%);
+}
+
+.volume-panel[hidden] {
+  display: none;
+}
+
+.volume-slider {
+  inline-size: 9rem;
+  accent-color: #ffd166;
+}
+
+.volume-number {
+  min-inline-size: 2.2rem;
+  font-size: 0.9rem;
+  text-align: end;
+}
+
+/* The button's bubble would cover the open box. */
+.toolbar button[aria-expanded='true']::after {
+  display: none;
+}
+
 .status {
   margin-block: var(--space);
   padding-inline-start: 0.75rem;

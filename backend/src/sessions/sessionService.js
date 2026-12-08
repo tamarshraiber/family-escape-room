@@ -71,7 +71,7 @@ export function createSessionService({ packs, config, manager = createSessionMan
     else if (state.phase === PHASES.ENDING) scene = story.ending;
     else if (state.phase === PHASES.ARRIVAL) scene = stop.arrival;
     else if (state.phase === PHASES.DEPARTURE) scene = stop.departure;
-    if (scene) extra.scene = { text: text(scene.textKey), media: mediaList(scene) };
+    if (scene) extra.scene = { text: text(scene.textKey), media: mediaList(scene), lineStarts: scene.lineStarts };
     // A stalled ride is the first frame of its departure clip, so the screen has it behind the arrival and the puzzles.
     // The lobby waits on the opening's first frame, and the summary stays on the ending.
     let still;

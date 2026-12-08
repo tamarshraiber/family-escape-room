@@ -36,7 +36,7 @@ const STYLES = {
  */
 export function playScene(container, backdrop, { phase, scene, still, onDone }) {
   const style = STYLES[phase];
-  const story = storyLines(scene.text);
+  const story = storyLines(scene.text, scene.lineStarts);
   const extra = element('div', 'scene-extra');
   const action = button('primary');
   const box = element('div', 'story-card', [story.node, element('div', 'board-actions', [extra, action])]);
@@ -83,7 +83,12 @@ export function playScene(container, backdrop, { phase, scene, still, onDone }) 
   action.textContent = t('scene.skip');
   action.focus({ preventScroll: true });
   backdrop.play(scene.media, {
-    onEnd: (played) => (played ? leaveWhenQuiet() : showContinue()),
+    onTime: story.reach,
+    onEnd(played) {
+      story.reach(Infinity); // no more clip to wait for
+      if (played) leaveWhenQuiet();
+      else showContinue();
+    },
     onBlocked(start) {
       extra.replaceChildren(button('quiet', `▶ ${t('scene.play')}`, () => {
         extra.replaceChildren();

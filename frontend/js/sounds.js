@@ -5,7 +5,7 @@
  * sounds are simply silent.
  */
 
-import { isMuted, onMuteChange } from './audio.js';
+import { DEFAULT_MUSIC_VOLUME, getMusicVolume, isMuted, onMusicVolumeChange, onMuteChange } from './audio.js';
 import { DUCKED_VOLUME, isSpeaking, onSpeakingChange } from './speech.js';
 
 const MASTER_VOLUME = 0.5;
@@ -25,7 +25,7 @@ let master = null;
 /** The music has its own volume knob, so it can step back while the narrator speaks. */
 let musicBus = null;
 
-const musicLevel = () => (isSpeaking() ? DUCKED_VOLUME : 1);
+const musicLevel = () => (getMusicVolume() / DEFAULT_MUSIC_VOLUME) * (isSpeaking() ? DUCKED_VOLUME : 1);
 
 function audio() {
   if (!context) {
@@ -195,7 +195,10 @@ export function stopMusic() {
 
 onMuteChange((muted) => (muted ? pauseMusic() : playTune()));
 
-onSpeakingChange(() => {
+function applyMusicLevel() {
   if (!context) return; // no sound has been made yet; the music will start at the right level
   musicBus.gain.setTargetAtTime(musicLevel(), context.currentTime, DUCK_SECONDS / 3);
-});
+}
+
+onSpeakingChange(applyMusicLevel);
+onMusicVolumeChange(applyMusicLevel);

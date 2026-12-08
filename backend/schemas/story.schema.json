@@ -57,6 +57,11 @@
           "type": "string",
           "minLength": 1
         },
+        "lineStarts": {
+          "description": "Holds a text line back until this second of the clip: one number per line from the first; later lines follow freely.",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 }
+        },
         "media": {
           "description": "One clip or image, or several played one after the other. A ride's departure clip is also shown, frozen on its first frame, during the arrival and the puzzles (unless the arrival has its own media).",
           "anyOf": [
