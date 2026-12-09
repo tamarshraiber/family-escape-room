@@ -7,6 +7,7 @@
 
 import { isMuted, onMuteChange } from './audio.js';
 import { element, reducedMotion } from './dom.js';
+import { setVideoSource } from './videoSource.js';
 import { DUCKED_VOLUME, isSpeaking, onSpeakingChange } from './speech.js';
 
 const FADE_MS = 700;
@@ -43,6 +44,9 @@ export function createBackdrop(root, urlOf) {
     const isVideo = media.type === 'video';
     const node = isVideo ? element('video') : element('img');
     const entry = { path: media.path, node, failed: false };
+    const url = urlOf(media.path);
+    // Before any other "error" listener: a blocked partial request is retried as a whole download.
+    if (isVideo) setVideoSource(node, url);
     if (isVideo) {
       node.playsInline = true;
       node.preload = 'auto';
@@ -63,7 +67,7 @@ export function createBackdrop(root, urlOf) {
       older.forEach((child) => child.remove());
       if (current === entry) root.dataset.empty = 'true';
     }, { once: true });
-    node.src = urlOf(media.path);
+    if (!isVideo) node.src = url;
     root.append(node);
     root.dataset.empty = 'false';
     current = entry;

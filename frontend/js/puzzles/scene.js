@@ -16,6 +16,7 @@ import { button, element, ownDirection, reducedMotion } from '../dom.js';
 import { burst } from '../effects.js';
 import { format, t } from '../i18n.js';
 import { contextOf, richText } from '../richText.js';
+import { setVideoSource } from '../videoSource.js';
 import { playSound, startMusic } from '../sounds.js';
 import { readAloud } from '../readAlong.js';
 import { drawBoard, isBigBoard } from './sceneLocks.js';
@@ -105,7 +106,7 @@ export const scene = {
     video.preload = 'auto';
     // A clip is shown frozen on its first frame, exactly like the picture behind the rest of the game.
     video.addEventListener('loadeddata', () => { video.currentTime = 0; video.pause(); });
-    if (mediaUrl) video.src = mediaUrl(data.background.path);
+    if (mediaUrl) setVideoSource(video, mediaUrl(data.background.path));
     const bulbs = element('div', 'scene-bulbs', Array.from({ length: lockCount }, () => element('span', 'bulb')));
     bulbs.setAttribute('aria-hidden', 'true');
     const writings = element('div', 'scene-writings');
