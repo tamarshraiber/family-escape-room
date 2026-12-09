@@ -9,6 +9,7 @@ import { BACKEND_URL } from '../config.js';
 import { fetchApi } from './api.js';
 import { createBackdrop } from './backdrop.js';
 import { button, element } from './dom.js';
+import { confettiRain } from './effects.js';
 import { format, initI18n, t } from './i18n.js';
 import { baseFor, mediaUrl } from './media.js';
 import { playTrack } from './musicFiles.js';
@@ -16,7 +17,7 @@ import { openParkMap } from './parkMap.js';
 import { buildPuzzleCard } from './puzzleCard.js';
 import { openRules } from './rules.js';
 import { playScene } from './scenePlayer.js';
-import { stopMusic, useMusicFiles } from './sounds.js';
+import { playSound, stopMusic, useMusicFiles } from './sounds.js';
 import { renderSummary } from './summary.js';
 import { connectSocket, EVENTS, send } from './socket.js';
 import { describeButton, renderToolbar } from './toolbar.js';
@@ -157,11 +158,18 @@ function drawPuzzle() {
   stageElement.replaceChildren(card.element);
 }
 
+/** Takes the confetti away; set once the party has started, so state updates do not restart it. */
+let stopConfetti = null;
+
 function drawFinished() {
   backdrop.showStill(state.backdrop);
   const panel = element('div', 'panel summary');
   renderSummary(panel, state.summary, nameOf);
   stageElement.replaceChildren(panel);
+  if (!stopConfetti) {
+    stopConfetti = confettiRain();
+    playSound('win');
+  }
 }
 
 /** The calm track behind the puzzles, the happy one everywhere else. */

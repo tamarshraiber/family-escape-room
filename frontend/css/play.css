@@ -333,6 +333,60 @@ body.play {
 
 /* ---- summary ---------------------------------------------------------------- */
 
+.summary .summary-title {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  line-height: 1.15;
+  animation: summary-pop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.summary-praise {
+  margin-block-end: 1rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.summary-praise p {
+  margin: 0.2rem 0;
+}
+
+.summary-praise .summary-cheers {
+  color: var(--gold);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+@keyframes summary-pop {
+  from { opacity: 0; scale: 0.4; }
+}
+
+.confetti {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  inset-block-start: -2rem;
+  left: var(--left);
+  inline-size: var(--size);
+  block-size: calc(var(--size) * 1.6);
+  background: var(--colour);
+  animation: confetti-fall var(--duration) linear var(--delay) infinite;
+}
+
+.confetti span.round {
+  block-size: var(--size);
+  border-radius: 50%;
+}
+
+@keyframes confetti-fall {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: var(--sway) 110dvh; rotate: var(--spin); }
+}
+
 .summary-score {
   font-size: 2rem;
   font-weight: 700;

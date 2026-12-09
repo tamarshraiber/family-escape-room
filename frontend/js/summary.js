@@ -30,7 +30,19 @@ const signed = (amount) => (amount > 0 ? `+${amount}` : amount < 0 ? `−${Math.
  */
 export function renderSummary(container, summary, nameOf) {
   const title = document.createElement('h2');
-  title.textContent = t('summary.title');
+  title.className = 'summary-title';
+  title.textContent = `🏆 ${t('summary.title')} 🏆`;
+
+  // The family always succeeds: how the clock ended only changes the second line.
+  const overTime = summary.report.lines.some((line) => line.type === 'overrun-penalty');
+  const praise = document.createElement('div');
+  praise.className = 'summary-praise';
+  const cheers = document.createElement('p');
+  cheers.className = 'summary-cheers';
+  cheers.textContent = t('summary.cheers');
+  const found = document.createElement('p');
+  found.textContent = t(overTime ? 'summary.praise.late' : 'summary.praise.onTime');
+  praise.append(cheers, found);
 
   const score = document.createElement('p');
   score.className = 'summary-score';
@@ -75,5 +87,5 @@ export function renderSummary(container, summary, nameOf) {
   back.href = 'index.html';
   back.textContent = t('setup.back');
 
-  container.replaceChildren(title, score, lines, playersTitle, players, back);
+  container.replaceChildren(title, praise, score, lines, playersTitle, players, back);
 }

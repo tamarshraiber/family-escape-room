@@ -1,6 +1,7 @@
 /**
- * Number-dials renderer: lamps, lanterns or lock wheels. The team sets a number
- * on every dial that is not fixed, with the arrows or by typing.
+ * Number-dials renderer: lamps, lanterns or a combination lock. The team sets a number
+ * on every dial that is not fixed, with the arrows or by typing. In the lock look the
+ * riddles stand in a numbered list beside a padlock, and each number matches its square.
  */
 
 import { button, element } from '../dom.js';
@@ -56,10 +57,12 @@ export const dials = {
       return [up, input, down];
     }
 
-    const cells = puzzle.dials.map((dial) => {
+    const asLock = theme === 'lock';
+    const cells = puzzle.dials.map((dial, index) => {
       const cell = element('div', 'dial');
       if (dial.colour) cell.style.setProperty('--colour', dial.colour);
-      if (dial.text) cell.append(element('span', 'dial-name', dial.text));
+      if (asLock) cell.append(element('span', 'dial-number', String(index + 1)));
+      else if (dial.text) cell.append(element('span', 'dial-name', dial.text));
       if (dial.fixed === undefined) {
         cell.classList.add('open');
         cell.append(...adjuster(dial));
@@ -71,7 +74,13 @@ export const dials = {
 
     const board = element('div', `dials theme-${theme}`, cells);
     if (LEFT_TO_RIGHT_THEMES.includes(theme)) board.dir = 'ltr';
-    const form = element('form', 'dial-form', [board, element('div', 'board-actions', check)]);
+    const riddles = element('ol', 'lock-riddles', puzzle.dials.map((dial, index) => element('li', '', [
+      element('span', 'riddle-number', String(index + 1)),
+      element('span', 'riddle-text', [element('b', '', `${format('dials.number', { n: index + 1 })}: `), dial.text ?? '']),
+    ])));
+    const padlock = element('div', 'padlock', [element('div', 'padlock-shackle'), board]);
+    const face = asLock ? element('div', 'lock-door', [riddles, padlock]) : board;
+    const form = element('form', 'dial-form', [face, element('div', 'board-actions', check)]);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (inputs.every((input) => input.value !== '')) submit(inputs.map((input) => input.value).join());

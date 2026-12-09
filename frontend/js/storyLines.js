@@ -17,7 +17,7 @@ const MS_PER_WORD = 450;
 /**
  * @param {string} text  Lines are separated by line breaks.
  * @param {number[]} [lineStarts]  The clip second each line waits for, from the first line.
- * @returns {{ node: HTMLElement, start: () => void, reach: (seconds: number) => void, stop: () => void }}
+ * @returns {{ node: HTMLElement, start: () => void, reach: (seconds: number) => void, atEnd: () => boolean, hide: () => void, stop: () => void }}
  */
 export function storyLines(text, lineStarts = []) {
   const lines = text.split('\n').filter(Boolean).map((line) => ownDirection(element('p', 'story-line', richText(line))));
@@ -74,6 +74,11 @@ export function storyLines(text, lineStarts = []) {
       const from = open;
       open = next;
       readFrom(from);
+    },
+    /** True once every line has been released and the last one is the one on show. */
+    atEnd: () => open === lines.length && current === lines.length - 1,
+    hide() {
+      node.hidden = true;
     },
     stop() {
       stopListening();

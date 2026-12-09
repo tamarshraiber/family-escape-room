@@ -1,6 +1,7 @@
 import { dials } from './dials.js';
 import { lights } from './lights.js';
 import { multipleChoice } from './multipleChoice.js';
+import { numberLetters } from './numberLetters.js';
 import { order } from './order.js';
 import { scene } from './scene.js';
 import { textInput } from './textInput.js';
@@ -17,7 +18,7 @@ import { textInput } from './textInput.js';
  */
 
 /** The single place where puzzle types are listed. */
-const BUILT_IN_PUZZLES = [multipleChoice, textInput, order, dials, lights, scene];
+const BUILT_IN_PUZZLES = [multipleChoice, textInput, order, dials, lights, scene, numberLetters];
 
 /**
  * @param {PuzzlePlugin[]} plugins

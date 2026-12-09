@@ -121,7 +121,7 @@
         "id": { "$ref": "#/definitions/id" },
         "type": {
           "description": "Puzzle type, matching an entry in the puzzle registry.",
-          "enum": ["multiple-choice", "input", "order", "dials", "lights", "scene"]
+          "enum": ["multiple-choice", "input", "order", "dials", "lights", "scene", "number-letters"]
         },
         "title": { "type": "string", "minLength": 1 },
         "tag": { "description": "Short label of the kind of puzzle (logic, code...).", "type": "string", "minLength": 1 },
@@ -202,6 +202,20 @@
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1 }
               }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "number-letters" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["steps", "numbers", "alphabet", "word"],
+            "properties": {
+              "id": {}, "type": {}, "title": {}, "tag": {}, "prompt": {}, "clues": {}, "display": {}, "pieces": {}, "journal": {}, "level": {}, "hints": {}, "hintCosts": {},
+              "steps": { "description": "One line per number to work out ({id} shows a locked piece, **text** is bold). Shown with a box for the number.", "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+              "numbers": { "description": "The right number for each step, in step order. Stays on the server.", "type": "array", "minItems": 2, "items": { "type": "integer", "minimum": 1 } },
+              "alphabet": { "description": "The letters in order: number 1 is the first letter.", "type": "string", "minLength": 2 },
+              "word": { "description": "The word the letters make once arranged. Stays on the server.", "type": "string", "minLength": 2 }
             }
           }
         },

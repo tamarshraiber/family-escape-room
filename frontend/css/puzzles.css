@@ -141,6 +141,11 @@
   white-space: nowrap;
 }
 
+/* A closed piece is a button: a tap calls a child to open it. */
+.lock[data-open='false'] {
+  cursor: pointer;
+}
+
 .lock[data-open='true'] {
   border-style: solid;
   background: var(--gold);
@@ -586,6 +591,81 @@
   inline-size: 4rem;
 }
 
+/* The door: the riddles in a numbered list beside a padlock whose four squares carry the same numbers. */
+.lock-door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-block-end: 0.9rem;
+}
+
+.lock-riddles {
+  display: grid;
+  flex: 1 1 13rem;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lock-riddles li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.35;
+}
+
+.riddle-number,
+.dial-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.padlock {
+  flex: 0 0 auto;
+}
+
+.padlock-shackle {
+  inline-size: 7rem;
+  block-size: 2.6rem;
+  margin-inline: auto;
+  margin-block-end: -0.2rem;
+  border: 0.7rem solid #b9b4d4;
+  border-block-end: 0;
+  border-radius: 3.5rem 3.5rem 0 0;
+}
+
+.padlock .theme-lock {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1rem 0.8rem;
+  border: 3px solid var(--gold);
+  border-radius: 1rem;
+  background: linear-gradient(#3b3560, #231f3d);
+}
+
+.theme-lock .dial {
+  gap: 0.3rem;
+}
+
+/* On a very narrow screen the riddles go above the padlock. */
+@media (max-width: 480px) {
+  .lock-door {
+    flex-direction: column;
+  }
+}
+
 /* typed answers */
 .answer-form {
   display: flex;
@@ -643,6 +723,102 @@
   border: 2px dashed var(--gold);
   background: var(--glass-soft);
   box-shadow: none;
+}
+
+/* numbers that turn into letters */
+.letter-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.letter-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.step-text {
+  flex: 1 1 auto;
+  line-height: 1.35;
+}
+
+.play .step-number {
+  flex: none;
+  inline-size: 4rem;
+  block-size: 3rem;
+  border: 3px solid var(--gold);
+  border-radius: 0.7rem;
+  background: var(--cream);
+  color: #1d1740;
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.step-letter {
+  flex: none;
+  inline-size: 2.8rem;
+  block-size: 3rem;
+  border-radius: 0.6rem;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 3rem;
+  text-align: center;
+}
+
+.step-letter.empty {
+  background: transparent;
+  border: 2px dashed var(--edge);
+}
+
+.letter-tray {
+  margin-block-end: 0.6rem;
+}
+
+.letter-squares {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.letter-square {
+  display: grid;
+  place-items: center;
+  inline-size: 3.6rem;
+  block-size: 4rem;
+  border: 2px dashed var(--gold);
+  border-radius: 0.7rem;
+  background: var(--glass-soft);
+}
+
+.letter-square.waiting {
+  cursor: pointer;
+  animation: scene-glow 1.4s ease-in-out infinite;
+}
+
+.play button.letter-chip {
+  min-inline-size: 3rem;
+  border: 0;
+  cursor: grab;
+  font-family: inherit;
+}
+
+.play button.letter-chip.selected {
+  outline: 3px solid #7ee0ff;
+  scale: 1.08;
+}
+
+.play button.letter-chip.dragging {
+  position: relative;
+  z-index: 10;
+  scale: 1.12;
+  cursor: grabbing;
 }
 
 .alphabet {

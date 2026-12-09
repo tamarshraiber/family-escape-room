@@ -19,6 +19,7 @@ const SOLVE = {
   dials: (question) => question.correctValues.join(),
   lights: (question) => findSolution(question).join(),
   scene: (question) => question.walkthrough.join(';'),
+  'number-letters': (question) => `${question.numbers.join()}|${question.word}`,
 };
 
 /** Plays a whole game with correct answers and returns how many answers it took. */

@@ -1,7 +1,8 @@
 /**
  * Sound settings shared by every page: two separate switches, one for the music
  * (with the effects and the clips' sound) and one for the narrator's voice.
- * The music also has a volume (0-100). Each choice is remembered in the browser.
+ * The music also has a volume (0-100). A mute choice lasts only while the tab is open, so every
+ * new visit starts with sound and narration on; the volume is remembered for good.
  */
 
 /** @param {string} storageKey */
@@ -10,7 +11,7 @@ function createSwitch(storageKey) {
   const listeners = new Set();
   let muted = false;
   try {
-    muted = localStorage.getItem(storageKey) === 'true';
+    muted = sessionStorage.getItem(storageKey) === 'true';
   } catch {
     // storage can be blocked; sound simply starts on
   }
@@ -20,7 +21,7 @@ function createSwitch(storageKey) {
     setMuted(value) {
       muted = value;
       try {
-        localStorage.setItem(storageKey, String(value));
+        sessionStorage.setItem(storageKey, String(value));
       } catch {
         // ignore: remembering the choice is only a convenience
       }
