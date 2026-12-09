@@ -128,7 +128,7 @@
     "rules.close": "Got it",
     "rules.error": "The instructions could not be loaded. Try again.",
     "rules.goal.title": "The goal",
-    "rules.goal": "The lights at the park went out and the rides are stuck. Go ride by ride together, solve the puzzles to bring the riders down, then open the control room and find little Plaude.",
+    "rules.goal": "The lights at the park went out and the rides are stuck. Go ride by ride together and solve the puzzles to bring the riders down.",
     "rules.clock": "The clock at the top shows how long the riders are still waiting. When it runs out the game goes on, but points are lost.",
     "rules.children.title": "Children",
     "rules.children": "Now and then the game calls a child by name. The child answers a question and opens a piece the team needs. Helping is allowed.",

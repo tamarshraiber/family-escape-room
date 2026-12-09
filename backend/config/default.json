@@ -26,9 +26,9 @@
     }
   },
   "scoring": {
-    "puzzleBonus": 100,
+    "puzzleBonus": 250,
     "timeBonus": {
-      "points": 1,
+      "points": 10,
       "perSeconds": 10
     },
     "hintCosts": [
