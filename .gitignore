@@ -12,3 +12,7 @@ Video-Plan.pdf
 
 # Owner's images and clips: media lives in an external store, never on GitHub
 images/
+
+# Planning and story sheets (puzzle solutions live in them; keep local)
+PLAN*.pdf
+STORY.pdf
